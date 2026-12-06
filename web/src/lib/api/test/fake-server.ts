@@ -15,7 +15,13 @@ import type {
 	ApiVersion
 } from '#lib/api/client.ts';
 import type { EventStream } from '#lib/api/client.ts';
-import type { ArticleInfo, CaptchaChallenge, FeedInfo, ServerEvent } from '#lib/api/types.ts';
+import type {
+	ArticleInfo,
+	CaptchaChallenge,
+	FeedInfo,
+	FetchError,
+	ServerEvent
+} from '#lib/api/types.ts';
 import { demoStatus } from '#lib/demo/status.ts';
 import { compile, ruleMatches } from '#lib/filters.ts';
 
@@ -27,7 +33,7 @@ interface FakeFeed {
 	title: string;
 	name: string | null;
 	url: string;
-	error: string | null;
+	error: FetchError | null;
 	icon_url: string | null;
 	/** Whether the server fetched it yet; a feed from an OPML file waits. */
 	fetched: boolean;
@@ -1214,7 +1220,8 @@ export class FakeServer {
 			fetched_at: feed.fetched ? fetched : null,
 			last_success_at: feed.fetched ? (feed.error ? before : fetched) : null,
 			last_error_at: feed.fetched && feed.error ? fetched : null,
-			error: feed.error,
+			// As the server keeps it, in its own words.
+			error: feed.error && `the site answers with ${feed.error.status}`,
 			next_fetch_at: '2026-11-10T15:00:00Z',
 			last_seq: this.articles.filter((a) => a.feed_id === feed.id).length,
 			blocked: feed.blocked ?? false
@@ -1307,7 +1314,7 @@ export class FakeServer {
 			const asked = this.address(String(data.url));
 			const moved = this.moves.get(asked);
 			const found = this.sites.get(moved ?? asked);
-			if (!found) return refused(400, 'the address cannot be fetched: no such site');
+			if (!found) return refused(400, 'dns');
 			const feeds = found.map((feed) => ({
 				url: feed.url,
 				title: feed.title,
@@ -1323,8 +1330,7 @@ export class FakeServer {
 			const known = this.feeds.find((feed) => feed.url === url);
 			if (known) return json({ id: known.id });
 			const feed = this.sites.get(url)?.find((found) => found.url === url);
-			if (!feed || (feed.page ?? false) !== (data.page ?? false))
-				return refused(400, 'this is not a feed that can be read: it is a web page');
+			if (!feed || (feed.page ?? false) !== (data.page ?? false)) return refused(400, 'unreadable');
 			return json({ id: this.addFeed(feed.title, folder as number | null, { url }) }, 201);
 		}
 		const about = /^\/feeds\/(\d+)\/(info|agent|min-interval)$/.exec(path);

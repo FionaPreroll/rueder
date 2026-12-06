@@ -846,9 +846,10 @@ export type Feed = {
 	icon_url: string | null,
 	fetch_agent: FetchAgent,
 	/**
-	 * Why the last fetch failed, if it did.
+	 * Why the last fetch failed, if it did. What the fetch said in its own
+	 * words is in the feed's info (`GET /feeds/{id}/info`).
 	 */
-	error: string | null,
+	error: FetchError | null,
 	/**
 	 * Whether the feed was fetched at all yet. One that came with an OPML
 	 * file waits for the next round.
@@ -869,6 +870,22 @@ export type Feed = {
  * readers like rueder away.
  */
 export type FetchAgent = "rueder" | "browser";
+
+/**
+ * Why a feed's last fetch failed, for the page to say in its language.
+ */
+export type FetchError = {
+	failure: FetchFailure,
+	/**
+	 * The status the site answered with, for `status`.
+	 */
+	status: number | null,
+};
+
+/**
+ * Why fetches fail.
+ */
+export type FetchFailure = "status" | "timeout" | "blocked" | "dns" | "network" | "too_large" | "redirects" | "unreadable" | "other";
 
 /**
  * A folder of the tree. `parent_id` is the folder it lies in, null at the top.
@@ -1588,7 +1605,7 @@ export type ServerEvent =
 		"event": "feed",
 		"data": {
 			feed_id: number,
-			error: string | null,
+			error: FetchError | null,
 		},
 	}
 	| {
@@ -1756,11 +1773,6 @@ export type Durations = {
 	p95_ms: number | null,
 	max_ms: number | null,
 };
-
-/**
- * Why fetches fail.
- */
-export type FetchFailure = "status" | "timeout" | "blocked" | "dns" | "network" | "too_large" | "redirects" | "unreadable" | "other";
 
 /**
  * What kind of error a report is about.

@@ -87,7 +87,7 @@
 			case 'taken':
 				return m.register.taken;
 			case 'invalid':
-				return m.register.invalid(refusal.reason);
+				return m.register.invalid;
 			case 'email':
 				return m.register.emailInvalid;
 			case 'unsent':
@@ -133,7 +133,7 @@
 			case 'gone':
 				return m.reset.gone;
 			case 'invalid':
-				return m.reset.invalid(failure.reason);
+				return m.reset.invalid;
 			case 'unreachable':
 				return m.login.unreachable;
 		}

@@ -339,7 +339,7 @@ const nl: Messages = {
 		captcha: 'De controle van deze browser is niet gelukt. Probeer het opnieuw.',
 		taken: 'Er is al een account met deze naam.',
 		terms: 'Ga akkoord met de gebruiksvoorwaarden om een account te maken.',
-		invalid: (reason) => `Dat kan geen account zijn. De server zegt: ${reason}`,
+		invalid: 'De server neemt deze naam of dit wachtwoord niet aan.',
 		email: 'E-mailadres',
 		emailOptional: 'E-mailadres (optioneel)',
 		emailNote: 'Je krijgt een link om het te bevestigen.',
@@ -374,7 +374,7 @@ const nl: Messages = {
 		submit: 'Wachtwoord instellen',
 		mismatch: 'De twee komen niet overeen.',
 		gone: 'Deze link werkt niet meer. Vraag om een nieuwe.',
-		invalid: (reason) => `De server heeft dat wachtwoord niet aangenomen. Hij zegt: ${reason}`,
+		invalid: 'De server heeft dat wachtwoord niet aangenomen.',
 		done: 'Het wachtwoord is ingesteld. Log ermee in.',
 		cancel: 'Annuleren'
 	},
@@ -850,7 +850,7 @@ const nl: Messages = {
 		add: 'Abonneren',
 		adding: 'Abonneren …',
 		refused: 'Dat lukte niet.',
-		serverSays: (reason) => `De server zegt: ${reason}`,
+		notAddress: 'Dat is geen adres van een webpagina of een feed.',
 		busy: (seconds) =>
 			seconds
 				? `Te veel zoekopdrachten tegelijk. Probeer het over ${n(seconds)} ${plural(seconds, { one: 'seconde', other: 'seconden' })} opnieuw.`
@@ -866,6 +866,8 @@ const nl: Messages = {
 			'Neem je abonnementen mee uit een andere feedlezer als OPML-bestand, of neem ze mee naar elders.',
 		import: 'OPML-bestand importeren',
 		importing: 'Importeren …',
+		refused:
+			'Dit bestand kan niet worden overgenomen: het is geen OPML-bestand, of het bevat meer dan een account mag hebben.',
 		imported: (feeds, folders) =>
 			`${n(feeds)} ${plural(feeds, { one: 'nieuwe feed', other: 'nieuwe feeds' })} en ${n(folders)} ${plural(folders, { one: 'nieuwe map', other: 'nieuwe mappen' })}.`,
 		known: (count) =>
@@ -902,6 +904,8 @@ const nl: Messages = {
 		export: 'Het account exporteren',
 		import: 'Een accountbestand importeren',
 		importing: 'Importeren …',
+		refused:
+			'Dit bestand kan niet worden overgenomen: het is geen accountbestand dat deze rueder kan lezen, of het bevat meer dan een account mag hebben.',
 		feeds: (feeds, known) =>
 			`${n(feeds)} ${plural(feeds, { one: 'nieuwe feed', other: 'nieuwe feeds' })}, ${n(known)} al geabonneerd.`,
 		folders: (count) =>

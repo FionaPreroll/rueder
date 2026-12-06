@@ -135,8 +135,8 @@ Bestanden haben: keine Verläufe, Bewegung nur bei etwas, das geschieht; Monospa
 | T2  | Kopfleiste der Demo              | Das Schild der Demo als Pille                                                        | niedrig | Nein (Fiona): Es bleibt eine Pille                    |
 | T3  | Artikel                          | Kategorien des Feeds als Pille zwischen den Aktionen                                 | niedrig | Offen: 5.54                                           |
 | L1  | Demo                             | Sie hieß „Entwurf“, ein Wort aus ihrer Entstehung                                    | hoch    | Behoben (5.50): „Demo“ in allen Sprachen              |
-| L2  | Seitenleiste, Startseite, Liste  | Fehler eines Feeds als englischer Text des Servers mit HTTP-Status                   | hoch    | Offen: 5.51                                           |
-| L3  | Abonnieren, Import, Umzug, Konto | „Der Server sagt: …“ mit dem englischen Grund des Servers                            | mittel  | Offen: 5.51                                           |
+| L2  | Seitenleiste, Startseite, Liste  | Fehler eines Feeds als englischer Text des Servers mit HTTP-Status                   | hoch    | Behoben (5.51): Art und Status statt Text             |
+| L3  | Abonnieren, Import, Umzug, Konto | „Der Server sagt: …“ mit dem englischen Grund des Servers                            | mittel  | Behoben (5.51): Wörter statt Sätze, kein Zitat        |
 | V1  | Startseite                       | „Neu in meinen Abonnements“, wo die Seite sonst „du“ sagt                            | niedrig | Behoben (5.50)                                        |
 | V2  | Serverstatus                     | Zwei Punkte, wo ein Satz auf eine Einheit wie „Sek.“ endet                           | niedrig | Behoben (5.50): `StatusDialog.svelte` setzt nur einen |
 | C1  | Serverstatus                     | Drei Ebenen Rahmen ineinander                                                        | mittel  | Offen: 5.52                                           |

@@ -44,6 +44,7 @@ use crate::{
     monitor::Looked,
     rssifier::{self, Rssifier},
     sessions::Session,
+    status::{Failure, FetchError},
     tree::{self, bad},
 };
 
@@ -88,26 +89,24 @@ pub fn routes() -> OpenApiRouter<AppState> {
 }
 
 /// The address a reader typed, as one that can be fetched. Without a scheme
-/// it is taken as https.
+/// it is taken as https. A refusal says `address`, for the page to say it in
+/// its language.
 pub(crate) fn address(text: &str) -> Result<Url, AppError> {
     let text = text.trim();
     if text.is_empty() || text.len() > MAX_URL || text.chars().any(char::is_control) {
-        return Err(bad("this is not an address"));
+        return Err(bad("address"));
     }
     let url = match text.split_once("://") {
         Some(_) => Url::parse(text),
         None => Url::parse(&format!("https://{text}")),
     };
-    let url = url.map_err(|_| bad("this is not an address"))?;
-    if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none() {
-        return Err(bad("this is not an address of a web page or a feed"));
-    }
+    let url = url.map_err(|_| bad("address"))?;
+    let web = matches!(url.scheme(), "http" | "https") && url.host_str().is_some();
     // A feed belongs to everybody who reads it, and so would a password in
     // its address.
-    if !url.username().is_empty() || url.password().is_some() {
-        return Err(bad(
-            "an address with a name and a password cannot be subscribed to",
-        ));
+    let secret = !url.username().is_empty() || url.password().is_some();
+    if !web || secret {
+        return Err(bad("address"));
     }
     Ok(url)
 }
@@ -251,7 +250,7 @@ fn candidates(response: &http_client::Response, rules: &Rules) -> Vec<Candidate>
     tag = "Subscribing",
     request_body = Find,
     security(("session" = [])),
-    responses((status = OK, body = Found), crate::openapi::NeedsSession, (status = BAD_REQUEST, description = "Not an address, or one the server does not go to (inside its own network, not http or https)."), (status = TOO_MANY_REQUESTS, description = "Too many lookups of addresses from this account or sender; see `Retry-After`."), (status = SERVICE_UNAVAILABLE, description = "This server does not fetch feeds.")),
+    responses((status = OK, body = Found), crate::openapi::NeedsSession, (status = BAD_REQUEST, description = "Says why in words, for the page to say it in its language: `address` for what is not an address of a web page or a feed, else why the address could not be fetched, as a `FetchFailure` with the status after `status`, like `status 404` or `timeout`."), (status = TOO_MANY_REQUESTS, description = "Too many lookups of addresses from this account or sender; see `Retry-After`."), (status = SERVICE_UNAVAILABLE, description = "This server does not fetch feeds.")),
 )]
 pub(crate) async fn find(
     State(state): State<AppState>,
@@ -288,10 +287,11 @@ async fn look(state: &AppState, session: &Session, url: Url) -> Result<Json<Foun
     let response = client(state)?
         .get(request)
         .await
-        .map_err(|err| AppError::BadRequest(format!("the address cannot be fetched: {err}")))?;
+        .map_err(|err| FetchError::of(&err.to_string()))?;
     if !response.status.is_success() {
-        let message = format!("the site answers with {}", response.status);
-        return Err(AppError::BadRequest(message));
+        let status = Some(response.status.as_u16());
+        let failure = Failure::Status;
+        return Err(FetchError { failure, status }.into());
     }
     let moved_to = (response.url != url).then(|| response.url.to_string());
     let rules = rules(state)?;
@@ -437,10 +437,7 @@ async fn create(state: &AppState, url: &Url, page: bool) -> Result<i32, AppError
         .await?;
     }
     match (outcome?, older) {
-        (Outcome::Failed(reason), _) => {
-            let message = format!("this is not a feed that can be read: {reason}");
-            Err(AppError::BadRequest(message))
-        }
+        (Outcome::Failed(reason), _) => Err(FetchError::of(&reason).into()),
         (_, Some(older)) => Ok(older),
         (_, None) => Ok(id),
     }
@@ -511,7 +508,7 @@ async fn own_folder(conn: &mut PgConnection, account_id: i32, id: i32) -> Result
     tag = "Subscribing",
     request_body = New,
     security(("session" = [])),
-    responses((status = CREATED, description = "Subscribed.", body = Subscribed), (status = OK, description = "The account reads this feed already.", body = Subscribed), crate::openapi::NeedsSession, (status = BAD_REQUEST, description = "Not a feed, an address the server does not go to, or as many feeds as an account may have (2,000)."), (status = FORBIDDEN, description = "The operator blocked this feed."), (status = TOO_MANY_REQUESTS, description = "Too many lookups of addresses; see `Retry-After`."), (status = SERVICE_UNAVAILABLE, description = "This server does not fetch feeds, or reads no web pages without a feed.")),
+    responses((status = CREATED, description = "Subscribed.", body = Subscribed), (status = OK, description = "The account reads this feed already.", body = Subscribed), crate::openapi::NeedsSession, (status = BAD_REQUEST, description = "Not a feed, or as many feeds as an account may have (2,000). Says in words why an address is none, as `POST /feeds/find` does; `unreadable` is what is no feed."), (status = FORBIDDEN, description = "The operator blocked this feed."), (status = TOO_MANY_REQUESTS, description = "Too many lookups of addresses; see `Retry-After`."), (status = SERVICE_UNAVAILABLE, description = "This server does not fetch feeds, or reads no web pages without a feed.")),
 )]
 pub(crate) async fn subscribe(
     State(state): State<AppState>,

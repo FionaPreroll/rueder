@@ -81,6 +81,15 @@ async fn site() -> (String, Arc<AtomicUsize>) {
     (format!("http://{addr}"), requests)
 }
 
+/// What the server says when it refuses an address: a word or two, which the
+/// page says in its language.
+async fn refusal(state: &AppState, path: &str, cookie: &str, url: &str) -> (StatusCode, String) {
+    let body = json!({ "url": url }).to_string().into_bytes();
+    let body = Some(("application/json", body));
+    let (status, _, said) = common::raw(state, Method::POST, path, Some(cookie), body).await;
+    (status, String::from_utf8(said).unwrap())
+}
+
 /// A server that may reach the site on this machine and nothing else inside.
 fn state(db: &PgPool) -> AppState {
     let config = Config {
@@ -225,16 +234,18 @@ async fn the_search_finds_the_feed_at_an_address_or_the_feeds_a_page_names(db: P
     assert_eq!(found["feeds"][0]["feed_id"], Value::Null);
     assert_eq!(found["feeds"][1]["feed_id"], json!(theirs));
 
-    for wrong in [
-        format!("{site}/broken"),
-        format!("{site}/nowhere"),
-        "not an address".to_owned(),
-        "ftp://files.example/feed".to_owned(),
-        "https://ada:secret@blog.example/feed".to_owned(),
-        String::new(),
+    // Why not is said in words the page knows: not an address, or why the
+    // address could not be fetched.
+    for (wrong, why) in [
+        (format!("{site}/broken"), "status 500"),
+        (format!("{site}/nowhere"), "status 404"),
+        ("not an address".to_owned(), "address"),
+        ("ftp://files.example/feed".to_owned(), "address"),
+        ("https://ada:secret@blog.example/feed".to_owned(), "address"),
+        (String::new(), "address"),
     ] {
-        let (status, _) = find(wrong.clone()).await;
-        assert_eq!(status, StatusCode::BAD_REQUEST, "{wrong}");
+        let said = refusal(&state, "/api/feeds/find", &cookie, &wrong).await;
+        assert_eq!(said, (StatusCode::BAD_REQUEST, why.to_owned()), "{wrong}");
     }
     // The status page counts the lookups: what was not even an address is
     // none.
@@ -361,10 +372,14 @@ async fn an_address_that_is_no_feed_does_not_become_one(db: PgPool) {
     let ada = common::account(&db, "ada").await;
     let state = state(&db);
     let cookie = common::session(&db, ada).await;
-    for wrong in ["/blog/", "/plain", "/broken", "/nowhere"] {
-        let url = json!({ "url": format!("{site}{wrong}") });
-        let (status, _) = post(&state, "/api/feeds", &cookie, url).await;
-        assert_eq!(status, StatusCode::BAD_REQUEST, "{wrong}");
+    for (wrong, why) in [
+        ("/blog/", "unreadable"),
+        ("/plain", "unreadable"),
+        ("/broken", "status 500"),
+        ("/nowhere", "status 404"),
+    ] {
+        let said = refusal(&state, "/api/feeds", &cookie, &format!("{site}{wrong}")).await;
+        assert_eq!(said, (StatusCode::BAD_REQUEST, why.to_owned()), "{wrong}");
     }
     assert_eq!(feed_rows(&db).await, 0);
     assert_eq!(tree(&state, &cookie).await["feeds"], json!([]));

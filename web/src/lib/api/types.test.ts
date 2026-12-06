@@ -16,7 +16,7 @@ function reaction(event: ServerEvent): string {
 		case 'updated':
 			return `${event.data.count} changed in feed ${event.data.feed_id}`;
 		case 'feed':
-			return event.data.error ?? 'works again';
+			return event.data.error?.failure ?? 'works again';
 		case 'reading':
 			return event.data.feed ? `${event.data.feed.unread} unread` : 'counts anew';
 		case 'tree':

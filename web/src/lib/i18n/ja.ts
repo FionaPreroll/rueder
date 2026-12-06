@@ -330,7 +330,7 @@ const ja: Messages = {
 		captcha: 'このブラウザの確認が完了しませんでした。もう一度お試しください。',
 		taken: 'この名前のアカウントはすでにあります。',
 		terms: 'アカウントを作成するには、利用規約に同意してください。',
-		invalid: (reason) => `アカウントとして使えません。サーバの応答: ${reason}`,
+		invalid: 'この名前またはパスワードはサーバが受け付けません。',
 		email: 'メールアドレス',
 		emailOptional: 'メールアドレス（任意）',
 		emailNote: '確認用のリンクが届きます。',
@@ -365,7 +365,7 @@ const ja: Messages = {
 		submit: 'パスワードを設定',
 		mismatch: '2 つが一致しません。',
 		gone: 'このリンクはもう使えません。新しいリンクを依頼してください。',
-		invalid: (reason) => `サーバがそのパスワードを受け付けませんでした。サーバの応答: ${reason}`,
+		invalid: 'サーバがそのパスワードを受け付けませんでした。',
 		done: 'パスワードを設定しました。新しいパスワードでログインしてください。',
 		cancel: 'キャンセル'
 	},
@@ -835,7 +835,7 @@ const ja: Messages = {
 		add: '購読',
 		adding: '購読中…',
 		refused: 'うまくいきませんでした。',
-		serverSays: (reason) => `サーバの応答: ${reason}`,
+		notAddress: 'ウェブページやフィードのアドレスではありません。',
 		busy: (seconds) =>
 			seconds
 				? `同時に調べる数が多すぎます。${n(seconds)} 秒後にもう一度お試しください。`
@@ -850,6 +850,8 @@ const ja: Messages = {
 		intro: '別のフィードリーダーの購読を OPML ファイルで持ち込んだり、持ち出したりできます。',
 		import: 'OPML ファイルをインポート',
 		importing: 'インポート中…',
+		refused:
+			'このファイルは取り込めません。OPML ファイルではないか、1 つのアカウントに持てる数を超えています。',
 		imported: (feeds, folders) =>
 			`新しいフィード ${n(feeds)} 件と新しいフォルダ ${n(folders)} 件。`,
 		known: (count) => `${n(count)} 件のフィードはすでに購読していました。`,
@@ -883,6 +885,8 @@ const ja: Messages = {
 		export: 'アカウントをエクスポート',
 		import: 'アカウントのファイルをインポート',
 		importing: 'インポート中…',
+		refused:
+			'このファイルは取り込めません。この rueder が読めるアカウントファイルではないか、1 つのアカウントに持てる数を超えています。',
 		feeds: (feeds, known) => `新しいフィード ${n(feeds)} 件、購読済み ${n(known)} 件。`,
 		folders: (count) => `新しいフォルダ ${n(count)} 件。`,
 		articles: (found) => `${articles(found)}がここで見つかりました。`,

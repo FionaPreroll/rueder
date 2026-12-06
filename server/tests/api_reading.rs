@@ -89,8 +89,9 @@ async fn the_tree_has_the_readers_folders_feeds_and_counts(db: PgPool) {
         .await
         .unwrap();
     sqlx::query(
-        "UPDATE feeds SET icon_url = 'https://blog.example/icon.png', error_message = 'gone',
-             site_url = 'https://blog.example/' WHERE id = $1",
+        "UPDATE feeds SET icon_url = 'https://blog.example/icon.png',
+             error_message = 'the site answers with 410 Gone', site_url = 'https://blog.example/'
+             WHERE id = $1",
     )
     .bind(blog)
     .execute(&db)
@@ -139,7 +140,8 @@ async fn the_tree_has_the_readers_folders_feeds_and_counts(db: PgPool) {
     );
     assert_eq!(two["folder_id"], rust);
     assert_eq!(two["site_url"], "https://blog.example/");
-    assert_eq!(two["error"], "gone");
+    // Why, as words the page says in its language; the text is in the info.
+    assert_eq!(two["error"], json!({ "failure": "status", "status": 410 }));
     assert_eq!(two["fetch_agent"], "rueder");
     assert_eq!(two["unread"], 2);
     // The icon comes from the proxy, not from the site.

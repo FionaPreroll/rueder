@@ -334,7 +334,7 @@ const en = {
 		captcha: 'The check of this browser did not go through. Try again.',
 		taken: 'There is an account with this name already.',
 		terms: 'Agree to the terms of use to make an account.',
-		invalid: (reason: string) => `That cannot be an account. The server says: ${reason}`,
+		invalid: 'The server does not take this name or this password.',
 		email: 'Email address',
 		emailOptional: 'Email address (optional)',
 		emailNote: 'You get a link to confirm it.',
@@ -370,7 +370,7 @@ const en = {
 		submit: 'Set the password',
 		mismatch: 'The two do not match.',
 		gone: 'This link no longer works. Ask for a new one.',
-		invalid: (reason: string) => `The server did not take that password. It says: ${reason}`,
+		invalid: 'The server did not take that password.',
 		done: 'The password is set. Log in with it.',
 		cancel: 'Cancel'
 	},
@@ -849,7 +849,7 @@ const en = {
 		add: 'Subscribe',
 		adding: 'Subscribing …',
 		refused: 'That did not work.',
-		serverSays: (reason: string) => `The server says: ${reason}`,
+		notAddress: 'That is not the address of a web page or a feed.',
 		busy: (seconds: number | null) =>
 			seconds
 				? `Too many lookups at once. Try again in ${n(seconds)} ${plural(seconds, { one: 'second', other: 'seconds' })}.`
@@ -864,6 +864,8 @@ const en = {
 		intro: 'Bring your subscriptions from another feed reader as an OPML file, or take them along.',
 		import: 'Import an OPML file',
 		importing: 'Importing …',
+		refused:
+			'This file cannot be taken: it is not an OPML file, or it holds more than an account may have.',
 		imported: (feeds: number, folders: number) =>
 			`${n(feeds)} new ${plural(feeds, { one: 'feed', other: 'feeds' })} and ${n(folders)} new ${plural(folders, { one: 'folder', other: 'folders' })}.`,
 		known: (count: number) =>
@@ -900,6 +902,8 @@ const en = {
 		export: 'Export the account',
 		import: 'Import an account file',
 		importing: 'Importing …',
+		refused:
+			'This file cannot be taken: it is not an account file this rueder can read, or it holds more than an account may have.',
 		feeds: (feeds: number, known: number) =>
 			`${n(feeds)} new ${plural(feeds, { one: 'feed', other: 'feeds' })}, ${n(known)} subscribed already.`,
 		folders: (count: number) =>

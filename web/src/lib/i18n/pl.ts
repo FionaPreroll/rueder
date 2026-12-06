@@ -339,7 +339,7 @@ const pl: Messages = {
 		captcha: 'Sprawdzanie tej przeglądarki się nie powiodło. Spróbuj ponownie.',
 		taken: 'Konto o tej nazwie już istnieje.',
 		terms: 'Zaakceptuj regulamin, aby założyć konto.',
-		invalid: (reason) => `To nie może być konto. Serwer mówi: ${reason}`,
+		invalid: 'Serwer nie przyjmuje tej nazwy lub tego hasła.',
 		email: 'Adres e-mail',
 		emailOptional: 'Adres e-mail (opcjonalnie)',
 		emailNote: 'Dostaniesz link, aby go potwierdzić.',
@@ -373,7 +373,7 @@ const pl: Messages = {
 		submit: 'Ustaw hasło',
 		mismatch: 'Hasła się różnią.',
 		gone: 'Ten link już nie działa. Poproś o nowy.',
-		invalid: (reason) => `Serwer nie przyjął tego hasła. Mówi: ${reason}`,
+		invalid: 'Serwer nie przyjął tego hasła.',
 		done: 'Hasło jest ustawione. Zaloguj się nim.',
 		cancel: 'Anuluj'
 	},
@@ -859,7 +859,7 @@ const pl: Messages = {
 		add: 'Subskrybuj',
 		adding: 'Subskrybowanie …',
 		refused: 'Nie udało się.',
-		serverSays: (reason) => `Serwer mówi: ${reason}`,
+		notAddress: 'To nie jest adres strony internetowej ani kanału.',
 		busy: (seconds) =>
 			seconds
 				? `Za dużo wyszukiwań naraz. Spróbuj ponownie za ${counted(seconds, 'sekundę', 'sekundy', 'sekund')}.`
@@ -874,6 +874,8 @@ const pl: Messages = {
 		intro: 'Przenieś subskrypcje z innego czytnika jako plik OPML albo zabierz je stąd.',
 		import: 'Importuj plik OPML',
 		importing: 'Importowanie …',
+		refused:
+			'Nie można przyjąć tego pliku: to nie jest plik OPML albo zawiera więcej, niż może mieć konto.',
 		imported: (feeds, folders) => `Nowe kanały: ${n(feeds)}, nowe foldery: ${n(folders)}.`,
 		known: (count) => `Już subskrybowane kanały: ${n(count)}.`,
 		skipped: (count) => `Pominięte wpisy, które nie są czytelnymi kanałami: ${n(count)}.`,
@@ -906,6 +908,8 @@ const pl: Messages = {
 		export: 'Eksportuj konto',
 		import: 'Importuj plik konta',
 		importing: 'Importowanie …',
+		refused:
+			'Nie można przyjąć tego pliku: to nie jest plik konta, który ten rueder umie odczytać, albo zawiera więcej, niż może mieć konto.',
 		feeds: (feeds, known) => `Nowe kanały: ${n(feeds)}, już subskrybowane: ${n(known)}.`,
 		folders: (count) => `Nowe foldery: ${n(count)}.`,
 		articles: (found) => `Znalezione tu artykuły: ${n(found)}.`,

@@ -23,6 +23,7 @@
 	import { tick } from 'svelte';
 	import type { Reader } from '#lib/reader.ts';
 	import { m } from '#lib/i18n/index.ts';
+	import { failureText } from '#lib/failure-text.ts';
 	import type { TreeNode } from '#lib/model.ts';
 	import Counter from './Counter.svelte';
 	import Dialog from './Dialog.svelte';
@@ -233,9 +234,10 @@
 						<span class="sr-only">{m.nav.blocked}</span>
 					</span>
 				{:else if feed?.error}
-					<span class="text-warn" title={m.nav.fetchFailed(feed.error)}>
+					{@const failed = m.nav.fetchFailed(failureText(feed.error))}
+					<span class="text-warn" title={failed}>
 						<Icon name="warning" class="size-3.5" />
-						<span class="sr-only">{m.nav.fetchFailed(feed.error)}</span>
+						<span class="sr-only">{failed}</span>
 					</span>
 				{/if}
 				<span class="ms-auto ps-1"><Counter {count} /></span>

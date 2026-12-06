@@ -46,7 +46,8 @@ interface FeedSeed {
 	adEvery?: number;
 	/** Its articles come with a recording, and with their picture beside the text. */
 	recorded?: boolean;
-	error?: string;
+	/** Its last fetch failed: the site answered with this status. */
+	failing?: number;
 }
 
 const seeds: FeedSeed[] = [
@@ -338,7 +339,7 @@ const seeds: FeedSeed[] = [
 		tails: ['– Herkunft und Gebrauch', '– das Wort des Tages'],
 		count: 30,
 		perDay: 1,
-		error: '404 Not Found'
+		failing: 404
 	}
 ];
 
@@ -798,20 +799,20 @@ export function demoData(now: number, language: Language = 'de'): DemoData {
 		const rng = random(seed.hue + seed.count);
 		const list: DemoArticle[] = [];
 		// A feed with an error got its last article a few days ago.
-		let at = now - (seed.error ? 3 * 24 * HOUR : rng() * Math.min(gap, 5 * HOUR));
+		let at = now - (seed.failing ? 3 * 24 * HOUR : rng() * Math.min(gap, 5 * HOUR));
 		for (let seq = seed.count; seq >= 1; seq--) {
 			list.unshift(makeArticle(seed, seq, Math.round(at)));
 			at -= gap * (0.5 + rng());
 		}
 		articles[seed.id] = list;
-		pace[seed.id] = seed.error ? 0 : seed.perDay;
+		pace[seed.id] = seed.failing ? 0 : seed.perDay;
 		feeds[seed.id] = {
 			id: seed.id,
 			title: seed.title,
 			siteUrl: seed.site,
 			hue: seed.hue,
 			lastSeq: seed.count,
-			error: seed.error ?? null
+			error: seed.failing ? { failure: 'status', status: seed.failing } : null
 		};
 	}
 

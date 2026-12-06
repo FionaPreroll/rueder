@@ -2428,7 +2428,7 @@
             }
           },
           "400": {
-            "description": "Not a feed, an address the server does not go to, or as many feeds as an account may have (2,000)."
+            "description": "Not a feed, or as many feeds as an account may have (2,000). Says in words why an address is none, as `POST /feeds/find` does; `unreadable` is what is no feed."
           },
           "401": {
             "description": "No valid session: log in first."
@@ -2479,7 +2479,7 @@
             }
           },
           "400": {
-            "description": "Not an address, or one the server does not go to (inside its own network, not http or https)."
+            "description": "Says why in words, for the page to say it in its language: `address` for what is not an address of a web page or a feed, else why the address could not be fetched, as a `FetchFailure` with the status after `status`, like `status 404` or `timeout`."
           },
           "401": {
             "description": "No valid session: log in first."
@@ -7025,11 +7025,15 @@
             "$ref": "#/components/schemas/FetchAgent"
           },
           "error": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Why the last fetch failed, if it did."
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FetchError",
+                "description": "Why the last fetch failed, if it did. What the fetch said in its own\nwords is in the feed's info (`GET /feeds/{id}/info`)."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "fetched": {
             "type": "boolean",
@@ -7179,6 +7183,27 @@
           "rueder",
           "browser"
         ]
+      },
+      "FetchError": {
+        "type": "object",
+        "description": "Why a feed's last fetch failed, for the page to say in its language.",
+        "required": [
+          "failure"
+        ],
+        "properties": {
+          "failure": {
+            "$ref": "#/components/schemas/FetchFailure"
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The status the site answered with, for `status`.",
+            "minimum": 0
+          }
+        }
       },
       "FetchFailure": {
         "type": "string",

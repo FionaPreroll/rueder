@@ -373,7 +373,7 @@ const ar: Messages = {
 		captcha: 'لم يجتز هذا المتصفح الفحص. يُرجى المحاولة مجددًا.',
 		taken: 'يوجد حساب بهذا الاسم بالفعل.',
 		terms: 'لإنشاء حساب، تلزم الموافقة على شروط الاستخدام.',
-		invalid: (reason) => `لا يمكن إنشاء هذا الحساب. يقول الخادم: ${iso(reason)}`,
+		invalid: 'لا يقبل الخادم هذا الاسم أو كلمة المرور هذه.',
 		email: 'عنوان البريد الإلكتروني',
 		emailOptional: 'عنوان البريد الإلكتروني (اختياري)',
 		emailNote: 'سيصل رابط لتأكيده.',
@@ -406,7 +406,7 @@ const ar: Messages = {
 		submit: 'تعيين كلمة المرور',
 		mismatch: 'الإدخالان غير متطابقين.',
 		gone: 'لم يعد هذا الرابط صالحًا. يُرجى طلب رابط جديد.',
-		invalid: (reason) => `لم يقبل الخادم كلمة المرور هذه. يقول: ${iso(reason)}`,
+		invalid: 'لم يقبل الخادم كلمة المرور هذه.',
 		done: 'تم تعيين كلمة المرور. يُرجى تسجيل الدخول بها.',
 		cancel: 'إلغاء'
 	},
@@ -879,7 +879,7 @@ const ar: Messages = {
 		add: 'اشتراك',
 		adding: 'جارٍ الاشتراك…',
 		refused: 'لم ينجح ذلك.',
-		serverSays: (reason) => `يقول الخادم: ${iso(reason)}`,
+		notAddress: 'هذا ليس عنوان صفحة ويب أو خلاصة.',
 		busy: (seconds) =>
 			seconds
 				? `عمليات بحث كثيرة جدًا في وقت واحد. يُرجى المحاولة مجددًا بعد ${counted(seconds, ['ثانية واحدة', 'ثانيتين', 'ثوانٍ', 'ثانية'])}.`
@@ -894,6 +894,7 @@ const ar: Messages = {
 		intro: 'يمكن جلب اشتراكاتك من قارئ خلاصات آخر كملف OPML، أو أخذها معك.',
 		import: 'استيراد ملف OPML',
 		importing: 'جارٍ الاستيراد…',
+		refused: 'لا يمكن أخذ هذا الملف: ليس ملف OPML، أو يحتوي على أكثر مما يمكن أن يملكه حساب.',
 		imported: (feeds, folders) => `${counted(feeds, newFeed)} و${counted(folders, newFolder)}.`,
 		known: (count) => `${counted(count, feed)} مشترك فيها بالفعل.`,
 		skipped: (count) => `عناصر تم تجاوزها لأنها ليست خلاصات قابلة للقراءة: ${n(count)}.`,
@@ -925,6 +926,8 @@ const ar: Messages = {
 		export: 'تصدير الحساب',
 		import: 'استيراد ملف حساب',
 		importing: 'جارٍ الاستيراد…',
+		refused:
+			'لا يمكن أخذ هذا الملف: ليس ملف حساب يستطيع rueder هذا قراءته، أو يحتوي على أكثر مما يمكن أن يملكه حساب.',
 		feeds: (feeds, known) => `${counted(feeds, newFeed)}، و${n(known)} مشترك فيها بالفعل.`,
 		folders: (count) => `${counted(count, newFolder)}.`,
 		articles: (found) => `عُثر هنا على ${counted(found, articleAfter)}.`,

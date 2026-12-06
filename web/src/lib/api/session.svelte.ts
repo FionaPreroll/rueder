@@ -44,8 +44,8 @@ export type RegisterFailure =
 	/** The terms of use were not agreed to. */
 	| { kind: 'terms' }
 	| { kind: 'taken' }
-	/** The name or the password cannot be one; the server says why. */
-	| { kind: 'invalid'; reason: string }
+	/** The name or the password cannot be one, as one the page does not check. */
+	| { kind: 'invalid' }
 	/** The address is none mail can go to, or the server asks for one and there was none. */
 	| { kind: 'email' }
 	/** The link could not be mailed, so no account was made. */
@@ -83,8 +83,8 @@ export type ForgotOutcome =
 export type ResetFailure =
 	/** No such link, or not any more: used, replaced, more than half an hour old. */
 	| { kind: 'gone' }
-	/** The server does not take the password; it says why. */
-	| { kind: 'invalid'; reason: string }
+	/** The server does not take the password. */
+	| { kind: 'invalid' }
 	| { kind: 'unreachable' };
 
 /**
@@ -333,7 +333,7 @@ export class Session {
 				return { kind: 'gone' };
 			}
 			if (error instanceof ApiError && error.status === 400) {
-				return { kind: 'invalid', reason: error.message };
+				return { kind: 'invalid' };
 			}
 			return { kind: 'unreachable' };
 		}
@@ -408,7 +408,7 @@ export class Session {
 				return { kind: 'email' };
 			}
 			if (error.status === 400 || error.status === 422) {
-				return { kind: 'invalid', reason: error.message };
+				return { kind: 'invalid' };
 			}
 			if (error.status === 429) return { kind: 'tooMany', minutes: minutes(error) };
 			if (error.status === 503) return { kind: 'unsent' };

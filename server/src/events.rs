@@ -47,6 +47,7 @@ use crate::{
     AppError, AppState,
     reading::{self, FeedUnread},
     sessions::{self, Session},
+    status::FetchError,
 };
 
 /// How many connections one account may hold open: a few devices with a few
@@ -112,7 +113,7 @@ pub enum ServerEvent {
     },
     Feed {
         feed_id: i32,
-        error: Option<String>,
+        error: Option<FetchError>,
     },
     Reading {
         /// The feed's numbers after the change, if it was about one feed.

@@ -337,7 +337,7 @@ const es: Messages = {
 		captcha: 'La comprobación de este navegador no se completó. Inténtalo de nuevo.',
 		taken: 'Ya existe una cuenta con este nombre.',
 		terms: 'Acepta las condiciones de uso para crear una cuenta.',
-		invalid: (reason) => `Eso no puede ser una cuenta. El servidor dice: ${reason}`,
+		invalid: 'El servidor no acepta ese nombre o esa contraseña.',
 		email: 'Correo electrónico',
 		emailOptional: 'Correo electrónico (opcional)',
 		emailNote: 'Recibirás un enlace para confirmarlo.',
@@ -372,7 +372,7 @@ const es: Messages = {
 		submit: 'Guardar la contraseña',
 		mismatch: 'Las dos no coinciden.',
 		gone: 'Este enlace ya no funciona. Pide uno nuevo.',
-		invalid: (reason) => `El servidor no aceptó esa contraseña. Dice: ${reason}`,
+		invalid: 'El servidor no aceptó esa contraseña.',
 		done: 'La contraseña está lista. Inicia sesión con ella.',
 		cancel: 'Cancelar'
 	},
@@ -849,7 +849,7 @@ const es: Messages = {
 		add: 'Suscribirse',
 		adding: 'Suscribiendo …',
 		refused: 'No funcionó.',
-		serverSays: (reason) => `El servidor dice: ${reason}`,
+		notAddress: 'Eso no es la dirección de una página web ni de un feed.',
 		busy: (seconds) =>
 			seconds
 				? `Demasiadas búsquedas a la vez. Inténtalo de nuevo en ${n(seconds)} ${plural(seconds, { one: 'segundo', other: 'segundos' })}.`
@@ -865,6 +865,8 @@ const es: Messages = {
 			'Trae tus suscripciones de otro lector de feeds como archivo OPML, o llévatelas contigo.',
 		import: 'Importar un archivo OPML',
 		importing: 'Importando …',
+		refused:
+			'No se puede usar este archivo: no es un archivo OPML, o contiene más de lo que puede tener una cuenta.',
 		imported: (feeds, folders) =>
 			`${n(feeds)} ${plural(feeds, { one: 'feed nuevo', other: 'feeds nuevos' })} y ${n(folders)} ${plural(folders, { one: 'carpeta nueva', other: 'carpetas nuevas' })}.`,
 		known: (count) =>
@@ -900,6 +902,8 @@ const es: Messages = {
 		export: 'Exportar la cuenta',
 		import: 'Importar un archivo de cuenta',
 		importing: 'Importando …',
+		refused:
+			'No se puede usar este archivo: no es un archivo de cuenta que este rueder pueda leer, o contiene más de lo que puede tener una cuenta.',
 		feeds: (feeds, known) =>
 			`${n(feeds)} ${plural(feeds, { one: 'feed nuevo', other: 'feeds nuevos' })}, ${n(known)} ya suscritos.`,
 		folders: (count) =>

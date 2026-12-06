@@ -131,11 +131,11 @@ describe('the tree', () => {
 	});
 
 	it('shows a feed that fails, and its icon at the proxy', async () => {
-		server.feeds[0].error = 'timed out';
+		server.feeds[0].error = { failure: 'timeout', status: null };
 		server.feeds[0].icon_url = '/img/sig/icon/abc';
 		const reader = await started();
 		expect(reader.feeds[`feed-${tech}`]).toMatchObject({
-			error: 'timed out',
+			error: { failure: 'timeout', status: null },
 			icon: '/img/sig/icon/abc'
 		});
 	});
@@ -1424,7 +1424,7 @@ describe('subscribing', () => {
 		});
 		expect(await reader.findFeeds('nothing.example')).toEqual({
 			problem: 'refused',
-			reason: 'the address cannot be fetched: no such site'
+			reason: { failure: 'dns', status: null }
 		});
 		expect(server.requests.filter((r) => r.path === '/feeds/find').map((r) => r.body)).toEqual([
 			{ url: 'site.example' },
@@ -1516,9 +1516,31 @@ describe('subscribing', () => {
 		const before = shape(reader.tree);
 		expect(await reader.subscribe('https://site.example', null)).toEqual({
 			problem: 'refused',
-			reason: 'this is not a feed that can be read: it is a web page'
+			reason: { failure: 'unreadable', status: null }
 		});
-		expect(await reader.subscribe(site.url, 'folder-999')).toMatchObject({ problem: 'refused' });
+		// A folder that is gone is said without a reason.
+		expect(await reader.subscribe(site.url, 'folder-999')).toEqual({
+			problem: 'refused',
+			reason: null
+		});
+		// So is what the page has no words for; the operator's block it has.
+		server.refuse('POST', /^\/feeds$/, 400, 1, 'too many feeds');
+		expect(await reader.subscribe(site.url, null)).toEqual({ problem: 'refused', reason: null });
+		server.refuse('POST', /^\/feeds$/, 400, 1, 'address');
+		expect(await reader.subscribe('nonsense', null)).toEqual({
+			problem: 'refused',
+			reason: 'address'
+		});
+		server.refuse('POST', /^\/feeds$/, 400, 1, 'status 404');
+		expect(await reader.subscribe(site.url, null)).toEqual({
+			problem: 'refused',
+			reason: { failure: 'status', status: 404 }
+		});
+		server.refuse('POST', /^\/feeds$/, 403, 1, 'the operator of this rueder blocked this feed');
+		expect(await reader.subscribe(site.url, null)).toEqual({
+			problem: 'refused',
+			reason: 'blocked'
+		});
 		server.refuse('POST', /^\/feeds$/, 429);
 		expect(await reader.subscribe(site.url, null)).toEqual({ problem: 'busy', retryAfter: null });
 		await settle();
@@ -1686,7 +1708,7 @@ describe('Moving the account', () => {
 		const reader = await started();
 		expect(await reader.importAccount(account({ format: 'opml' }))).toEqual({
 			problem: 'refused',
-			reason: 'this is not a file of a rueder account'
+			reason: null
 		});
 		const large = new Blob(['x'.repeat(MAX_ACCOUNT_FILE + 1)]);
 		expect(await reader.importAccount(large)).toEqual({ problem: 'tooLarge' });
@@ -1737,12 +1759,12 @@ describe('OPML', () => {
 		const reader = await started();
 		expect(await reader.importOpml(new Blob(['<html></html>']))).toEqual({
 			problem: 'refused',
-			reason: 'this is not an OPML file'
+			reason: null
 		});
 		server.refuse('POST', /^\/opml$/, 413);
 		expect(await reader.importOpml(file())).toEqual({ problem: 'tooLarge' });
 		server.refuse('POST', /^\/opml$/, 415, 1, 'not XML');
-		expect(await reader.importOpml(file())).toEqual({ problem: 'refused', reason: 'not XML' });
+		expect(await reader.importOpml(file())).toEqual({ problem: 'refused', reason: null });
 		server.down = true;
 		expect(await reader.importOpml(file())).toEqual({ problem: 'unreachable' });
 		expect(reader.notice).toBeNull();
@@ -1887,12 +1909,13 @@ describe('live updates', () => {
 		expect(reader.rules.map((rule) => rule.id)).toEqual(['rule-99']);
 		expect(reader.hiddenCount).toBe(3);
 
-		server.emit({ event: 'feed', data: { feed_id: lone, error: 'timed out' } });
-		expect(reader.feeds[`feed-${lone}`].error).toBe('timed out');
+		const timeout = { failure: 'timeout', status: null } as const;
+		server.emit({ event: 'feed', data: { feed_id: lone, error: timeout } });
+		expect(reader.feeds[`feed-${lone}`].error).toEqual(timeout);
 		server.emit({ event: 'feed', data: { feed_id: lone, error: null } });
 		expect(reader.feeds[`feed-${lone}`].error).toBeNull();
 		// Events of feeds it does not read, and nonsense, change nothing.
-		server.emit({ event: 'feed', data: { feed_id: 999, error: 'gone' } });
+		server.emit({ event: 'feed', data: { feed_id: 999, error: timeout } });
 		server.emit({ event: 'articles', raw: 'not json' });
 		server.emit({ event: 'labels', data: { by: null } });
 		server.emit({ event: 'settings', data: { by: null } });

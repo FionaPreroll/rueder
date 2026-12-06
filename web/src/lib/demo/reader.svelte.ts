@@ -586,7 +586,7 @@ export class DemoReader implements Reader {
 	 */
 	async findFeeds(address: string): Promise<Found> {
 		const typed = webAddress(address);
-		if (!typed) return { problem: 'refused', reason: '' };
+		if (!typed) return { problem: 'refused', reason: 'address' };
 		const page = typed.hostname === WEBSITE.hostname;
 		const url = page ? WEBSITE : typed;
 		const known = this.addresses.get(url.href);
@@ -597,7 +597,7 @@ export class DemoReader implements Reader {
 	/** Adds a feed for an address; it starts empty and stays so. */
 	async subscribe(address: string, folderId: string | null = null): Promise<Subscribed> {
 		const url = webAddress(address);
-		if (!url) return { problem: 'refused', reason: '' };
+		if (!url) return { problem: 'refused', reason: 'address' };
 		const known = this.addresses.get(url.href);
 		if (known && this.feeds[known]) {
 			this.show({ kind: 'feed', id: known });
@@ -666,7 +666,8 @@ export class DemoReader implements Reader {
 			fetched_at: at(fetched),
 			last_success_at: at(feed.error ? fetched - 3 * 24 * 3600_000 : fetched),
 			last_error_at: feed.error ? at(fetched) : null,
-			error: feed.error,
+			// As the server keeps it, in its own words.
+			error: feed.error && `the site answers with ${feed.error.status}`,
 			next_fetch_at: at(fetched + every * 1000),
 			last_seq: feed.lastSeq,
 			blocked: feed.blocked ?? false

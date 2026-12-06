@@ -17,7 +17,10 @@ beforeEach(() => {
 	const news = server.addFolder('News');
 	tech = server.addFeed('Tech', news);
 	server.addArticles(tech, 3);
-	server.addArticles(server.addFeed('Lone', null, { error: 'timed out' }), 1);
+	server.addArticles(
+		server.addFeed('Lone', null, { error: { failure: 'timeout', status: null } }),
+		1
+	);
 	vi.stubGlobal('fetch', server.fetch);
 	vi.stubGlobal('EventSource', server.EventSource);
 });
@@ -78,7 +81,9 @@ describe('the page with a server', () => {
 		expect(within(sidebar()).getByRole('button', { name: /^News/ })).toHaveTextContent('(3)');
 		const main = screen.getByRole('main');
 		expect(within(main).getByRole('heading', { name: 'Feeds with problems' })).toBeInTheDocument();
-		expect(within(main).getByText('The last fetch failed: timed out')).toBeInTheDocument();
+		expect(
+			within(main).getByText('The last fetch failed: The site takes too long')
+		).toBeInTheDocument();
 
 		// A feed, and an article of it: its text comes when it is opened.
 		await userEvent.click(within(sidebar()).getByRole('button', { name: /^Tech/ }));
