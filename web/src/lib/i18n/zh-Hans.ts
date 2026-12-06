@@ -1076,6 +1076,8 @@ const zhHans: Messages = {
 		badge: '演示',
 		note: '使用虚构订阅源的演示。不会在服务器上保存任何内容。',
 		arrive: '让一篇文章到达',
+		pause: '暂停新文章',
+		resume: '恢复新文章',
 		revise: '更改打开的文章',
 		revised: '更新：为了试用版本功能，添加了这一段。',
 		reviseHint: '请先打开一篇文章。'

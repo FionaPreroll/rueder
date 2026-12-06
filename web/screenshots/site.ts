@@ -94,6 +94,10 @@ function inRounded(
 	return dx * dx + dy * dy <= r * r;
 }
 
+/** A color of its own for each feed, for its pictures and its icon. */
+const hueOf = (id: string) =>
+	[...id].reduce((hue, char) => (hue * 31 + char.charCodeAt(0)) % 360, 0);
+
 /** The stand-in for a photo that the made-up data draws as SVG (`picture` in data.ts), as a PNG. */
 function picture(hue: number, variant: number) {
 	const ground = hsl(hue, 45, 82);
@@ -135,7 +139,7 @@ const escape = (text: string) =>
 /** What the made-up data keeps in the page itself, as addresses on this site. */
 function addressed(html: string, article: DemoArticle, feed: Feed) {
 	if (!article.thumbnail) return html;
-	return html.replaceAll(article.thumbnail, `${SITE}/pic/${feed.hue}-${article.seq % 4}.png`);
+	return html.replaceAll(article.thumbnail, `${SITE}/pic/${hueOf(feed.id)}-${article.seq % 4}.png`);
 }
 
 /** The recordings of the made-up data, by their file name here. */
@@ -152,7 +156,7 @@ function item(feed: Feed, article: DemoArticle) {
 		return `<enclosure url="${SITE}/tone/${name}" type="${enclosure.type}" length="${enclosure.length}"/>`;
 	});
 	const image = article.image
-		? `<media:thumbnail url="${SITE}/pic/${feed.hue}-${article.seq % 4}.png"/>`
+		? `<media:thumbnail url="${SITE}/pic/${hueOf(feed.id)}-${article.seq % 4}.png"/>`
 		: '';
 	return `<item>
 <title>${escape(title)}</title>
@@ -174,7 +178,7 @@ function rss(id: string, weekly = false) {
 		.reverse()
 		.map((article) => item(feed, article));
 	const image = withIcon.has(id)
-		? `<image><url>${SITE}/icon/${feed.hue}.png</url><title>${escape(feed.title)}</title><link>${escape(feed.siteUrl)}</link></image>`
+		? `<image><url>${SITE}/icon/${hueOf(feed.id)}.png</url><title>${escape(feed.title)}</title><link>${escape(feed.siteUrl)}</link></image>`
 		: '';
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>

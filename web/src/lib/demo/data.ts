@@ -810,7 +810,6 @@ export function demoData(now: number, language: Language = 'de'): DemoData {
 			id: seed.id,
 			title: seed.title,
 			siteUrl: seed.site,
-			hue: seed.hue,
 			lastSeq: seed.count,
 			error: seed.failing ? { failure: 'status', status: seed.failing } : null
 		};

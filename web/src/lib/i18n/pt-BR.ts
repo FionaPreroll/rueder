@@ -1150,6 +1150,8 @@ const ptBR: Messages = {
 		badge: 'Demo',
 		note: 'Uma demo com feeds inventados. Nada é salvo em um servidor.',
 		arrive: 'Fazer chegar um artigo',
+		pause: 'Pausar os artigos novos',
+		resume: 'Retomar os artigos novos',
 		revise: 'Alterar o artigo aberto',
 		revised: 'Atualização: este parágrafo foi adicionado para testar as versões.',
 		reviseHint: 'Abra um artigo primeiro.'

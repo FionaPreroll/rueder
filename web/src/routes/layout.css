@@ -56,7 +56,6 @@
 	/* Warnings, and the buttons of what cannot be undone. */
 	--color-warn: #a8500a;
 	--color-on-warn: #ffffff;
-	--color-live: #1a7f43;
 	--color-added: #d6f3dc;
 	--color-removed: #fbdcdc;
 	/* The words of a search, marked in a title. */
@@ -88,7 +87,6 @@
 	--color-star: #f0b429;
 	--color-warn: #f0a35c;
 	--color-on-warn: #15171b;
-	--color-live: #4cc37d;
 	--color-added: #17402a;
 	--color-removed: #55232a;
 	--color-mark: #5c4813;

@@ -1152,6 +1152,8 @@ const nl: Messages = {
 		badge: 'Demo',
 		note: 'Een demo met verzonnen feeds. Er wordt niets op een server bewaard.',
 		arrive: 'Een artikel laten binnenkomen',
+		pause: 'Nieuwe artikelen pauzeren',
+		resume: 'Nieuwe artikelen hervatten',
 		revise: 'Het geopende artikel wijzigen',
 		revised: 'Update: deze alinea is toegevoegd om de versies uit te proberen.',
 		reviseHint: 'Open eerst een artikel.'

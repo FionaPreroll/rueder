@@ -1152,6 +1152,8 @@ const pl: Messages = {
 		badge: 'Demo',
 		note: 'Demo ze zmyślonymi kanałami. Nic nie jest zapisywane na serwerze.',
 		arrive: 'Niech przyjdzie artykuł',
+		pause: 'Wstrzymaj nowe artykuły',
+		resume: 'Wznów nowe artykuły',
 		revise: 'Zmień otwarty artykuł',
 		revised: 'Aktualizacja: ten akapit dodano, aby wypróbować wersje.',
 		reviseHint: 'Najpierw otwórz artykuł.'

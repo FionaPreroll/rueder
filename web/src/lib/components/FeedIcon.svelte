@@ -1,7 +1,8 @@
 <script lang="ts">
 	// A feed's icon, through the server's image proxy. Where a feed has none, or it
-	// does not load, a stand-in shows: the feed's first letter on its color.
+	// does not load, the feed sign stands in, quietly, so the names stay in line.
 	import type { Feed } from '#lib/model.ts';
+	import Icon from './Icon.svelte';
 
 	let { feed }: { feed: Feed } = $props();
 
@@ -18,11 +19,5 @@
 		onerror={() => (broken = feed.icon ?? null)}
 	/>
 {:else}
-	<span
-		class="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-[0.625rem] leading-none font-bold text-white"
-		style:background-color="hsl({feed.hue} 55% 40%)"
-		aria-hidden="true"
-	>
-		{feed.title.slice(0, 1).toUpperCase()}
-	</span>
+	<Icon name="feed" class="size-4 text-soft" />
 {/if}

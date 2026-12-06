@@ -1080,6 +1080,8 @@ const zhHant: Messages = {
 		badge: '示範',
 		note: '使用虛構訂閱源的示範。不會在伺服器上儲存任何內容。',
 		arrive: '讓一篇文章送達',
+		pause: '暫停新文章',
+		resume: '恢復新文章',
 		revise: '變更開啟的文章',
 		revised: '更新：為了試用版本功能，加上了這一段。',
 		reviseHint: '請先開啟一篇文章。'

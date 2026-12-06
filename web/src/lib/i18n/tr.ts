@@ -1124,6 +1124,8 @@ const tr: Messages = {
 		badge: 'Demo',
 		note: 'Uydurma akışlarla bir demo. Sunucuya hiçbir şey kaydedilmez.',
 		arrive: 'Bir makale gelsin',
+		pause: 'Yeni makaleleri duraklat',
+		resume: 'Yeni makaleleri sürdür',
 		revise: 'Açık makaleyi değiştir',
 		revised: 'Güncelleme: bu paragraf sürümleri denemek için eklendi.',
 		reviseHint: 'Önce bir makale açın.'

@@ -1159,6 +1159,8 @@ const fr: Messages = {
 		badge: 'Démo',
 		note: 'Une démo avec des flux inventés. Rien n’est enregistré sur un serveur.',
 		arrive: 'Faire arriver un article',
+		pause: 'Mettre en pause les nouveaux articles',
+		resume: 'Reprendre les nouveaux articles',
 		revise: 'Modifier l’article ouvert',
 		revised: 'Mise à jour : ce paragraphe a été ajouté pour essayer les versions.',
 		reviseHint: 'Ouvrez d’abord un article.'

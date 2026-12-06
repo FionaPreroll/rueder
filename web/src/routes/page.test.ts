@@ -229,6 +229,10 @@ describe('the bar on top', () => {
 		expect(live).toHaveAttribute('aria-pressed', 'true');
 		await userEvent.click(live);
 		expect(screen.getByRole('button', { name: 'Paused' })).toHaveAttribute('aria-pressed', 'false');
+		// On a phone the switch is in the demo's menu.
+		await userEvent.click(screen.getByRole('button', { name: 'Demo' }));
+		await userEvent.click(screen.getByRole('menuitem', { name: 'Resume new articles' }));
+		expect(live).toHaveAttribute('aria-pressed', 'true');
 
 		// The first is the switch in the bar; the second lies beside the sidebar on a phone.
 		await userEvent.click(screen.getAllByRole('button', { name: 'Hide the sidebar' })[0]);

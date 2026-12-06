@@ -485,6 +485,15 @@ describe('an open article', () => {
 		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 
+	it('names the categories the feed gave in the line under the title', () => {
+		const reader = new DemoReader(() => now);
+		reader.show({ kind: 'feed', id: 'feed-tagesbote' });
+		const article = reader.list.find((one) => one.tags.length > 0)!;
+		render(ArticleBody, { reader, article, now, onversions: vi.fn() });
+		const tags = screen.getByText(article.tags.join(', '));
+		expect(tags.closest('header')).not.toBeNull();
+	});
+
 	it('shows its source from its menu', async () => {
 		const reader = new DemoReader(() => now);
 		reader.show({ kind: 'feed', id: 'feed-tagesbote' });
