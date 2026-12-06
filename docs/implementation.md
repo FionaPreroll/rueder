@@ -33,7 +33,7 @@ Fachliche Entscheidungen trifft Fiona. Die [Detailfragen](plan.md#detailfragen) 
 | 2 Backend | Fertig |
 | 3 Frontend | Fertig |
 | 4 Umstieg | Der neue rueder läuft in der Produktion, mit neuen Konten und Feeds; der alte Code ist entfernt. Offen: 4.5 (Import in der Produktion), 4.6 (Lesestand und Labels aus dem Browser) |
-| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.53 und 5.54 (zweites Review des Designs) |
+| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.54 (zweites Review des Designs) |
 | RSSifier | Fertig: R1 (Programm, Tokens, JSON-LD und Microformats), R2 (Rezepte, Heuristik, `robots.txt`, gesperrte Hosts, Fuzzing), R3 (Einbindung in rueder), R4 (OPML und Umzug, Container und CI) |
 
 Was es gibt:
@@ -395,7 +395,7 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.50 Texte ohne Interna.** Funde L1, V1 und V2 des [zweiten Reviews des Designs](design_review.md#zweites-review-filmmaker-checkliste).
 - [x] **5.51 Gründe statt Servertexte.** Funde L2 und L3 des [zweiten Reviews des Designs](design_review.md#zweites-review-filmmaker-checkliste).
 - [x] **5.52 Weniger Rahmen und Schatten.** Funde C1 bis C5, M2 bis M4, T1 und E1 des [zweiten Reviews des Designs](design_review.md#zweites-review-filmmaker-checkliste).
-- [ ] **5.53 Schriften Roboto und Hack.** Mit der Seite ausgeliefert aus `@fontsource-variable/roboto` und `hack-font`; danach die Zeilenlänge der Artikel neu messen.
+- [x] **5.53 Schriften Roboto und Hack.** Siehe [Frontend](architecture.md#frontend) und [Schriften vom 2026-12-06](#schriften-vom-2026-12-06).
 - [ ] **5.54 Icons und Leiste der Demo.** Funde I1, I2, M1 und T3: ein eigenes Icon für die Seitenleiste und für „Alle Artikel“, ein einfarbiger Ersatz für fehlende Favicons, „Live“ ohne Puls, Kategorien in der Zeile unter dem Titel.
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).
 
@@ -688,6 +688,19 @@ Touch-Ziele und Zeilenlänge, gemessen vom Rundgang der Screenshots (`pnpm scree
 | Längste Zeile Artikeltext, Desktop, Schrift „Mittel“ | 84 Zeichen (`44rem`), mit `66ch` 86 | 80 Zeichen (`60ch`) |
 | Längste Zeile Artikeltext, Handy | – | 46 Zeichen |
 | Kontrast aller Themen und Akzente | F8, F10–F12 unter dem Maß | alle 37 Fälle von `colors.test.ts` erfüllt |
+
+### Schriften vom 2026-12-06
+
+Roboto und Hack statt der Schriften des Systems (5.53), gemessen wie beim [Design-Review vom 2026-11-14](#design-review-vom-2026-11-14) vom Rundgang der Screenshots, im Container der Sitzung mit Claude; die Größen aus `pnpm build` und `pnpm build:single`.
+
+| Messung | Schriften des Systems | Roboto und Hack |
+|---|---|---|
+| Längste Zeile Artikeltext, Desktop, Schrift „Mittel“ (en-desktop-light) | 80 Zeichen | 70 Zeichen |
+| Längste Zeile Artikeltext, Handy (en-phone-light, de-phone-light) | 46 Zeichen | 49 und 45 Zeichen |
+| Ein-Datei-Fassung (`build/index.html`) | 1,13 MB | 1,85 MB |
+| Was der Service Worker je Version lädt | 1,2 MB | 1,8 MB (20 Dateien der Schriften, 560 KB) |
+
+Ohne Service Worker lädt der Browser nur die Teile der Schrift, deren Zeichen die Seite zeigt (`unicode-range`), für eine Seite auf Deutsch oder Englisch den lateinischen von Roboto, gerade und kursiv, zusammen 90 KB, und Hack mit 47 KB, wo Code oder eine Taste steht.
 
 | Thema | Wo |
 |---|---|

@@ -62,7 +62,7 @@ Wie es jetzt geht: Auf einem Gerät mit `pointer: coarse` bekommt jeder Knopf, j
 
 ### Zeilenlänge
 
-Vorher bei Schrift „Mittel“ etwa 84 Zeichen je Zeile, weil die Breite fest 44rem war; nachher `60ch`, also mit der Schriftgröße mitwachsend. `ch` ist die Breite einer Null, ein Zeichen im Fließtext ist im Mittel schmaler: Mit `66ch` waren es am Desktop noch 86 Zeichen, mit `60ch` sind es höchstens 80.
+Vorher bei Schrift „Mittel“ etwa 84 Zeichen je Zeile, weil die Breite fest 44rem war; nachher `60ch`, also mit der Schriftgröße mitwachsend. `ch` ist die Breite einer Null, ein Zeichen im Fließtext ist im Mittel schmaler: Mit `66ch` waren es am Desktop noch 86 Zeichen, mit `60ch` sind es höchstens 80. Mit Roboto (5.53) sind es höchstens 70, am Handy 49.
 
 ## Funde
 
