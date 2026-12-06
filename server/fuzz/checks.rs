@@ -327,9 +327,11 @@ fn assert_clean(cleaned: &str) {
                     ),
                 "{attribute} on <{name}> in {cleaned:?}"
             );
-            // Every address is a whole web address.
+            // Every address is a whole web address, as the browser reads it: a
+            // host may hold a `"`, which the value writes as `&quot;`.
             if matches!(attribute.as_str(), "href" | "src") {
-                assert!(is_web(value), "{attribute}={value:?} in {cleaned:?}");
+                let address = value.replace("&quot;", "\"").replace("&amp;", "&");
+                assert!(is_web(&address), "{attribute}={value:?} in {cleaned:?}");
             }
         }
     }
