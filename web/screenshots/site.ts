@@ -255,7 +255,7 @@ const server = createServer((request, response) => {
 	if (!id || !data.feeds[id]) return send(404, 'text/plain', 'not here');
 	if (!found?.[2]) return send(200, 'text/html; charset=utf-8', page(id));
 	const error = data.feeds[id].error;
-	if (current && error) return send(Number(error.split(' ')[0]) || 500, 'text/plain', error);
+	if (current && error) return send(error.status ?? 500, 'text/plain', 'not here');
 	return send(200, 'application/rss+xml', rss(id, found[2] === 'weekly.xml'));
 });
 

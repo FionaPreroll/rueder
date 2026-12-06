@@ -13,11 +13,12 @@ import type {
 	ArticleSource,
 	FeedInfo,
 	FetchAgent,
+	FetchError,
 	ReportKind,
 	ServerStatus
 } from './api/types.ts';
 
-export type { ArticleInfo, ArticleSource, FeedInfo, FetchAgent, ServerStatus };
+export type { ArticleInfo, ArticleSource, FeedInfo, FetchAgent, FetchError, ServerStatus };
 
 /** A feed with something unread, for the start page. */
 export interface Fresh {
@@ -139,13 +140,18 @@ export interface FeedCandidate {
 	page: boolean;
 }
 
+/** Why the server refused an address, in what the page has words for. */
+export type Reason = 'address' | 'blocked' | FetchError;
+
 /** Why looking for feeds, subscribing or an import did not work. The page has the words. */
 export type Refusal =
 	/**
 	 * The server said no: not an address, nothing to fetch there, not a feed, not
-	 * an OPML file. `reason` is what the server said, in its own words.
+	 * an OPML file. `reason` says why where the page has words for it: not an
+	 * address, a feed the operator blocked, or why the address could not be
+	 * fetched; else null.
 	 */
-	| { problem: 'refused'; reason: string }
+	| { problem: 'refused'; reason: Reason | null }
 	/** Too many lookups in a short time; wait `retryAfter` seconds, if the server said. */
 	| { problem: 'busy'; retryAfter: number | null }
 	/** This server does not fetch feeds. */

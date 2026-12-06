@@ -18,7 +18,7 @@
 	function say(refusal: Refusal) {
 		switch (refusal.problem) {
 			case 'refused':
-				return m.subscribe.refused;
+				return m.move.refused;
 			case 'busy':
 				return m.move.busy(refusal.retryAfter);
 			case 'tooLarge':
@@ -97,12 +97,7 @@
 			{#if moved.feeds > 0}<p class="mt-1 text-xs text-soft">{m.move.later}</p>{/if}
 		</div>
 	{:else if moved}
-		<div class="text-warn" role="alert">
-			<p>{say(moved)}</p>
-			{#if moved.problem === 'refused' && moved.reason}
-				<p class="mt-1 text-xs text-soft">{m.subscribe.serverSays(moved.reason)}</p>
-			{/if}
-		</div>
+		<p class="text-warn" role="alert">{say(moved)}</p>
 	{/if}
 	{#if exportFailed}
 		<p class="text-warn" role="alert">{m.subscribe.unreachable}</p>

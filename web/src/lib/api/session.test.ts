@@ -298,10 +298,7 @@ describe('registering', () => {
 		expect(await session.register('grace', 'a long password')).toEqual({ kind: 'today' });
 		server.noRoom = null;
 		expect(await session.register('Fiona', 'a long password')).toEqual({ kind: 'taken' });
-		expect(await session.register('grace', 'short')).toEqual({
-			kind: 'invalid',
-			reason: 'the password is shorter than 8 characters'
-		});
+		expect(await session.register('grace', 'short')).toEqual({ kind: 'invalid' });
 		server.refuse('POST', /^\/register$/, 500);
 		expect(await session.register('grace', 'a long password')).toEqual({ kind: 'unreachable' });
 		server.down = true;
@@ -505,10 +502,7 @@ describe('Forgot password', () => {
 		await session.check();
 		expect(session.state).toBe('in');
 
-		expect(await session.resetPassword('short')).toEqual({
-			kind: 'invalid',
-			reason: 'the password is shorter than 8 characters'
-		});
+		expect(await session.resetPassword('short')).toEqual({ kind: 'invalid' });
 		expect(session.resetting).toBe('a-token');
 		expect(await session.resetPassword('a brand new one')).toBeNull();
 		expect(server.accounts.get('fiona')).toBe('a brand new one');

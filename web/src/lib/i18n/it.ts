@@ -340,7 +340,7 @@ const it: Messages = {
 		captcha: 'La verifica di questo browser non è andata a buon fine. Riprova.',
 		taken: 'Esiste già un account con questo nome.',
 		terms: 'Accetta le condizioni d’uso per creare un account.',
-		invalid: (reason) => `Questo non può essere un account. Il server dice: ${reason}`,
+		invalid: 'Il server non accetta questo nome o questa password.',
 		email: 'Indirizzo email',
 		emailOptional: 'Indirizzo email (facoltativo)',
 		emailNote: 'Riceverai un link per confermarlo.',
@@ -375,7 +375,7 @@ const it: Messages = {
 		submit: 'Imposta la password',
 		mismatch: 'Le due non coincidono.',
 		gone: 'Questo link non funziona più. Chiedine uno nuovo.',
-		invalid: (reason) => `Il server non ha accettato quella password. Dice: ${reason}`,
+		invalid: 'Il server non ha accettato quella password.',
 		done: 'La password è impostata. Accedi con quella.',
 		cancel: 'Annulla'
 	},
@@ -854,7 +854,7 @@ const it: Messages = {
 		add: 'Iscriviti',
 		adding: 'Iscrizione …',
 		refused: 'Non ha funzionato.',
-		serverSays: (reason) => `Il server dice: ${reason}`,
+		notAddress: 'Questo non è l’indirizzo di una pagina web né di un feed.',
 		busy: (seconds) =>
 			seconds
 				? `Troppe ricerche contemporaneamente. Riprova tra ${n(seconds)} ${plural(seconds, { one: 'secondo', other: 'secondi' })}.`
@@ -870,6 +870,8 @@ const it: Messages = {
 			'Porta le tue iscrizioni da un altro lettore di feed come file OPML, oppure portale via.',
 		import: 'Importa un file OPML',
 		importing: 'Importazione …',
+		refused:
+			'Questo file non può essere importato: non è un file OPML, oppure contiene più di quanto un account possa avere.',
 		imported: (feeds, folders) =>
 			`${n(feeds)} ${plural(feeds, { one: 'nuovo feed', other: 'nuovi feed' })} e ${n(folders)} ${plural(folders, { one: 'nuova cartella', other: 'nuove cartelle' })}.`,
 		known: (count) =>
@@ -905,6 +907,8 @@ const it: Messages = {
 		export: 'Esporta l’account',
 		import: 'Importa un file di account',
 		importing: 'Importazione …',
+		refused:
+			'Questo file non può essere importato: non è un file di account che questo rueder sa leggere, oppure contiene più di quanto un account possa avere.',
 		feeds: (feeds, known) =>
 			`${n(feeds)} ${plural(feeds, { one: 'nuovo feed', other: 'nuovi feed' })}, ${n(known)} già seguiti.`,
 		folders: (count) =>

@@ -2,6 +2,8 @@
 // They come from the server (api/), or from made-up data (demo/) in tests and
 // in the build that runs without a server.
 
+import type { FetchError } from './api/types.ts';
+
 /**
  * What was different when an article last changed. A feed that only rewrites a
  * headline leaves nothing to see in the text, and the list says so.
@@ -37,7 +39,7 @@ export interface Feed {
 	/** Number of the feed's newest article; articles are numbered from 1 as they arrive. */
 	lastSeq: number;
 	/** Why the last fetch failed, or null when it worked. */
-	error: string | null;
+	error: FetchError | null;
 	/** The feed waits for its first fetch, as one does that came with an OPML file. */
 	waiting?: boolean;
 	/** The operator blocked the feed: nobody sees its articles, and it is not fetched. */

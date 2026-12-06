@@ -4,6 +4,7 @@
 	import type { Reader } from '#lib/reader.ts';
 	import { formatAgo } from '#lib/format.ts';
 	import { m } from '#lib/i18n/index.ts';
+	import { failureText } from '#lib/failure-text.ts';
 	import { formatNumber } from '#lib/i18n/intl.ts';
 	import type { Article } from '#lib/model.ts';
 	import FeedIcon from './FeedIcon.svelte';
@@ -100,7 +101,9 @@
 									>
 										<bdi>{feed.title}</bdi>
 									</button>
-									<span class="block text-xs text-soft">{m.nav.fetchFailed(feed.error ?? '')}</span>
+									<span class="block text-xs text-soft"
+										>{feed.error && m.nav.fetchFailed(failureText(feed.error))}</span
+									>
 								</span>
 							</li>
 						{/each}

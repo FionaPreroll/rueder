@@ -35,6 +35,7 @@ use crate::{
     monitor::{Fetched, Monitor, Round},
     rssifier::{self, Rssifier},
     sizes::within,
+    status::FetchError,
 };
 
 /// The shortest and the longest time between two fetches of a feed, in seconds.
@@ -582,7 +583,7 @@ pub fn changes(feed_id: i32, was_failing: bool, outcome: Outcome) -> Vec<ServerE
             if !was_failing {
                 changes.push(ServerEvent::Feed {
                     feed_id,
-                    error: Some(error),
+                    error: Some(FetchError::of(&error)),
                 });
             }
         }

@@ -322,7 +322,7 @@ const zhHant: Messages = {
 		captcha: '這個瀏覽器的檢查沒有通過。請再試一次。',
 		taken: '已經有帳號使用這個使用者名稱。',
 		terms: '要建立帳號，請同意使用條款。',
-		invalid: (reason) => `無法建立這個帳號。伺服器表示：${reason}`,
+		invalid: '伺服器不接受這個名稱或這個密碼。',
 		email: '電子郵件地址',
 		emailOptional: '電子郵件地址（選填）',
 		emailNote: '你會收到一個用於確認的連結。',
@@ -354,7 +354,7 @@ const zhHant: Messages = {
 		submit: '設定密碼',
 		mismatch: '兩次輸入不一致。',
 		gone: '這個連結已經失效。請索取新的連結。',
-		invalid: (reason) => `伺服器沒有接受這個密碼。它表示：${reason}`,
+		invalid: '伺服器沒有接受這個密碼。',
 		done: '密碼已設定。請用新密碼登入。',
 		cancel: '取消'
 	},
@@ -807,7 +807,7 @@ const zhHant: Messages = {
 		add: '訂閱',
 		adding: '正在訂閱⋯',
 		refused: '沒有成功。',
-		serverSays: (reason) => `伺服器表示：${reason}`,
+		notAddress: '這不是網頁或訂閱源的地址。',
 		busy: (seconds) =>
 			seconds ? `同時尋找的太多。請在 ${n(seconds)} 秒後再試。` : '同時尋找的太多。請稍後再試。',
 		noFetching: '這台伺服器不擷取訂閱源。',
@@ -820,6 +820,7 @@ const zhHant: Messages = {
 		intro: '用 OPML 檔案從其他訂閱源閱讀器帶來你的訂閱，或把它們帶走。',
 		import: '匯入 OPML 檔案',
 		importing: '正在匯入⋯',
+		refused: '無法匯入這個檔案：它不是 OPML 檔案，或包含的內容超過一個帳號能擁有的數量。',
 		imported: (feeds, folders) => `新訂閱源 ${n(feeds)} 個，新資料夾 ${n(folders)} 個。`,
 		known: (count) => `有 ${n(count)} 個訂閱源已經訂閱過。`,
 		skipped: (count) => `略過了 ${n(count)} 個無法讀取的項目。`,
@@ -850,6 +851,8 @@ const zhHant: Messages = {
 		export: '匯出帳號',
 		import: '匯入帳號檔案',
 		importing: '正在匯入⋯',
+		refused:
+			'無法匯入這個檔案：它不是這個 rueder 能讀取的帳號檔案，或包含的內容超過一個帳號能擁有的數量。',
 		feeds: (feeds, known) => `新訂閱源 ${n(feeds)} 個，已訂閱 ${n(known)} 個。`,
 		folders: (count) => `新資料夾 ${n(count)} 個。`,
 		articles: (found) => `在這裡找到 ${articles(found)}。`,

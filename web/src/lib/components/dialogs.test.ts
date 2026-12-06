@@ -348,12 +348,26 @@ describe('SubscribeDialog with a server', () => {
 		);
 	});
 
-	it('says what the server would not do, in its own words too', async () => {
+	it('says what the server would not do, and why in the words of the page', async () => {
 		const { onclose } = await open();
 		await userEvent.type(address(), 'nowhere.example{Enter}');
 		const alert = await screen.findByRole('alert');
 		expect(alert).toHaveTextContent('That did not work.');
-		expect(alert).toHaveTextContent('The server says: the address cannot be fetched');
+		expect(alert).toHaveTextContent('The name has no address');
+		server.refuse('POST', /^\/feeds\/find$/, 400, 1, 'address');
+		await userEvent.click(screen.getByRole('button', { name: 'Find feeds' }));
+		await vi.waitFor(() =>
+			expect(screen.getByRole('alert')).toHaveTextContent(
+				'That is not the address of a web page or a feed.'
+			)
+		);
+		// What the page has no words for, it does not quote.
+		server.refuse('POST', /^\/feeds\/find$/, 400, 1, 'something new');
+		await userEvent.click(screen.getByRole('button', { name: 'Find feeds' }));
+		await vi.waitFor(() =>
+			expect(screen.getByRole('alert')).not.toHaveTextContent('That is not the address')
+		);
+		expect(screen.getByRole('alert')).toHaveTextContent(/^That did not work\.$/);
 
 		server.refuse('POST', /^\/feeds\/find$/, 429, 1, 'too many', { 'Retry-After': '30' });
 		await userEvent.click(screen.getByRole('button', { name: 'Find feeds' }));
@@ -400,7 +414,7 @@ describe('SubscribeDialog with a server', () => {
 		const input = screen.getByLabelText('Import an OPML file');
 		await userEvent.upload(input, new File(['<html></html>'], 'page.opml'));
 		expect(await screen.findByRole('alert')).toHaveTextContent(
-			'The server says: this is not an OPML file'
+			'This file cannot be taken: it is not an OPML file, or it holds more than an account may have.'
 		);
 		await userEvent.upload(input, new File(['x'.repeat(MAX_OPML + 1)], 'large.opml'));
 		await vi.waitFor(() =>
@@ -709,7 +723,7 @@ describe('Moving the account in the account settings', () => {
 		const input = screen.getByLabelText('Import an account file');
 		await userEvent.upload(input, new File(['{}'], 'other.json', { type: 'application/json' }));
 		expect(await screen.findByRole('alert')).toHaveTextContent(
-			'The server says: this is not a file of a rueder account'
+			'This file cannot be taken: it is not an account file this rueder can read'
 		);
 		server.refuse('POST', /^\/import$/, 429, 1, 'too many imports', { 'Retry-After': '3600' });
 		await userEvent.upload(input, new File(['{}'], 'other.json', { type: 'application/json' }));
@@ -1408,7 +1422,7 @@ describe('FeedInfoDialog', () => {
 
 	it('says what the server knows of a feed, and copies it for the operator', async () => {
 		server.admin = false;
-		const id = server.addFeed('Tagesbote', null, { error: '404 Not Found' });
+		const id = server.addFeed('Tagesbote', null, { error: { failure: 'status', status: 404 } });
 		server.addArticles(id, 3);
 		open(new ServerReader({ name: 'fiona', admin: false }, session), `feed-${id}`);
 		expect(screen.getByRole('dialog', { name: 'Feed info' })).toHaveTextContent('Loading …');
@@ -1419,7 +1433,7 @@ describe('FeedInfoDialog', () => {
 		expect(line('Fetched as')).toHaveTextContent('rueder');
 		expect(line('Fetched every')).toHaveTextContent('1 hr');
 		expect(line('At most every')).toHaveTextContent('No limit');
-		expect(line('Last error')).toHaveTextContent('404 Not Found');
+		expect(line('Last error')).toHaveTextContent('the site answers with 404');
 		expect(line('Articles so far')).toHaveTextContent('3');
 		// Only an admin says as what it is fetched.
 		expect(screen.queryByRole('radio')).toBeNull();
@@ -1428,7 +1442,7 @@ describe('FeedInfoDialog', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
 		const copied = writeText.mock.lastCall?.[0] ?? '';
 		expect(copied).toMatch(/^Feed info\nNumber: \d+\nName: Tagesbote\n/);
-		expect(copied).toContain('Last error: 2026-11-10T14:00:00Z: 404 Not Found\n');
+		expect(copied).toContain('Last error: 2026-11-10T14:00:00Z: the site answers with 404\n');
 		expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
 	});
 

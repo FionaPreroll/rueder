@@ -10,6 +10,7 @@
 		type Refusal
 	} from '#lib/reader.ts';
 	import { m } from '#lib/i18n/index.ts';
+	import { reasonText } from '#lib/failure-text.ts';
 	import { folderList } from '#lib/tree.ts';
 	import Dialog from './Dialog.svelte';
 
@@ -214,7 +215,7 @@
 		<div class="mt-4 text-sm text-warn" role="alert">
 			<p>{say(problem)}</p>
 			{#if problem.problem === 'refused' && problem.reason}
-				<p class="mt-1 text-xs text-soft">{m.subscribe.serverSays(problem.reason)}</p>
+				<p class="mt-1 text-xs text-soft">{reasonText(problem.reason)}</p>
 			{/if}
 		</div>
 	{/if}
@@ -256,12 +257,9 @@
 					{#if imported.feeds > 0}<p class="text-xs text-soft">{m.opml.later}</p>{/if}
 				</div>
 			{:else if imported}
-				<div class="mt-3 text-sm text-warn" role="alert">
-					<p>{say(imported)}</p>
-					{#if imported.problem === 'refused' && imported.reason}
-						<p class="mt-1 text-xs text-soft">{m.subscribe.serverSays(imported.reason)}</p>
-					{/if}
-				</div>
+				<p class="mt-3 text-sm text-warn" role="alert">
+					{imported.problem === 'refused' ? m.opml.refused : say(imported)}
+				</p>
 			{/if}
 			{#if exportFailed}
 				<p class="mt-3 text-sm text-warn" role="alert">{m.subscribe.unreachable}</p>

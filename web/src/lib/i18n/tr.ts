@@ -331,7 +331,7 @@ const tr: Messages = {
 		captcha: 'Bu tarayıcının denetimi tamamlanamadı. Yeniden deneyin.',
 		taken: 'Bu adla bir hesap zaten var.',
 		terms: 'Hesap açmak için kullanım koşullarını kabul edin.',
-		invalid: (reason) => `Bu bir hesap olamaz. Sunucunun yanıtı: ${reason}`,
+		invalid: 'Sunucu bu adı veya bu parolayı kabul etmiyor.',
 		email: 'E-posta adresi',
 		emailOptional: 'E-posta adresi (isteğe bağlı)',
 		emailNote: 'Onaylamanız için bir bağlantı alacaksınız.',
@@ -365,7 +365,7 @@ const tr: Messages = {
 		submit: 'Parolayı belirle',
 		mismatch: 'İkisi birbirini tutmuyor.',
 		gone: 'Bu bağlantı artık çalışmıyor. Yenisini isteyin.',
-		invalid: (reason) => `Sunucu bu parolayı kabul etmedi. Yanıtı: ${reason}`,
+		invalid: 'Sunucu bu parolayı kabul etmedi.',
 		done: 'Parola belirlendi. Onunla giriş yapın.',
 		cancel: 'İptal'
 	},
@@ -838,7 +838,7 @@ const tr: Messages = {
 		add: 'Abone ol',
 		adding: 'Abone olunuyor …',
 		refused: 'Olmadı.',
-		serverSays: (reason) => `Sunucunun yanıtı: ${reason}`,
+		notAddress: 'Bu bir web sayfasının veya akışın adresi değil.',
 		busy: (seconds) =>
 			seconds
 				? `Aynı anda çok fazla arama var. ${n(seconds)} saniye sonra yeniden deneyin.`
@@ -854,6 +854,8 @@ const tr: Messages = {
 			'Aboneliklerinizi başka bir akış okuyucusundan OPML dosyası olarak getirin ya da yanınızda götürün.',
 		import: 'OPML dosyası içe aktar',
 		importing: 'İçe aktarılıyor …',
+		refused:
+			'Bu dosya alınamıyor: OPML dosyası değil ya da bir hesabın sahip olabileceğinden fazlasını içeriyor.',
 		imported: (feeds, folders) => `${n(feeds)} yeni akış ve ${n(folders)} yeni klasör.`,
 		known: (count) => `${n(count)} akışa zaten aboneydiniz.`,
 		skipped: (count) => `Okunabilir akış olmayan ${n(count)} kayıt atlandı.`,
@@ -886,6 +888,8 @@ const tr: Messages = {
 		export: 'Hesabı dışa aktar',
 		import: 'Hesap dosyası içe aktar',
 		importing: 'İçe aktarılıyor …',
+		refused:
+			'Bu dosya alınamıyor: bu rueder’ın okuyabileceği bir hesap dosyası değil ya da bir hesabın sahip olabileceğinden fazlasını içeriyor.',
 		feeds: (feeds, known) => `${n(feeds)} yeni akış, ${n(known)} akışa zaten abone.`,
 		folders: (count) => `${n(count)} yeni klasör.`,
 		articles: (found) => `Burada bulunan: ${articles(found)}.`,

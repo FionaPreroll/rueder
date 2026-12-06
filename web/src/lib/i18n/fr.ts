@@ -343,7 +343,7 @@ const fr: Messages = {
 		captcha: 'La vérification de ce navigateur n’a pas abouti. Réessayez.',
 		taken: 'Un compte porte déjà ce nom.',
 		terms: 'Acceptez les conditions d’utilisation pour créer un compte.',
-		invalid: (reason) => `Ce ne peut pas être un compte. Le serveur dit : ${reason}`,
+		invalid: 'Le serveur n’accepte pas ce nom ou ce mot de passe.',
 		email: 'Adresse e-mail',
 		emailOptional: 'Adresse e-mail (facultative)',
 		emailNote: 'Vous recevrez un lien pour la confirmer.',
@@ -377,7 +377,7 @@ const fr: Messages = {
 		submit: 'Enregistrer le mot de passe',
 		mismatch: 'Les deux ne correspondent pas.',
 		gone: 'Ce lien ne fonctionne plus. Demandez-en un nouveau.',
-		invalid: (reason) => `Le serveur n’a pas accepté ce mot de passe. Il dit : ${reason}`,
+		invalid: 'Le serveur n’a pas accepté ce mot de passe.',
 		done: 'Le mot de passe est enregistré. Connectez-vous avec.',
 		cancel: 'Annuler'
 	},
@@ -857,7 +857,7 @@ const fr: Messages = {
 		add: 'S’abonner',
 		adding: 'Abonnement …',
 		refused: 'Cela n’a pas fonctionné.',
-		serverSays: (reason) => `Le serveur dit : ${reason}`,
+		notAddress: 'Ce n’est pas l’adresse d’une page web ni d’un flux.',
 		busy: (seconds) =>
 			seconds
 				? `Trop de recherches à la fois. Réessayez dans ${n(seconds)} ${plural(seconds, { one: 'seconde', other: 'secondes' })}.`
@@ -873,6 +873,8 @@ const fr: Messages = {
 			'Apportez vos abonnements d’un autre lecteur de flux sous forme de fichier OPML, ou emportez-les.',
 		import: 'Importer un fichier OPML',
 		importing: 'Importation …',
+		refused:
+			'Ce fichier ne peut pas être repris : ce n’est pas un fichier OPML, ou il contient plus qu’un compte ne peut avoir.',
 		imported: (feeds, folders) =>
 			`${n(feeds)} ${plural(feeds, { one: 'nouveau flux', other: 'nouveaux flux' })} et ${n(folders)} ${plural(folders, { one: 'nouveau dossier', other: 'nouveaux dossiers' })}.`,
 		known: (count) =>
@@ -909,6 +911,8 @@ const fr: Messages = {
 		export: 'Exporter le compte',
 		import: 'Importer un fichier de compte',
 		importing: 'Importation …',
+		refused:
+			'Ce fichier ne peut pas être repris : ce n’est pas un fichier de compte que ce rueder sait lire, ou il contient plus qu’un compte ne peut avoir.',
 		feeds: (feeds, known) =>
 			`${n(feeds)} ${plural(feeds, { one: 'nouveau flux', other: 'nouveaux flux' })}, ${n(known)} déjà suivis.`,
 		folders: (count) =>

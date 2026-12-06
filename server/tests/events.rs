@@ -26,6 +26,7 @@ use rueder::{
     http_client::{Config, HttpClient},
     reading::FeedUnread,
     router,
+    status::{Failure, FetchError},
 };
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -847,10 +848,13 @@ fn a_fetch_tells_what_it_found() {
         // A feed that fails says so once, and once when it works again.
         (
             false,
-            Outcome::Failed("gone".into()),
+            Outcome::Failed("the site answers with 410 Gone".into()),
             vec![ServerEvent::Feed {
                 feed_id: 4,
-                error: Some("gone".into()),
+                error: Some(FetchError {
+                    failure: Failure::Status,
+                    status: Some(410),
+                }),
             }],
         ),
         (true, Outcome::Failed("still gone".into()), vec![]),
@@ -988,10 +992,9 @@ async fn the_readers_of_a_feed_hear_what_a_round_of_fetching_finds(db: PgPool) {
     let heard = reader.next().await.unwrap();
     assert_eq!(heard.kind, "feed");
     assert_eq!(heard.data["feed_id"], feed);
-    assert!(
-        heard.data["error"].as_str().unwrap().contains("500"),
-        "{}",
-        heard.data
+    assert_eq!(
+        heard.data["error"],
+        json!({ "failure": "status", "status": 500 })
     );
     round().await;
     assert!(reader.is_quiet().await);
@@ -1043,10 +1046,13 @@ async fn events_say_what_they_are_about(db: PgPool) {
         (
             ServerEvent::Feed {
                 feed_id: 2,
-                error: Some("no answer".into()),
+                error: Some(FetchError {
+                    failure: Failure::Timeout,
+                    status: None,
+                }),
             },
             "feed",
-            json!({ "feed_id": 2, "error": "no answer" }),
+            json!({ "feed_id": 2, "error": { "failure": "timeout", "status": null } }),
         ),
         (
             ServerEvent::Reading {

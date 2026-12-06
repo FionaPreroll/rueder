@@ -14,7 +14,7 @@
 //! server reads it anyway.
 
 use std::{
-    fs,
+    fmt, fs,
     ops::RangeInclusive,
     time::{Duration, Instant},
 };
@@ -293,7 +293,7 @@ struct FetchPace {
 #[serde(rename_all = "snake_case")]
 #[ts(rename = "FetchFailure")]
 #[schema(as = FetchFailure)]
-pub(crate) enum Failure {
+pub enum Failure {
     /// The site answered with an error.
     Status,
     Timeout,
@@ -308,6 +308,14 @@ pub(crate) enum Failure {
     /// What came back was no feed rueder can read.
     Unreadable,
     Other,
+}
+
+/// Why a feed's last fetch failed, for the page to say in its language.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, ToSchema)]
+pub struct FetchError {
+    pub failure: Failure,
+    /// The status the site answered with, for `status`.
+    pub status: Option<u16>,
 }
 
 #[derive(Serialize, TS, ToSchema)]
@@ -917,6 +925,33 @@ fn failure(message: &str) -> (Failure, Option<u16>) {
     (failure, None)
 }
 
+impl FetchError {
+    /// Why a fetch failed, from what was written to the feed.
+    pub fn of(message: &str) -> Self {
+        let (failure, status) = failure(message);
+        Self { failure, status }
+    }
+}
+
+/// The words a refusal carries for it, for the page to say it in its
+/// language: the failure's name, and the status after it, like `status 404`.
+impl fmt::Display for FetchError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.status {
+            Some(status) => write!(f, "{} {status}", self.failure.name()),
+            None => f.write_str(self.failure.name()),
+        }
+    }
+}
+
+/// The refusal of an address that cannot be fetched or read, in the words of
+/// its [`fmt::Display`].
+impl From<FetchError> for AppError {
+    fn from(error: FetchError) -> Self {
+        AppError::BadRequest(error.to_string())
+    }
+}
+
 impl Failure {
     /// Its name, as the API has it.
     pub fn name(self) -> &'static str {
@@ -952,7 +987,7 @@ pub(crate) fn memory() -> Option<u64> {
 mod tests {
     use std::net::{IpAddr, Ipv4Addr};
 
-    use super::{Failure, failure, warn_from};
+    use super::{Failure, FetchError, failure, warn_from};
     use crate::http_client::Error;
 
     #[test]
@@ -1004,6 +1039,17 @@ mod tests {
         assert_eq!(
             failure("the site answers with 403 Forbidden"),
             (Failure::Status, Some(403))
+        );
+    }
+
+    #[test]
+    fn a_refusal_says_the_failure_in_words() {
+        let error = |message| FetchError::of(message).to_string();
+        assert_eq!(error("the site answers with 404 Not Found"), "status 404");
+        assert_eq!(error("took too long"), "timeout");
+        assert_eq!(
+            error("not a feed that can be read: it is HTML"),
+            "unreadable"
         );
     }
 }

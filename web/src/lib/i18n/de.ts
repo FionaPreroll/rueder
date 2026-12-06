@@ -334,7 +334,7 @@ const de: Messages = {
 		captcha: 'Die Prüfung dieses Browsers ging nicht durch. Versuch es noch einmal.',
 		taken: 'Ein Konto mit diesem Namen gibt es schon.',
 		terms: 'Stimm den Nutzungsbedingungen zu, um ein Konto anzulegen.',
-		invalid: (reason) => `Das kann kein Konto werden. Der Server sagt: ${reason}`,
+		invalid: 'Diesen Namen oder dieses Passwort nimmt der Server nicht an.',
 		email: 'E-Mail-Adresse',
 		emailOptional: 'E-Mail-Adresse (freiwillig)',
 		emailNote: 'Du bekommst einen Link, um sie zu bestätigen.',
@@ -371,7 +371,7 @@ const de: Messages = {
 		submit: 'Passwort setzen',
 		mismatch: 'Die beiden stimmen nicht überein.',
 		gone: 'Dieser Link gilt nicht mehr. Fordere einen neuen an.',
-		invalid: (reason) => `Der Server hat dieses Passwort nicht angenommen. Er sagt: ${reason}`,
+		invalid: 'Der Server hat dieses Passwort nicht angenommen.',
 		done: 'Das Passwort ist gesetzt. Melde dich damit an.',
 		cancel: 'Abbrechen'
 	},
@@ -848,7 +848,7 @@ const de: Messages = {
 		add: 'Abonnieren',
 		adding: 'Abonniere …',
 		refused: 'Das hat nicht geklappt.',
-		serverSays: (reason) => `Der Server sagt: ${reason}`,
+		notAddress: 'Das ist keine Adresse einer Webseite oder eines Feeds.',
 		busy: (seconds) =>
 			seconds
 				? `Zu viele Abfragen auf einmal. Versuch es in ${n(seconds)} ${plural(seconds, { one: 'Sekunde', other: 'Sekunden' })} wieder.`
@@ -863,6 +863,8 @@ const de: Messages = {
 		intro: 'Bring deine Abos aus einem anderen Feedreader als OPML-Datei mit, oder nimm sie mit.',
 		import: 'OPML-Datei importieren',
 		importing: 'Importiere …',
+		refused:
+			'Diese Datei lässt sich nicht übernehmen: Sie ist keine OPML-Datei, oder sie enthält mehr, als ein Konto haben darf.',
 		imported: (feeds, folders) =>
 			`${n(feeds)} ${plural(feeds, { one: 'neuer Feed', other: 'neue Feeds' })} und ${n(folders)} ${plural(folders, { one: 'neuer Ordner', other: 'neue Ordner' })}.`,
 		known: (count) =>
@@ -901,6 +903,8 @@ const de: Messages = {
 		export: 'Konto exportieren',
 		import: 'Kontodatei importieren',
 		importing: 'Importiere …',
+		refused:
+			'Diese Datei lässt sich nicht übernehmen: Sie ist keine Kontodatei, die dieser rueder lesen kann, oder sie enthält mehr, als ein Konto haben darf.',
 		feeds: (feeds, known) =>
 			`${n(feeds)} ${plural(feeds, { one: 'neuer Feed', other: 'neue Feeds' })}, ${n(known)} schon abonniert.`,
 		folders: (count) =>

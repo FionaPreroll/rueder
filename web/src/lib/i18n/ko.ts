@@ -326,7 +326,7 @@ const ko: Messages = {
 		captcha: '이 브라우저 확인을 마치지 못했습니다. 다시 시도하세요.',
 		taken: '이 이름의 계정이 이미 있습니다.',
 		terms: '계정을 만들려면 이용약관에 동의하세요.',
-		invalid: (reason) => `계정으로 쓸 수 없습니다. 서버의 응답: ${reason}`,
+		invalid: '서버가 이 이름이나 비밀번호를 받지 않습니다.',
 		email: '이메일 주소',
 		emailOptional: '이메일 주소 (선택)',
 		emailNote: '확인 링크를 받게 됩니다.',
@@ -358,7 +358,7 @@ const ko: Messages = {
 		submit: '비밀번호 정하기',
 		mismatch: '두 비밀번호가 다릅니다.',
 		gone: '이 링크는 더 이상 동작하지 않습니다. 새 링크를 요청하세요.',
-		invalid: (reason) => `서버가 그 비밀번호를 받지 않았습니다. 서버의 응답: ${reason}`,
+		invalid: '서버가 그 비밀번호를 받지 않았습니다.',
 		done: '비밀번호를 정했습니다. 새 비밀번호로 로그인하세요.',
 		cancel: '취소'
 	},
@@ -822,7 +822,7 @@ const ko: Messages = {
 		add: '구독',
 		adding: '구독하는 중 …',
 		refused: '실패했습니다.',
-		serverSays: (reason) => `서버의 응답: ${reason}`,
+		notAddress: '웹 페이지나 피드의 주소가 아닙니다.',
 		busy: (seconds) =>
 			seconds
 				? `동시에 찾는 요청이 너무 많습니다. ${n(seconds)}초 뒤에 다시 시도하세요.`
@@ -837,6 +837,8 @@ const ko: Messages = {
 		intro: '다른 피드 리더의 구독을 OPML 파일로 가져오거나 내보낼 수 있습니다.',
 		import: 'OPML 파일 가져오기',
 		importing: '가져오는 중 …',
+		refused:
+			'이 파일을 가져올 수 없습니다. OPML 파일이 아니거나, 한 계정이 가질 수 있는 것보다 많이 들어 있습니다.',
 		imported: (feeds, folders) => `새 피드 ${n(feeds)}개, 새 폴더 ${n(folders)}개.`,
 		known: (count) => `피드 ${n(count)}개는 이미 구독 중이었습니다.`,
 		skipped: (count) => `읽을 수 있는 피드가 아닌 항목 ${n(count)}개는 건너뛰었습니다.`,
@@ -869,6 +871,8 @@ const ko: Messages = {
 		export: '계정 내보내기',
 		import: '계정 파일 가져오기',
 		importing: '가져오는 중 …',
+		refused:
+			'이 파일을 가져올 수 없습니다. 이 rueder가 읽을 수 있는 계정 파일이 아니거나, 한 계정이 가질 수 있는 것보다 많이 들어 있습니다.',
 		feeds: (feeds, known) => `새 피드 ${n(feeds)}개, 이미 구독 중 ${n(known)}개.`,
 		folders: (count) => `새 폴더 ${n(count)}개.`,
 		articles: (found) => `여기에서 찾은 ${articles(found)}.`,

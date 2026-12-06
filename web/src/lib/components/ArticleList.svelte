@@ -10,6 +10,7 @@
 	import { Hold, type Aim } from '#lib/hold.ts';
 	import type { Reader } from '#lib/reader.ts';
 	import { m } from '#lib/i18n/index.ts';
+	import { failureText } from '#lib/failure-text.ts';
 	import type { Article } from '#lib/model.ts';
 	import { settings } from '#lib/settings.svelte.ts';
 	import ArticleBody from './ArticleBody.svelte';
@@ -324,7 +325,7 @@
 			<div class="flex gap-2 border-b border-line bg-panel px-3 py-2 text-sm">
 				<Icon name="warning" class="mt-0.5 size-4 shrink-0 text-warn" />
 				<p>
-					<span class="font-semibold">{m.nav.fetchFailed(shownFeed.error)}</span>
+					<span class="font-semibold">{m.nav.fetchFailed(failureText(shownFeed.error))}</span>
 					<span class="block text-soft">{m.list.feedFailing}</span>
 				</p>
 			</div>

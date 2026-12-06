@@ -32,6 +32,7 @@ use crate::{
     images::{Signer, Size},
     reading, search,
     sessions::Session,
+    status::FetchError,
 };
 
 /// How many articles a page of a list has if nothing else is asked, and at most.
@@ -120,8 +121,9 @@ struct Feed {
     #[ts(as = "crate::tree::FetchAgent")]
     #[schema(value_type = crate::tree::FetchAgent)]
     fetch_agent: String,
-    /// Why the last fetch failed, if it did.
-    error: Option<String>,
+    /// Why the last fetch failed, if it did. What the fetch said in its own
+    /// words is in the feed's info (`GET /feeds/{id}/info`).
+    error: Option<FetchError>,
     /// Whether the feed was fetched at all yet. One that came with an OPML
     /// file waits for the next round.
     fetched: bool,
@@ -205,7 +207,7 @@ async fn tree(State(state): State<AppState>, session: Session) -> Result<Json<Tr
                 site_url: row.site_url,
                 icon_url: state.picture(Size::Icon, row.icon_url),
                 fetch_agent: row.fetch_agent,
-                error: row.error_message,
+                error: row.error_message.as_deref().map(FetchError::of),
                 fetched: row.fetched,
                 blocked: row.blocked,
                 last_seq: count.map_or(0, |count| count.last_seq),

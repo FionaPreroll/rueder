@@ -320,7 +320,7 @@ const zhHans: Messages = {
 		captcha: '此浏览器的检查未通过。请重试。',
 		taken: '已有使用此用户名的账户。',
 		terms: '要创建账户，请同意使用条款。',
-		invalid: (reason) => `无法创建这个账户。服务器提示：${reason}`,
+		invalid: '服务器不接受这个名称或这个密码。',
 		email: '电子邮件地址',
 		emailOptional: '电子邮件地址（可选）',
 		emailNote: '你会收到一个用于确认的链接。',
@@ -352,7 +352,7 @@ const zhHans: Messages = {
 		submit: '设置密码',
 		mismatch: '两次输入不一致。',
 		gone: '此链接已失效。请索取新的链接。',
-		invalid: (reason) => `服务器没有接受这个密码。它提示：${reason}`,
+		invalid: '服务器没有接受这个密码。',
 		done: '密码已设置。请用新密码登录。',
 		cancel: '取消'
 	},
@@ -804,7 +804,7 @@ const zhHans: Messages = {
 		add: '订阅',
 		adding: '正在订阅…',
 		refused: '没有成功。',
-		serverSays: (reason) => `服务器提示：${reason}`,
+		notAddress: '这不是网页或订阅源的地址。',
 		busy: (seconds) =>
 			seconds ? `同时查找的太多。请在 ${n(seconds)} 秒后重试。` : '同时查找的太多。请稍后再试。',
 		noFetching: '此服务器不获取订阅源。',
@@ -817,6 +817,7 @@ const zhHans: Messages = {
 		intro: '以 OPML 文件从其他订阅源阅读器带来你的订阅，或把它们带走。',
 		import: '导入 OPML 文件',
 		importing: '正在导入…',
+		refused: '无法导入这个文件：它不是 OPML 文件，或者包含的内容超过了一个账户能拥有的数量。',
 		imported: (feeds, folders) => `新订阅源 ${n(feeds)} 个，新文件夹 ${n(folders)} 个。`,
 		known: (count) => `有 ${n(count)} 个订阅源已经订阅过。`,
 		skipped: (count) => `略过了 ${n(count)} 个无法读取的条目。`,
@@ -846,6 +847,8 @@ const zhHans: Messages = {
 		export: '导出账户',
 		import: '导入账户文件',
 		importing: '正在导入…',
+		refused:
+			'无法导入这个文件：它不是这个 rueder 能读取的账户文件，或者包含的内容超过了一个账户能拥有的数量。',
 		feeds: (feeds, known) => `新订阅源 ${n(feeds)} 个，已订阅 ${n(known)} 个。`,
 		folders: (count) => `新文件夹 ${n(count)} 个。`,
 		articles: (found) => `在这里找到 ${articles(found)}。`,

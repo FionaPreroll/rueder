@@ -209,7 +209,7 @@ describe('the notes above the list', () => {
 
 	it('says why a feed fails and that it may have moved', () => {
 		setup({ kind: 'feed', id: 'feed-wort' });
-		expect(screen.getByText('The last fetch failed: 404 Not Found')).toBeInTheDocument();
+		expect(screen.getByText('The last fetch failed: The site answers 404')).toBeInTheDocument();
 		expect(screen.getByText(/the feed may have moved/)).toBeInTheDocument();
 	});
 

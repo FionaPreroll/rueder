@@ -46,6 +46,7 @@ import {
 	type Moved,
 	type Notice,
 	type Reader,
+	type Reason,
 	type Refusal,
 	type Resumed,
 	type RulePreview,
@@ -80,7 +81,7 @@ import {
 	type ApiTree,
 	type ListStream
 } from './client.ts';
-import type { ReportKind, ServerEvent } from './types.ts';
+import type { FetchFailure, ReportKind, ServerEvent } from './types.ts';
 import { version } from '$app/env';
 import { Reporter, browserOf } from '#lib/reports.ts';
 
@@ -125,6 +126,31 @@ const unanswered = (error: unknown) =>
 	error instanceof ApiError && [0, 502, 503, 504].includes(error.status);
 /** The longest list the server gives at once, for loading what is shown anew. */
 const MAX_PAGE = 200;
+
+const failures: readonly FetchFailure[] = [
+	'status',
+	'timeout',
+	'blocked',
+	'dns',
+	'network',
+	'too_large',
+	'redirects',
+	'unreadable',
+	'other'
+];
+
+/**
+ * Why the server refused an address, from the words it says it in: `address`,
+ * or why the address could not be fetched, like `status 404` or `timeout`.
+ * Other words, like those of an OPML file that is none, the page does not say.
+ */
+function reason(said: string): Reason | null {
+	if (said === 'address') return 'address';
+	const [failure, code] = said.split(' ');
+	const status = code ? Number(code) : null;
+	if (!failures.includes(failure as FetchFailure) || Number.isNaN(status)) return null;
+	return { failure: failure as FetchFailure, status };
+}
 /** A search is asked for once the typing has paused this long. */
 const SEARCH_AFTER = 300;
 /**
@@ -2097,7 +2123,9 @@ export class ServerReader implements Reader {
 			case 400:
 			case 404:
 			case 415:
-				return { problem: 'refused', reason: error.message };
+				return { problem: 'refused', reason: reason(error.message) };
+			case 403:
+				return { problem: 'refused', reason: 'blocked' };
 			case 413:
 				return { problem: 'tooLarge' };
 			case 429:

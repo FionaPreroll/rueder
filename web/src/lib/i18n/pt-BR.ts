@@ -339,7 +339,7 @@ const ptBR: Messages = {
 		captcha: 'A verificação deste navegador não foi concluída. Tente de novo.',
 		taken: 'Já existe uma conta com este nome.',
 		terms: 'Aceite os termos de uso para criar uma conta.',
-		invalid: (reason) => `Isso não pode ser uma conta. O servidor diz: ${reason}`,
+		invalid: 'O servidor não aceita esse nome ou essa senha.',
 		email: 'E-mail',
 		emailOptional: 'E-mail (opcional)',
 		emailNote: 'Você recebe um link para confirmá-lo.',
@@ -374,7 +374,7 @@ const ptBR: Messages = {
 		submit: 'Salvar a senha',
 		mismatch: 'As duas não coincidem.',
 		gone: 'Este link não funciona mais. Peça um novo.',
-		invalid: (reason) => `O servidor não aceitou essa senha. Ele diz: ${reason}`,
+		invalid: 'O servidor não aceitou essa senha.',
 		done: 'A senha foi salva. Entre com ela.',
 		cancel: 'Cancelar'
 	},
@@ -849,7 +849,7 @@ const ptBR: Messages = {
 		add: 'Assinar',
 		adding: 'Assinando …',
 		refused: 'Não funcionou.',
-		serverSays: (reason) => `O servidor diz: ${reason}`,
+		notAddress: 'Isso não é o endereço de um site nem de um feed.',
 		busy: (seconds) =>
 			seconds
 				? `Muitas consultas ao mesmo tempo. Tente de novo em ${n(seconds)} ${plural(seconds, { one: 'segundo', other: 'segundos' })}.`
@@ -865,6 +865,8 @@ const ptBR: Messages = {
 			'Traga suas assinaturas de outro leitor de feeds como arquivo OPML, ou leve-as com você.',
 		import: 'Importar um arquivo OPML',
 		importing: 'Importando …',
+		refused:
+			'Não é possível usar este arquivo: não é um arquivo OPML, ou contém mais do que uma conta pode ter.',
 		imported: (feeds, folders) =>
 			`${n(feeds)} ${plural(feeds, { one: 'feed novo', other: 'feeds novos' })} e ${n(folders)} ${plural(folders, { one: 'pasta nova', other: 'pastas novas' })}.`,
 		known: (count) =>
@@ -900,6 +902,8 @@ const ptBR: Messages = {
 		export: 'Exportar a conta',
 		import: 'Importar um arquivo de conta',
 		importing: 'Importando …',
+		refused:
+			'Não é possível usar este arquivo: não é um arquivo de conta que este rueder consiga ler, ou contém mais do que uma conta pode ter.',
 		feeds: (feeds, known) =>
 			`${n(feeds)} ${plural(feeds, { one: 'feed novo', other: 'feeds novos' })}, ${n(known)} já assinados.`,
 		folders: (count) =>

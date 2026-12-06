@@ -599,7 +599,7 @@ describe('the tree', () => {
 		reader.unsubscribe(feedId);
 		expect(await reader.findFeeds('blog.example/feed.xml')).toEqual(found(null));
 		for (const nothing of ['', 'not an address', 'localhost', 'ftp://files.example/feed']) {
-			expect(await reader.findFeeds(nothing)).toEqual({ problem: 'refused', reason: '' });
+			expect(await reader.findFeeds(nothing)).toEqual({ problem: 'refused', reason: 'address' });
 		}
 	});
 
@@ -648,7 +648,7 @@ describe('the tree', () => {
 
 		expect(await reader.subscribe('not an address', null)).toEqual({
 			problem: 'refused',
-			reason: ''
+			reason: 'address'
 		});
 		// The demo cannot fetch, so nothing arrives there.
 		expect(reader.arrive(id)).toBeNull();

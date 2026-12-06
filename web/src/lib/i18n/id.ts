@@ -330,7 +330,7 @@ const id: Messages = {
 		captcha: 'Pemeriksaan browser ini tidak lolos. Coba lagi.',
 		taken: 'Sudah ada akun dengan nama ini.',
 		terms: 'Setujui ketentuan penggunaan untuk membuat akun.',
-		invalid: (reason) => `Akun itu tidak bisa dibuat. Kata server: ${reason}`,
+		invalid: 'Server tidak menerima nama atau kata sandi ini.',
 		email: 'Alamat email',
 		emailOptional: 'Alamat email (opsional)',
 		emailNote: 'Anda akan menerima tautan untuk mengonfirmasinya.',
@@ -364,7 +364,7 @@ const id: Messages = {
 		submit: 'Atur kata sandi',
 		mismatch: 'Keduanya tidak sama.',
 		gone: 'Tautan ini tidak berlaku lagi. Minta yang baru.',
-		invalid: (reason) => `Server tidak menerima kata sandi itu. Katanya: ${reason}`,
+		invalid: 'Server tidak menerima kata sandi itu.',
 		done: 'Kata sandi sudah diatur. Masuklah dengan kata sandi itu.',
 		cancel: 'Batal'
 	},
@@ -840,7 +840,7 @@ const id: Messages = {
 		add: 'Berlangganan',
 		adding: 'Berlangganan …',
 		refused: 'Tidak berhasil.',
-		serverSays: (reason) => `Kata server: ${reason}`,
+		notAddress: 'Itu bukan alamat halaman web atau feed.',
 		busy: (seconds) =>
 			seconds
 				? `Terlalu banyak pencarian sekaligus. Coba lagi dalam ${n(seconds)} detik.`
@@ -855,6 +855,8 @@ const id: Messages = {
 		intro: 'Bawa langganan Anda dari pembaca feed lain sebagai berkas OPML, atau bawa pergi.',
 		import: 'Impor berkas OPML',
 		importing: 'Mengimpor …',
+		refused:
+			'Berkas ini tidak bisa diambil: bukan berkas OPML, atau isinya lebih dari yang boleh dimiliki satu akun.',
 		imported: (feeds, folders) => `${n(feeds)} feed baru dan ${n(folders)} folder baru.`,
 		known: (count) => `${n(count)} feed sudah dilanggan sebelumnya.`,
 		skipped: (count) => `${n(count)} entri dilewati karena bukan feed yang bisa dibaca.`,
@@ -887,6 +889,8 @@ const id: Messages = {
 		export: 'Ekspor akun',
 		import: 'Impor berkas akun',
 		importing: 'Mengimpor …',
+		refused:
+			'Berkas ini tidak bisa diambil: bukan berkas akun yang bisa dibaca rueder ini, atau isinya lebih dari yang boleh dimiliki satu akun.',
 		feeds: (feeds, known) => `${n(feeds)} feed baru, ${n(known)} sudah dilanggan.`,
 		folders: (count) => `${n(count)} folder baru.`,
 		articles: (found) => `${articles(found)} ditemukan di sini.`,

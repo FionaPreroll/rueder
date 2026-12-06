@@ -73,7 +73,10 @@ fn the_types_stand_in_a_fixed_order() {
         names[at..=at + count].to_vec()
     };
     assert_eq!(names[..3], ["Health", "Credentials", "Me"]);
-    assert_eq!(after("Tree", 3), ["Tree", "Feed", "FetchAgent", "Folder"]);
+    assert_eq!(
+        after("Tree", 4),
+        ["Tree", "Feed", "FetchAgent", "FetchError", "FetchFailure"]
+    );
     assert_eq!(after("Move", 2), ["Move", "DropPosition", "NodeRef"]);
     assert_eq!(
         after("Rule", 4),

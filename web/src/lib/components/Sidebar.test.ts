@@ -44,7 +44,7 @@ describe('Sidebar', () => {
 		// A feed with nothing unread has no count, and is not bold.
 		expect(reader.unread('feed-borrow')).toBe(0);
 		expect(row('feed-borrow')).toHaveTextContent(/^Borrow Checker Diaries$/);
-		expect(row('feed-wort')).toHaveTextContent('The last fetch failed: 404 Not Found');
+		expect(row('feed-wort')).toHaveTextContent('The last fetch failed: The site answers 404');
 		expect(within(nav).getByRole('button', { name: /^Home/ })).toHaveAttribute(
 			'aria-current',
 			'page'
