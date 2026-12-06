@@ -33,7 +33,7 @@ a new version. The work packages, done and open, are in
   (`src/lib/view.ts`), so a reload starts there again; logging out forgets it.
 - The settings (theme, density, language, keys of one's own …) are kept with the
   account through the server's reader, and in the browser's local storage, so the
-  page looks right before the server answers. The draft keeps them in the browser
+  page looks right before the server answers. The demo keeps them in the browser
   only.
 
 The models the server follows:
@@ -105,7 +105,7 @@ login, the reader with its lists and views, menus, dialogs, the settings, the
 account's settings and the status of the server, on a desktop and on a phone,
 light and dark, in English and German (`SCREENSHOT_LANGUAGES=de` for one). It
 needs what `pnpm e2e` needs and runs the same way, against the real server, but
-with the made-up feeds of the draft (`src/lib/demo/data.ts`), which a made-up
+with the made-up feeds of the demo (`src/lib/demo/data.ts`), which a made-up
 website serves as RSS with their pictures (`screenshots/site.ts`). The pictures
 land in `screenshots/out/<language>-<device>-<theme>/`, numbered in the order of
 the walk through the views (`screenshots/views.spec.ts`); a long dialog gives one

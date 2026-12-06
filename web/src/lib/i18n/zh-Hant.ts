@@ -793,7 +793,7 @@ const zhHant: Messages = {
 		address: '訂閱源或網站的網址',
 		find: '尋找訂閱源',
 		finding: '正在尋找⋯',
-		note: '草稿無法擷取任何內容，所以訂閱源會保持空白。',
+		note: '示範無法擷取任何內容，所以訂閱源會保持空白。',
 		found: (count) => `找到 ${n(count)} 個訂閱源：`,
 		none: '這個網址沒有訂閱源。',
 		movedTo: (url) => `網站把要求轉到了 ${url}。`,
@@ -1081,8 +1081,8 @@ const zhHant: Messages = {
 	},
 
 	demo: {
-		badge: '草稿',
-		note: '使用虛構訂閱源的草稿。不會在伺服器上儲存任何內容。',
+		badge: '示範',
+		note: '使用虛構訂閱源的示範。不會在伺服器上儲存任何內容。',
 		arrive: '讓一篇文章送達',
 		revise: '變更開啟的文章',
 		revised: '更新：為了試用版本功能，加上了這一段。',

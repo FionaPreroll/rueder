@@ -2,7 +2,7 @@
 	// The bar across the top: the sidebar switch, the name, the search, and on the
 	// right whether what is shown is live, the keyboard help, the settings and who
 	// is logged in. The menu of the account holds the account's own settings and
-	// logging out. With made-up data there are the draft's own switches instead of
+	// logging out. With made-up data there are the demo's own switches instead of
 	// an account, and they lead to what a reader with an account finds in its menu.
 	import { tabsOf, type AccountSettings, type AppPasswordKeeper } from '#lib/account.ts';
 	import { APP_SETTINGS, inAndroidApp } from '#lib/app.ts';
@@ -55,7 +55,7 @@
 		reader.query = words;
 	}
 
-	/** The draft's own switch: change the open article, to try the versions. */
+	/** The demo's own switch: change the open article, to try the versions. */
 	function revise() {
 		const article = reader.current;
 		if (article) demo?.revise(article, m.demo.revised);

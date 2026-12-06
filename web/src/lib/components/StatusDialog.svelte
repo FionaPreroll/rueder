@@ -52,7 +52,10 @@
 		durations.count === 0 ? empty : m.status.took(ms(durations.p50_ms), ms(durations.p95_ms));
 	const ago = (time: string) => formatAgo(Date.parse(time), at);
 
-	function hint(h: StatusHint) {
+	/** A hint as a sentence: one that ends in a unit with a period, like "2,4 Sek.", gets no second one. */
+	const hint = (h: StatusHint) => hintText(h).replace(/\.\.$/, '.');
+
+	function hintText(h: StatusHint) {
 		const hints = m.status.hints;
 		switch (h.kind) {
 			case 'slow_route':

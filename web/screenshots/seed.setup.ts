@@ -32,7 +32,7 @@ async function site(control: string) {
 
 test('the made-up feeds are fetched, then fetched again as they are now', async ({ page }) => {
 	test.setTimeout(10 * 60_000);
-	rueder('registration', 'set', '--open', 'true');
+	rueder('registration', 'set', '--open', 'true', '--per-day', '100');
 	await logIn(page, 'seed');
 	await api(page, 'PUT', '/terms', { version: TERMS_VERSION });
 	await importFeeds(page);

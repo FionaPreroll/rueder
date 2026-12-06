@@ -834,7 +834,7 @@ const ptBR: Messages = {
 		address: 'Endereço do feed ou do site',
 		find: 'Encontrar feeds',
 		finding: 'Procurando …',
-		note: 'O rascunho não consegue buscar nada, então o feed fica vazio.',
+		note: 'A demo não consegue buscar nada, então o feed fica vazio.',
 		found: (count) => (count === 1 ? 'Há um feed:' : `Há ${n(count)} feeds:`),
 		none: 'Não há feed neste endereço.',
 		movedTo: (url) => `O site encaminhou o pedido para ${url}.`,
@@ -1150,8 +1150,8 @@ const ptBR: Messages = {
 	},
 
 	demo: {
-		badge: 'Rascunho',
-		note: 'Um rascunho com feeds inventados. Nada é salvo em um servidor.',
+		badge: 'Demo',
+		note: 'Uma demo com feeds inventados. Nada é salvo em um servidor.',
 		arrive: 'Fazer chegar um artigo',
 		revise: 'Alterar o artigo aberto',
 		revised: 'Atualização: este parágrafo foi adicionado para testar as versões.',

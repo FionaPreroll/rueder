@@ -33,7 +33,7 @@ Fachliche Entscheidungen trifft Fiona. Die [Detailfragen](plan.md#detailfragen) 
 | 2 Backend | Fertig |
 | 3 Frontend | Fertig |
 | 4 Umstieg | Der neue rueder läuft in der Produktion, mit neuen Konten und Feeds; der alte Code ist entfernt. Offen: 4.5 (Import in der Produktion), 4.6 (Lesestand und Labels aus dem Browser) |
-| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz) |
+| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.51 bis 5.54 (zweites Review des Designs) |
 | RSSifier | Fertig: R1 (Programm, Tokens, JSON-LD und Microformats), R2 (Rezepte, Heuristik, `robots.txt`, gesperrte Hosts, Fuzzing), R3 (Einbindung in rueder), R4 (OPML und Umzug, Container und CI) |
 
 Was es gibt:
@@ -225,7 +225,7 @@ Das alte System ist nicht mehr lauffähig: Seine Paket- und Compose-Dateien sind
 | `codeql-analysis.yml` | Statische Analyse von Rust, JavaScript und TypeScript, dem Java der App und den Workflows. Das Java der App mit Build (`build-mode: manual`, Build `github`), damit CodeQL die Klassen von Capacitor, AndroidX und Gradle kennt, statt sie zu raten; der Rest ohne Build. |
 | `fuzz.yml` | Die Fuzz-Targets in `server/fuzz/` und `rssifier/fuzz/` mit Nightly-Rust: je drei Minuten bei einem Pull Request, der sie oder ihren Code berührt, je eine halbe Stunde jeden Montag, von Hand so lange wie angegeben (siehe [Fuzzing](architecture.md#fuzzing)). |
 | `soak.yml` | Der Soak-Test (`server/tests/soak.rs`) eine halbe Stunde lang jeden Montag oder von Hand so lange wie angegeben. |
-| `screenshots.yml` | Von Hand, für ein Review des Designs, und bei einem Pull Request, der ändert, wie die Bilder entstehen: Bildschirmfotos jeder Ansicht (Login, Listen und Ansichten, Menüs, Dialoge, Einstellungen, Konto, Status des Servers) auf dem Desktop und auf einem Handy, hell und dunkel, auf Englisch, Deutsch oder in beiden, als Artefakt `screenshots`. Wie `e2e` die gebaute Oberfläche in Chromium gegen den gebauten Server, hier mit den erfundenen Feeds des Entwurfs (`src/lib/demo/data.ts`), die eine erfundene Website als RSS ausliefert (`web/screenshots/`). Ein Konto je Sprache, Gerät und Thema; alle sind Admins, damit auch der Status drauf ist. Eine Ansicht, die scheitert, lässt den Lauf scheitern, die übrigen Bilder hängen trotzdem am Lauf. Neben den Bildern misst der Rundgang die Touch-Ziele und die Länge der Zeilen im Artikel; `measure.md` im Artefakt zählt es zusammen ([Review des Designs](design_review.md#vorgehen)). |
+| `screenshots.yml` | Von Hand, für ein Review des Designs, und bei einem Pull Request, der ändert, wie die Bilder entstehen: Bildschirmfotos jeder Ansicht (Login, Listen und Ansichten, Menüs, Dialoge, Einstellungen, Konto, Status des Servers) auf dem Desktop und auf einem Handy, hell und dunkel, auf Englisch, Deutsch oder in beiden, als Artefakt `screenshots`. Wie `e2e` die gebaute Oberfläche in Chromium gegen den gebauten Server, hier mit den erfundenen Feeds der Demo (`src/lib/demo/data.ts`), die eine erfundene Website als RSS ausliefert (`web/screenshots/`). Ein Konto je Sprache, Gerät und Thema; alle sind Admins, damit auch der Status drauf ist. Eine Ansicht, die scheitert, lässt den Lauf scheitern, die übrigen Bilder hängen trotzdem am Lauf. Neben den Bildern misst der Rundgang die Touch-Ziele und die Länge der Zeilen im Artikel; `measure.md` im Artefakt zählt es zusammen ([Review des Designs](design_review.md#vorgehen)). |
 
 
 Die Abdeckung geht an Codecov, getrennt nach den Flags `web` und `server` (`codecov.yml`). Der Upload braucht das Repository-Secret `CODECOV_TOKEN`. Die Status von Codecov sind informativ und blockieren keinen Merge.
@@ -392,6 +392,11 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.47 Artikelseite: wohin die Links führen.** Neben dem Titel steht leise die Domain, auf die er verlinkt; Titel und Name des Feeds sagen beim Überfahren, ob sie zum Original führen oder in rueder bleiben. Das Menü „…“ und „Schließen“ stehen zusammen am Ende der ersten Zeile unter dem Text (`ArticleBody.svelte`).
 - [x] **5.48 Quelltext des Artikels.** Siehe [Artikelspeicher und Versionen](architecture.md#artikelspeicher-und-versionen).
 - [x] **5.49 Bilder in Artikeln vergrößern.** Siehe [Frontend](architecture.md#frontend).
+- [x] **5.50 Texte ohne Interna.** Funde L1, V1 und V2 des [zweiten Reviews des Designs](design_review.md#zweites-review-filmmaker-checkliste).
+- [ ] **5.51 Gründe statt Servertexte.** Funde L2 und L3: Fehler eines Feeds und Absagen des Servers kommen als Grund mit Code über die API, und die Seite sagt in der Sprache des Lesers, was er bedeutet. Den Text des Servers zeigt weiter die Feed-Info, für die Nachricht an den Betreiber.
+- [ ] **5.52 Weniger Rahmen und Schatten.** Funde C1 bis C5, M2 bis M4, T1 und E1: Magazin und erweiterte Ansicht ohne Karten, ein Zeichen für den Cursor in allen Ansichten, der Serverstatus ohne Kacheln und ohne Rahmen in Rahmen, die Überschrift der Startseite als Überschrift.
+- [ ] **5.53 Schriften Roboto und Hack.** Mit der Seite ausgeliefert aus `@fontsource-variable/roboto` und `hack-font`; danach die Zeilenlänge der Artikel neu messen.
+- [ ] **5.54 Icons und Leiste der Demo.** Funde I1, I2, M1 und T3: ein eigenes Icon für die Seitenleiste und für „Alle Artikel“, ein einfarbiger Ersatz für fehlende Favicons, „Live“ ohne Puls, Kategorien in der Zeile unter dem Titel.
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).
 
 ### RSSifier

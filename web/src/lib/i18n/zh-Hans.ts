@@ -790,7 +790,7 @@ const zhHans: Messages = {
 		address: '订阅源或网站的地址',
 		find: '查找订阅源',
 		finding: '正在查找…',
-		note: '草稿无法获取任何内容，所以订阅源保持为空。',
+		note: '演示无法获取任何内容，所以订阅源保持为空。',
 		found: (count) => `找到 ${n(count)} 个订阅源：`,
 		none: '此地址没有订阅源。',
 		movedTo: (url) => `网站把请求转到了 ${url}。`,
@@ -1077,8 +1077,8 @@ const zhHans: Messages = {
 	},
 
 	demo: {
-		badge: '草稿',
-		note: '使用虚构订阅源的草稿。不会在服务器上保存任何内容。',
+		badge: '演示',
+		note: '使用虚构订阅源的演示。不会在服务器上保存任何内容。',
 		arrive: '让一篇文章到达',
 		revise: '更改打开的文章',
 		revised: '更新：为了试用版本功能，添加了这一段。',

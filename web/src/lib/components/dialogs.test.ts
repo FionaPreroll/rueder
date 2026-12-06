@@ -244,7 +244,7 @@ describe('SubscribeDialog', () => {
 		expect(address()).toHaveFocus();
 		const find = screen.getByRole('button', { name: 'Find feeds' });
 		expect(find).toBeDisabled();
-		expect(screen.getByText(/The draft cannot fetch anything/)).toBeInTheDocument();
+		expect(screen.getByText(/The demo cannot fetch anything/)).toBeInTheDocument();
 		await userEvent.type(address(), 'blog.example/feed.xml{Enter}');
 		expect(await screen.findByRole('status')).toHaveTextContent('There is one feed:');
 		expect(screen.getByText('https://blog.example/feed.xml')).toBeInTheDocument();
@@ -253,7 +253,7 @@ describe('SubscribeDialog', () => {
 		expect(onclose).toHaveBeenCalledOnce();
 		expect(reader.title()).toBe('blog.example');
 		expect(ancestorIds(reader.tree, (reader.stream as { id: string }).id)).toEqual(['folder-news']);
-		// The draft has no OPML.
+		// The demo has no OPML.
 		expect(screen.queryByText('Import and export')).toBeNull();
 	});
 
@@ -310,7 +310,7 @@ describe('SubscribeDialog with a server', () => {
 			{ url: 'https://site.example/comments.xml', title: '' }
 		);
 		const { reader, onclose } = await open();
-		expect(screen.queryByText(/The draft cannot fetch anything/)).toBeNull();
+		expect(screen.queryByText(/The demo cannot fetch anything/)).toBeNull();
 		await userEvent.type(address(), 'site.example{Enter}');
 		expect(await screen.findByRole('status')).toHaveTextContent('There are 2 feeds:');
 		expect(screen.getByText('Without a name')).toBeInTheDocument();
@@ -464,6 +464,13 @@ describe('StatusDialog', () => {
 		expect(screen.getByText(/canceling statement due to statement timeout/)).toBeInTheDocument();
 		expect(screen.getByText('rueder::oidc')).toBeInTheDocument();
 		expect(screen.getByText(/^2 times, last/)).toBeInTheDocument();
+	});
+
+	it('ends a hint after a unit with a period once', async () => {
+		useLanguage('de');
+		render(StatusDialog, { reader: new DemoReader(() => now), onclose: () => {} });
+		const slow = await screen.findByText(/POST \/api\/feeds\/find ist langsam/);
+		expect(slow.textContent).toMatch(/\d Sek\.$/);
 	});
 
 	it('puts a few numbers first, keeps the parts closed and shows commands as code', async () => {
@@ -1799,7 +1806,7 @@ describe('Apps in the account settings', () => {
 		expect(screen.queryByRole('tab', { name: 'Apps' })).toBeNull();
 	});
 
-	it('shows in the draft, with app passwords that open nothing', async () => {
+	it('shows in the demo, with app passwords that open nothing', async () => {
 		render(AccountDialog, {
 			reader: new DemoReader(() => now),
 			apps: new DemoApps(() => now),

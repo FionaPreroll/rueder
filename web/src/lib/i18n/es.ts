@@ -834,7 +834,7 @@ const es: Messages = {
 		address: 'Dirección del feed o del sitio web',
 		find: 'Buscar feeds',
 		finding: 'Buscando …',
-		note: 'El borrador no puede descargar nada, así que el feed queda vacío.',
+		note: 'La demo no puede descargar nada, así que el feed queda vacío.',
 		found: (count) => (count === 1 ? 'Hay un feed:' : `Hay ${n(count)} feeds:`),
 		none: 'No hay ningún feed en esta dirección.',
 		movedTo: (url) => `El sitio reenvió la solicitud a ${url}.`,
@@ -1151,8 +1151,8 @@ const es: Messages = {
 	},
 
 	demo: {
-		badge: 'Borrador',
-		note: 'Un borrador con feeds inventados. Nada se guarda en un servidor.',
+		badge: 'Demo',
+		note: 'Una demo con feeds inventados. Nada se guarda en un servidor.',
 		arrive: 'Hacer llegar un artículo',
 		revise: 'Cambiar el artículo abierto',
 		revised: 'Actualización: este párrafo se añadió para probar las versiones.',

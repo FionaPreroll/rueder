@@ -291,7 +291,7 @@ describe('the page with a server', () => {
 		render(Page);
 		expect(await screen.findByText('New in your subscriptions')).toBeInTheDocument();
 		// None of the switches of the made-up reader.
-		expect(screen.queryByRole('button', { name: 'Draft' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Demo' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Live' })).toBeNull();
 	});
 
