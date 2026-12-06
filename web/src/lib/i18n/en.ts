@@ -1154,6 +1154,8 @@ const en = {
 		badge: 'Demo',
 		note: 'A demo with made-up feeds. Nothing is saved on a server.',
 		arrive: 'Let an article arrive',
+		pause: 'Pause new articles',
+		resume: 'Resume new articles',
 		revise: 'Change the open article',
 		revised: 'Update: this paragraph was added to try out the versions.',
 		reviseHint: 'Open an article first.'

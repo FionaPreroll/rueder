@@ -1106,6 +1106,8 @@ const ko: Messages = {
 		badge: '데모',
 		note: '지어낸 피드로 만든 데모입니다. 서버에는 아무것도 저장되지 않습니다.',
 		arrive: '글 하나 들어오게 하기',
+		pause: '새 글 일시 정지',
+		resume: '새 글 다시 받기',
 		revise: '열린 글 바꾸기',
 		revised: '업데이트: 버전을 시험해 보려고 이 문단을 추가했습니다.',
 		reviseHint: '먼저 글을 여세요.'

@@ -7,6 +7,9 @@
 		down: 'M6 9l6 6 6-6',
 		up: 'M6 15l6-6 6 6',
 		list: 'M4 6h16M4 12h16M4 18h16',
+		sidebar: 'M3 5h18v14H3zM9 5v14',
+		stack: 'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5',
+		feed: 'M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14',
 		filter: 'M4 6h16M7 12h10M10 18h4',
 		unread: 'M4 6h16M7 12h10M10 18h4M19 17a2 2 0 1 0 0-.01',
 		expanded: 'M4 5h16v5H4zM4 14h16v5H4z',
@@ -43,8 +46,9 @@
 
 	export type IconName = keyof typeof paths;
 
-	/** The icons that point the way one reads, so that a page written from right to left mirrors them. */
-	const forward: ReadonlySet<IconName> = new Set(['right', 'logout']);
+	/** The icons that point the way one reads or show the sidebar's side, so that a page written
+	 * from right to left mirrors them. */
+	const forward: ReadonlySet<IconName> = new Set(['right', 'logout', 'sidebar']);
 </script>
 
 <script lang="ts">

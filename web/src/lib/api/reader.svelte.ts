@@ -255,9 +255,6 @@ function fromRule(rule: FilterRule): ApiNewRule {
 	};
 }
 
-/** The hue of the stand-in for a feed's icon: the same for the same feed every time. */
-const hueOf = (id: number) => (id * 67) % 360;
-
 /** The tree as the page draws it, from the rows the server sends. */
 export function toTree(tree: ApiTree): TreeNode[] {
 	type Placed = { node: TreeNode; position: number; folder: boolean; id: number };
@@ -708,7 +705,6 @@ export class ServerReader implements Reader {
 				id,
 				title: feed.title,
 				siteUrl: feed.site_url ?? feed.feed_url,
-				hue: hueOf(feed.id),
 				icon: feed.icon_url,
 				lastSeq: feed.last_seq,
 				error: feed.error,

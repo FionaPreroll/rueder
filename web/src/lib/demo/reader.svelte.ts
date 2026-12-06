@@ -608,7 +608,6 @@ export class DemoReader implements Reader {
 			id,
 			title: url.hostname,
 			siteUrl: url.origin,
-			hue: (this.feedCount * 67) % 360,
 			lastSeq: 0,
 			error: null
 		};

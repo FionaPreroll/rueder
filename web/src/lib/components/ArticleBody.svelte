@@ -137,6 +137,10 @@
 				</button>
 				{#if article.author}{m.list.by(article.author)}{/if}
 			</span>
+			{#if article.tags.length > 0}
+				<span aria-hidden="true">·</span>
+				<span class="min-w-0 wrap-anywhere"><bdi>{article.tags.join(', ')}</bdi></span>
+			{/if}
 			<span aria-hidden="true">·</span>
 			<time datetime={new Date(article.publishedAt).toISOString()}>
 				{formatFull(article.publishedAt)} ({formatAgo(article.publishedAt, now)})
@@ -298,12 +302,6 @@
 					{m.list.openOriginal}
 				</a>
 			{/if}
-			<!-- A long list of tags wraps in its own lines rather than widening the article. -->
-			<span class="ms-auto flex min-w-0 flex-wrap gap-1">
-				{#each article.tags as tag (tag)}
-					<Badge kind="tag">{tag}</Badge>
-				{/each}
-			</span>
 		</div>
 		<div class="flex shrink-0 items-center gap-x-4">
 			<Menu

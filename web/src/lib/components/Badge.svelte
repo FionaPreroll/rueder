@@ -1,6 +1,6 @@
 <script lang="ts">
 	// A small sign beside an article, in one shape for all of them: a label with its color,
-	// a category the feed gave, or a hint that leads on, like the one to earlier versions.
+	// or a hint that leads on, like the one to earlier versions.
 	import type { Snippet } from 'svelte';
 
 	let {
@@ -11,7 +11,7 @@
 		onclick,
 		children
 	}: {
-		kind: 'label' | 'tag' | 'hint';
+		kind: 'label' | 'hint';
 		/** The color of a label, as a dot in front of its name. */
 		color?: string;
 		title?: string;
@@ -23,8 +23,7 @@
 	} = $props();
 
 	const look = $derived([
-		'inline-flex min-w-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs wrap-anywhere',
-		kind === 'tag' ? 'bg-panel text-soft' : 'border border-line',
+		'inline-flex min-w-0 items-center gap-1 rounded-full border border-line px-2 py-0.5 text-xs wrap-anywhere',
 		kind === 'label' && 'text-ink',
 		kind === 'hint' && 'text-soft',
 		onclick && 'reach cursor-pointer hover:bg-hover hover:text-ink'

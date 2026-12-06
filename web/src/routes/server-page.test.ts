@@ -389,7 +389,7 @@ describe('the page with a server', () => {
 		expect(icon).toHaveAttribute('src', '/img/signature/icon/address');
 		icon.dispatchEvent(new Event('error'));
 		await vi.waitFor(() => expect(row.closest('div')!.querySelector('img')).toBeNull());
-		expect(row.closest('div')).toHaveTextContent('T');
+		expect(row.closest('div')!.querySelector('svg.text-soft')).not.toBeNull();
 	});
 });
 

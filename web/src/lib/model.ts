@@ -32,8 +32,6 @@ export interface Feed {
 	id: string;
 	title: string;
 	siteUrl: string;
-	/** Hue of the stand-in for the feed's icon, 0 to 360. */
-	hue: number;
 	/** Where the feed's icon is, at the server's image proxy; without one the stand-in shows. */
 	icon?: string | null;
 	/** Number of the feed's newest article; articles are numbered from 1 as they arrive. */

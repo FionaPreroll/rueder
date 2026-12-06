@@ -1127,6 +1127,8 @@ const id: Messages = {
 		badge: 'Demo',
 		note: 'Demo dengan feed rekaan. Tidak ada yang disimpan di server.',
 		arrive: 'Datangkan sebuah artikel',
+		pause: 'Jeda artikel baru',
+		resume: 'Lanjutkan artikel baru',
 		revise: 'Ubah artikel yang terbuka',
 		revised: 'Pembaruan: paragraf ini ditambahkan untuk mencoba fitur versi.',
 		reviseHint: 'Buka sebuah artikel dulu.'

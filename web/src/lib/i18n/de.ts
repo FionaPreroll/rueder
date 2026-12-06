@@ -1150,6 +1150,8 @@ const de: Messages = {
 		badge: 'Demo',
 		note: 'Eine Demo mit erfundenen Feeds. Nichts wird auf einem Server gespeichert.',
 		arrive: 'Einen Artikel ankommen lassen',
+		pause: 'Neue Artikel anhalten',
+		resume: 'Neue Artikel wieder ankommen lassen',
 		revise: 'Den offenen Artikel ändern',
 		revised: 'Nachtrag: Dieser Absatz wurde ergänzt, um die Versionen auszuprobieren.',
 		reviseHint: 'Öffne zuerst einen Artikel.'

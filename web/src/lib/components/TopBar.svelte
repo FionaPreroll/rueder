@@ -72,7 +72,7 @@
 		title={sidebarOpen ? m.nav.closeSidebar : m.nav.openSidebar}
 		onclick={ontogglesidebar}
 	>
-		<Icon name="list" class="size-6 pointer-fine:size-5" />
+		<Icon name="sidebar" class="size-6 pointer-fine:size-5" />
 	</button>
 
 	<button
@@ -103,6 +103,16 @@
 			<button type="button" role="menuitem" class="menu-item" onclick={() => demo?.arrive()}>
 				<Icon name="plus" />
 				{m.demo.arrive}
+			</button>
+			<!-- On a phone the bar has no room for the switch of new articles. -->
+			<button
+				type="button"
+				role="menuitem"
+				class="menu-item md:hidden"
+				onclick={() => demo && (demo.live = !demo.live)}
+			>
+				<Icon name={demo.live ? 'pause' : 'play'} />
+				{demo.live ? m.demo.pause : m.demo.resume}
 			</button>
 			<button
 				type="button"
@@ -163,13 +173,13 @@
 	{#if demo}
 		<button
 			type="button"
-			class="plain h-8 gap-1.5 px-2 text-sm"
+			class="plain hidden h-8 gap-1.5 px-2 text-sm md:inline-flex"
 			aria-pressed={demo.live}
 			title={demo.live ? m.nav.liveOn : m.nav.liveOff}
 			onclick={() => (demo.live = !demo.live)}
 		>
-			<span class={['size-2 rounded-full', demo.live ? 'animate-pulse bg-live' : 'bg-soft']}></span>
-			<span class="hidden md:inline">{demo.live ? m.nav.live : m.nav.paused}</span>
+			<Icon name={demo.live ? 'pause' : 'play'} />
+			{demo.live ? m.nav.live : m.nav.paused}
 		</button>
 	{/if}
 	<button
