@@ -106,7 +106,7 @@ export function fetchSoon() {
 
 /**
  * Runs a command of the server's own program against the run's database, as
- * the operator would: `rueder('registration', 'set', '--open', 'true')`.
+ * the operator would: `rueder('registration', 'set', '--email', 'optional')`.
  */
 export function rueder(...args: string[]) {
 	const web = resolve(import.meta.dirname, '../..');
