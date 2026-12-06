@@ -192,9 +192,9 @@
 		{/if}
 	{:else if step === 'choose'}
 		<h3 class="font-semibold">{texts.choose}</h3>
-		<ul class="grid gap-2 sm:grid-cols-2">
+		<ul class="divide-y divide-line rounded border border-line">
 			{#each knownApps as app (app.id)}
-				<li class="flex flex-col gap-1 rounded border border-line p-3">
+				<li class="flex flex-col gap-1 px-3 py-2">
 					<button
 						type="button"
 						class="cursor-pointer text-start font-semibold hover:underline"
@@ -216,7 +216,7 @@
 					</a>
 				</li>
 			{/each}
-			<li class="flex flex-col gap-1 rounded border border-line p-3">
+			<li class="flex flex-col gap-1 px-3 py-2">
 				<button
 					type="button"
 					class="cursor-pointer text-start font-semibold hover:underline"

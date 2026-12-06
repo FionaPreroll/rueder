@@ -900,13 +900,6 @@ const ko: Messages = {
 		on: '켜짐',
 		off: '꺼짐',
 		took: (median, p95) => `중앙값 ${median}, 95%가 ${p95} 이내`,
-		summary: {
-			label: '한눈에 보기',
-			hints: '주의할 점',
-			failing: '실패하는 피드',
-			errors: '기록된 오류',
-			reported: '신고된 피드'
-		},
 		hintsTitle: '살펴볼 만한 것',
 		allWell: '눈에 띄는 문제가 없습니다.',
 		hints: {

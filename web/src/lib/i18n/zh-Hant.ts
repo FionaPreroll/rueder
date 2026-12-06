@@ -879,13 +879,6 @@ const zhHant: Messages = {
 		on: '開啟',
 		off: '關閉',
 		took: (median, p95) => `中位數 ${median}，95% 在 ${p95} 以內`,
-		summary: {
-			label: '總覽',
-			hints: '提示',
-			failing: '失敗的訂閱源',
-			errors: '記錄的錯誤',
-			reported: '被檢舉的訂閱源'
-		},
 		hintsTitle: '值得一看',
 		allWell: '沒有異常。',
 		hints: {

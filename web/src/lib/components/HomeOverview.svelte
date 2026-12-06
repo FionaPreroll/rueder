@@ -26,10 +26,10 @@
 <div class="min-h-0 flex-1 overflow-y-auto">
 	<div class="mx-auto grid max-w-6xl gap-8 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
 		<section>
-			<h1 class="text-sm font-semibold tracking-wide text-soft uppercase">{m.home.newIn}</h1>
+			<h1 class="text-lg font-semibold">{m.home.newIn}</h1>
 			{#each fresh as { feed, count, top } (feed.id)}
 				<div class="mt-5">
-					<h2 class="flex items-center gap-2 text-lg font-semibold">
+					<h2 class="flex items-center gap-2 font-semibold">
 						<FeedIcon {feed} />
 						<button
 							type="button"
@@ -111,7 +111,7 @@
 				</section>
 			{/if}
 
-			<section class="rounded-md border border-line bg-panel p-3">
+			<section>
 				<h2 class="font-semibold">{m.home.tips}</h2>
 				<ul class="mt-2 list-disc space-y-1.5 ps-4 text-soft">
 					<li>{m.home.tipKeys}</li>

@@ -938,13 +938,6 @@ const pl: Messages = {
 		on: 'Włączone',
 		off: 'Wyłączone',
 		took: (median, p95) => `mediana ${median}, 95% w ciągu ${p95}`,
-		summary: {
-			label: 'W skrócie',
-			hints: 'Uwagi',
-			failing: 'Kanały z błędami',
-			errors: 'Zapisane błędy',
-			reported: 'Zgłoszone kanały'
-		},
 		hintsTitle: 'Warto sprawdzić',
 		allWell: 'Nic się nie wyróżnia.',
 		hints: {

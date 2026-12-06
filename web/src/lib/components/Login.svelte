@@ -343,7 +343,7 @@
 		<p class="mt-2 text-3xl font-semibold tracking-tight">rueder</p>
 		<p class="mt-1 text-soft">{m.login.about}</p>
 	</header>
-	<div class="w-full max-w-sm rounded-lg border border-line bg-paper p-6 shadow-sm">
+	<div class="w-full max-w-sm rounded-lg border border-line bg-paper p-6">
 		<h1 class="text-lg font-semibold">
 			{resetting
 				? m.reset.title

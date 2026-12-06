@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The articles of what is picked in the sidebar, in one of two views: a dense list
-	// whose rows open in place, or every article in full, one card after the other.
+	// whose rows open in place, or every article in full, one after the other.
 	// Beside the article in the view of three panes (`pane`), the list is narrow, its
 	// rows stacked, and an article opens in the pane instead of under its row. The
 	// magazine shows tiles (`Magazine.svelte`); they are light, so all are drawn.
@@ -369,14 +369,14 @@
 			<div class="mx-auto max-w-4xl px-3 pb-3" bind:this={list}>
 				<div style:height="{above}px"></div>
 				{#each shown as article (article.id)}
-					<div class="pt-3" use:measure={article.id}>
-						<!-- A click picks the card, as j and k do from the keyboard. -->
+					<div class="border-b border-line py-2" use:measure={article.id}>
+						<!-- A click picks the article, as j and k do from the keyboard. -->
 						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 						<article
 							data-article={article.id}
 							class={[
-								'scroll-mt-3 rounded-md border bg-paper',
-								reader.cursor === article.id ? 'border-accent-line shadow-sm' : 'border-line'
+								'scroll-mt-3 border-s-3',
+								reader.cursor === article.id ? 'border-s-accent-line' : 'border-s-transparent'
 							]}
 							onclick={() => reader.select(article)}
 						>

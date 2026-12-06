@@ -946,13 +946,6 @@ const fr: Messages = {
 		on: 'Activé',
 		off: 'Désactivé',
 		took: (median, p95) => `médiane ${median}, 95 % en moins de ${p95}`,
-		summary: {
-			label: 'En un coup d’œil',
-			hints: 'Remarques',
-			failing: 'Flux en échec',
-			errors: 'Erreurs journalisées',
-			reported: 'Flux signalés'
-		},
 		hintsTitle: 'À regarder',
 		allWell: 'Rien ne ressort.',
 		hints: {

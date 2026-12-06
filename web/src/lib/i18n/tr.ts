@@ -918,13 +918,6 @@ const tr: Messages = {
 		on: 'Açık',
 		off: 'Kapalı',
 		took: (median, p95) => `ortanca ${median}, %95’i ${p95} içinde`,
-		summary: {
-			label: 'Bir bakışta',
-			hints: 'Dikkat',
-			failing: 'Başarısız akışlar',
-			errors: 'Kaydedilen hatalar',
-			reported: 'Bildirilen akışlar'
-		},
 		hintsTitle: 'Bakmaya değer',
 		allWell: 'Göze çarpan bir şey yok.',
 		hints: {

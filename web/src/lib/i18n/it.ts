@@ -942,13 +942,6 @@ const it: Messages = {
 		on: 'Attivo',
 		off: 'Disattivato',
 		took: (median, p95) => `mediana ${median}, il 95% entro ${p95}`,
-		summary: {
-			label: 'A colpo d’occhio',
-			hints: 'Avvisi',
-			failing: 'Feed che non funzionano',
-			errors: 'Errori registrati',
-			reported: 'Feed segnalati'
-		},
 		hintsTitle: 'Da guardare',
 		allWell: 'Niente salta all’occhio.',
 		hints: {

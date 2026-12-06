@@ -951,13 +951,6 @@ const ru: Messages = {
 		on: 'Вкл.',
 		off: 'Выкл.',
 		took: (median, p95) => `медиана ${median}, 95% в пределах ${p95}`,
-		summary: {
-			label: 'Коротко',
-			hints: 'Подсказки',
-			failing: 'Ленты с ошибками',
-			errors: 'Записанные ошибки',
-			reported: 'Ленты с жалобами'
-		},
 		hintsTitle: 'Стоит взглянуть',
 		allWell: 'Ничего не выделяется.',
 		hints: {

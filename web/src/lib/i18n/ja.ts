@@ -914,13 +914,6 @@ const ja: Messages = {
 		on: 'オン',
 		off: 'オフ',
 		took: (median, p95) => `中央値 ${median}、95% が ${p95} 以内`,
-		summary: {
-			label: '概要',
-			hints: '注意点',
-			failing: '失敗しているフィード',
-			errors: '記録されたエラー',
-			reported: '報告されたフィード'
-		},
 		hintsTitle: '確認したほうがよいこと',
 		allWell: '目立った問題はありません。',
 		hints: {

@@ -875,13 +875,6 @@ const zhHans: Messages = {
 		on: '开启',
 		off: '关闭',
 		took: (median, p95) => `中位数 ${median}，95% 在 ${p95} 以内`,
-		summary: {
-			label: '概览',
-			hints: '提示',
-			failing: '失败的订阅源',
-			errors: '记录的错误',
-			reported: '被举报的订阅源'
-		},
 		hintsTitle: '值得一看',
 		allWell: '没有异常。',
 		hints: {
