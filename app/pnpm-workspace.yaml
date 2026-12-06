@@ -3,3 +3,8 @@
 # scripts that are not decided on below.
 engineStrict: true
 allowBuilds: {}
+overrides:
+  # @capacitor/cli asks for tar 7, whose advisories are fixed only in tar 8. It
+  # unpacks nothing but its own templates with it, which tar 8 unpacks the same.
+  # Drop this once Capacitor asks for tar 8.
+  tar: ^8.1.3
