@@ -487,11 +487,10 @@ describe('StatusDialog', () => {
 		expect(slow.textContent).toMatch(/\d Sek\.$/);
 	});
 
-	it('puts a few numbers first, keeps the parts closed and shows commands as code', async () => {
+	it('puts the hints first, keeps the parts closed and shows commands as code', async () => {
 		render(StatusDialog, { reader: new DemoReader(() => now), onclose: () => {} });
-		const summary = await screen.findByLabelText('At a glance');
-		expect(within(summary).getByText('Feeds failing').nextElementSibling).toHaveTextContent('7');
-		expect(within(summary).getByText('Errors logged').nextElementSibling).toHaveTextContent('1');
+		const hints = await screen.findByRole('region', { name: 'Worth a look' });
+		expect(within(hints).getAllByRole('listitem').length).toBeGreaterThan(0);
 		// The parts open on demand; the log's counts stay in sight in the closed line.
 		const server = screen.getByRole('heading', { name: 'Server' }).closest('details');
 		expect(server).not.toHaveAttribute('open');

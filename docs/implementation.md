@@ -33,7 +33,7 @@ Fachliche Entscheidungen trifft Fiona. Die [Detailfragen](plan.md#detailfragen) 
 | 2 Backend | Fertig |
 | 3 Frontend | Fertig |
 | 4 Umstieg | Der neue rueder läuft in der Produktion, mit neuen Konten und Feeds; der alte Code ist entfernt. Offen: 4.5 (Import in der Produktion), 4.6 (Lesestand und Labels aus dem Browser) |
-| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.52 bis 5.54 (zweites Review des Designs) |
+| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.53 und 5.54 (zweites Review des Designs) |
 | RSSifier | Fertig: R1 (Programm, Tokens, JSON-LD und Microformats), R2 (Rezepte, Heuristik, `robots.txt`, gesperrte Hosts, Fuzzing), R3 (Einbindung in rueder), R4 (OPML und Umzug, Container und CI) |
 
 Was es gibt:
@@ -394,7 +394,7 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.49 Bilder in Artikeln vergrößern.** Siehe [Frontend](architecture.md#frontend).
 - [x] **5.50 Texte ohne Interna.** Funde L1, V1 und V2 des [zweiten Reviews des Designs](design_review.md#zweites-review-filmmaker-checkliste).
 - [x] **5.51 Gründe statt Servertexte.** Funde L2 und L3 des [zweiten Reviews des Designs](design_review.md#zweites-review-filmmaker-checkliste).
-- [ ] **5.52 Weniger Rahmen und Schatten.** Funde C1 bis C5, M2 bis M4, T1 und E1: Magazin und erweiterte Ansicht ohne Karten, ein Zeichen für den Cursor in allen Ansichten, der Serverstatus ohne Kacheln und ohne Rahmen in Rahmen, die Überschrift der Startseite als Überschrift.
+- [x] **5.52 Weniger Rahmen und Schatten.** Funde C1 bis C5, M2 bis M4, T1 und E1 des [zweiten Reviews des Designs](design_review.md#zweites-review-filmmaker-checkliste).
 - [ ] **5.53 Schriften Roboto und Hack.** Mit der Seite ausgeliefert aus `@fontsource-variable/roboto` und `hack-font`; danach die Zeilenlänge der Artikel neu messen.
 - [ ] **5.54 Icons und Leiste der Demo.** Funde I1, I2, M1 und T3: ein eigenes Icon für die Seitenleiste und für „Alle Artikel“, ein einfarbiger Ersatz für fehlende Favicons, „Live“ ohne Puls, Kategorien in der Zeile unter dem Titel.
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).

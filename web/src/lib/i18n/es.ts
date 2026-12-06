@@ -937,13 +937,6 @@ const es: Messages = {
 		on: 'Activado',
 		off: 'Desactivado',
 		took: (median, p95) => `mediana ${median}, el 95 % en menos de ${p95}`,
-		summary: {
-			label: 'De un vistazo',
-			hints: 'Avisos',
-			failing: 'Feeds que fallan',
-			errors: 'Errores registrados',
-			reported: 'Feeds denunciados'
-		},
 		hintsTitle: 'Para revisar',
 		allWell: 'Nada llama la atención.',
 		hints: {

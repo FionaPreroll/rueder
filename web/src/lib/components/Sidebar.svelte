@@ -82,11 +82,7 @@
 <nav class="flex h-full flex-col bg-panel" aria-label={m.nav.subscriptions}>
 	{#if reader.can.subscribe}
 		<div class="p-3">
-			<button
-				type="button"
-				class="cursor-pointer rounded bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent shadow-sm hover:brightness-110 pointer-coarse:min-h-11"
-				onclick={onsubscribe}
-			>
+			<button type="button" class="primary px-4" onclick={onsubscribe}>
 				{m.nav.subscribe}
 			</button>
 		</div>

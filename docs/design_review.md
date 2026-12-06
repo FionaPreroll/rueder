@@ -127,11 +127,11 @@ Bestanden haben: keine Verläufe, Bewegung nur bei etwas, das geschieht; Monospa
 | Nr  | Ansicht                          | Fund                                                                                 | Schwere | Stand                                                 |
 | --- | -------------------------------- | ------------------------------------------------------------------------------------ | ------- | ----------------------------------------------------- |
 | M1  | Kopfleiste der Demo              | Der Punkt bei „Live“ pulsiert ohne Ende; auf dem Handy steht er ohne Wort            | niedrig | Offen: 5.54                                           |
-| M2  | Seitenleiste                     | „Abonnieren“ mit eigenem Schatten statt der Klasse `primary`                         | niedrig | Offen: 5.52                                           |
-| M3  | Erweiterte Ansicht, Magazin      | Cursor mit Rahmen im Akzent und Schatten, in den anderen Ansichten ein Streifen      | mittel  | Offen: 5.52                                           |
-| M4  | Anmeldung                        | Schatten unter der Karte des Formulars                                               | niedrig | Offen: 5.52                                           |
-| E1  | Startseite                       | Die Überschrift klein in Versalien wie eine Dachzeile, die Feednamen darunter größer | mittel  | Offen: 5.52                                           |
-| T1  | Serverstatus                     | Vier gerahmte Kacheln wiederholen die Hinweise gleich darunter                       | mittel  | Offen: 5.52                                           |
+| M2  | Seitenleiste                     | „Abonnieren“ mit eigenem Schatten statt der Klasse `primary`                         | niedrig | Behoben (5.52): Klasse `primary`                      |
+| M3  | Erweiterte Ansicht, Magazin      | Cursor mit Rahmen im Akzent und Schatten, in den anderen Ansichten ein Streifen      | mittel  | Behoben (5.52): Rahmen im Magazin, sonst Streifen     |
+| M4  | Anmeldung                        | Schatten unter der Karte des Formulars                                               | niedrig | Behoben (5.52)                                        |
+| E1  | Startseite                       | Die Überschrift klein in Versalien wie eine Dachzeile, die Feednamen darunter größer | mittel  | Behoben (5.52)                                        |
+| T1  | Serverstatus                     | Vier gerahmte Kacheln wiederholen die Hinweise gleich darunter                       | mittel  | Behoben (5.52): Kacheln gestrichen                    |
 | T2  | Kopfleiste der Demo              | Das Schild der Demo als Pille                                                        | niedrig | Nein (Fiona): Es bleibt eine Pille                    |
 | T3  | Artikel                          | Kategorien des Feeds als Pille zwischen den Aktionen                                 | niedrig | Offen: 5.54                                           |
 | L1  | Demo                             | Sie hieß „Entwurf“, ein Wort aus ihrer Entstehung                                    | hoch    | Behoben (5.50): „Demo“ in allen Sprachen              |
@@ -139,11 +139,11 @@ Bestanden haben: keine Verläufe, Bewegung nur bei etwas, das geschieht; Monospa
 | L3  | Abonnieren, Import, Umzug, Konto | „Der Server sagt: …“ mit dem englischen Grund des Servers                            | mittel  | Behoben (5.51): Wörter statt Sätze, kein Zitat        |
 | V1  | Startseite                       | „Neu in meinen Abonnements“, wo die Seite sonst „du“ sagt                            | niedrig | Behoben (5.50)                                        |
 | V2  | Serverstatus                     | Zwei Punkte, wo ein Satz auf eine Einheit wie „Sek.“ endet                           | niedrig | Behoben (5.50): `StatusDialog.svelte` setzt nur einen |
-| C1  | Serverstatus                     | Drei Ebenen Rahmen ineinander                                                        | mittel  | Offen: 5.52                                           |
-| C2  | Magazin                          | Ein Raster gleicher, gerahmter Kacheln                                               | mittel  | Offen: 5.52                                           |
-| C3  | Erweiterte Ansicht               | Jeder Artikel eine gerahmte Karte                                                    | mittel  | Offen: 5.52                                           |
-| C4  | Startseite                       | „Tipps“ als einziger Kasten der rechten Spalte                                       | niedrig | Offen: 5.52                                           |
-| C5  | App einrichten                   | Drei gerahmte Kacheln für eine Wahl aus dreien                                       | niedrig | Offen: 5.52                                           |
+| C1  | Serverstatus                     | Drei Ebenen Rahmen ineinander                                                        | mittel  | Behoben (5.52): Linien statt Rahmen                   |
+| C2  | Magazin                          | Ein Raster gleicher, gerahmter Kacheln                                               | mittel  | Behoben (5.52)                                        |
+| C3  | Erweiterte Ansicht               | Jeder Artikel eine gerahmte Karte                                                    | mittel  | Behoben (5.52): Linie, Cursor als Streifen            |
+| C4  | Startseite                       | „Tipps“ als einziger Kasten der rechten Spalte                                       | niedrig | Behoben (5.52)                                        |
+| C5  | App einrichten                   | Drei gerahmte Kacheln für eine Wahl aus dreien                                       | niedrig | Behoben (5.52): Liste mit Linien                      |
 | I1  | Kopfleiste, Seitenleiste, Liste  | Ein Icon für Seitenleiste, „Alle Artikel“ und Listenansicht                          | mittel  | Offen: 5.54                                           |
 | I2  | Seitenleiste, Startseite         | Ersatz eines Favicons als Buchstabe auf einer eigenen Farbe je Feed                  | niedrig | Offen: 5.54                                           |
 

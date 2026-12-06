@@ -956,13 +956,6 @@ const ar: Messages = {
 		on: 'مفعّل',
 		off: 'متوقف',
 		took: (median, p95) => `الوسيط ${median}، و95% خلال ${p95}`,
-		summary: {
-			label: 'نظرة سريعة',
-			hints: 'تلميحات',
-			failing: 'خلاصات فاشلة',
-			errors: 'أخطاء مسجّلة',
-			reported: 'خلاصات مُبلغ عنها'
-		},
 		hintsTitle: 'يستحق النظر',
 		allWell: 'لا شيء لافت.',
 		hints: {

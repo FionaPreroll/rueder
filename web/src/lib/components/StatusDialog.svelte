@@ -163,7 +163,7 @@
 {/snippet}
 
 {#snippet facts(title: string, rows: [string, string, string?][])}
-	<details class="group rounded border border-line p-2">
+	<details class="group border-t border-line py-2">
 		{@render opener(title)}
 		<dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-1 text-sm">
 			{#each rows as [label, value, href] (label)}
@@ -204,18 +204,6 @@
 
 	{#if status}
 		{@const s = status}
-		{@const failingFeeds = s.fetcher.failing.reduce((sum, failing) => sum + failing.feeds, 0)}
-		<dl class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={m.status.summary.label}>
-			{#each [[m.status.summary.hints, s.hints.length], [m.status.summary.failing, failingFeeds], [m.status.summary.errors, s.problems.errors], [m.status.summary.reported, s.reported.length]] as const as [label, count] (label)}
-				<div class="rounded border border-line px-3 py-2">
-					<dt class="text-xs text-soft">{label}</dt>
-					<dd class={['text-2xl font-semibold tabular-nums', count > 0 && 'text-warn']}>
-						{formatNumber(count)}
-					</dd>
-				</div>
-			{/each}
-		</dl>
-
 		<section class="mt-4" aria-labelledby="status-hints">
 			<h3 id="status-hints" class="text-sm font-semibold">{m.status.hintsTitle}</h3>
 			{#if s.hints.length === 0}
@@ -235,7 +223,7 @@
 		</section>
 
 		<details
-			class="group mt-2 rounded border border-line p-2"
+			class="group mt-4 border-t border-line py-2"
 			open={s.reported.length > 0}
 			aria-labelledby="status-reported"
 		>
@@ -244,9 +232,9 @@
 			{#if s.reported.length === 0}
 				<p class="mt-2 text-sm text-soft">{m.status.reported.none}</p>
 			{:else}
-				<ul class="mt-2 divide-y divide-line rounded border border-line">
+				<ul class="mt-2 divide-y divide-line">
 					{#each s.reported as feed (feed.feed_id)}
-						<li class="px-3 py-2 text-sm">
+						<li class="px-1 py-2 text-sm">
 							<p class="flex flex-wrap items-baseline gap-x-2">
 								<span class="font-semibold">{feed.title}</span>
 								{#if feed.blocked}
@@ -271,7 +259,7 @@
 			{/if}
 		</details>
 
-		<div class="mt-4 space-y-2">
+		<div>
 			{@render facts(m.status.server.title, [
 				[m.status.server.version, s.version],
 				[m.status.server.running, ago(s.started_at)],
@@ -362,7 +350,7 @@
 				],
 				[m.status.fetcher.waiting, formatNumber(s.fetcher.waiting)]
 			])}
-			<details class="group rounded border border-line p-2">
+			<details class="group border-t border-line py-2">
 				{@render opener(m.status.fetcher.failing)}
 				{#if s.fetcher.failing.length === 0}
 					<p class="mt-2 px-1 text-sm text-soft">{m.status.fetcher.noneFailing}</p>
@@ -418,7 +406,7 @@
 			])}
 		</div>
 
-		<details class="group mt-2 rounded border border-line p-2" aria-labelledby="status-requests">
+		<details class="group border-t border-line py-2" aria-labelledby="status-requests">
 			{@render opener(m.status.requests.title, 'status-requests')}
 			<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
 				<dt class="text-soft">{m.status.requests.all}</dt>
@@ -466,7 +454,7 @@
 			{/if}
 		</details>
 
-		<details class="group mt-2 rounded border border-line p-2" aria-labelledby="status-tables">
+		<details class="group border-t border-line py-2" aria-labelledby="status-tables">
 			{@render opener(m.status.database.tables, 'status-tables')}
 			<div class="mt-2 overflow-x-auto">
 				<table class="w-full text-start text-sm">
@@ -491,7 +479,7 @@
 		</details>
 
 		<details
-			class="group mt-2 rounded border border-line p-2"
+			class="group border-t border-line py-2"
 			open={s.problems.errors > 0}
 			aria-labelledby="status-problems"
 		>
@@ -503,9 +491,9 @@
 			{#if s.problems.recent.length === 0}
 				<p class="mt-2 text-sm text-soft">{m.status.problems.none}</p>
 			{:else}
-				<ul class="mt-2 divide-y divide-line rounded border border-line">
+				<ul class="mt-2 divide-y divide-line">
 					{#each s.problems.recent as problem, i (i)}
-						<li class="px-3 py-2 text-sm">
+						<li class="px-1 py-2 text-sm">
 							<p class="flex flex-wrap items-baseline gap-x-2">
 								<span class={['text-xs font-semibold', problem.error ? 'text-warn' : 'text-soft']}>
 									{problem.error ? m.status.problems.error : m.status.problems.warning}
@@ -525,7 +513,7 @@
 			{/if}
 		</details>
 
-		<details class="group mt-2 rounded border border-line p-2" aria-labelledby="status-browsers">
+		<details class="group border-y border-line py-2" aria-labelledby="status-browsers">
 			{@render opener(m.status.browsers.title, 'status-browsers')}
 			{#if !s.browsers.available}
 				<p class="mt-1 text-sm text-soft">{m.status.browsers.off}</p>
@@ -534,9 +522,9 @@
 				{#if s.browsers.errors.length === 0}
 					<p class="mt-2 text-sm text-soft">{m.status.browsers.none}</p>
 				{:else}
-					<ul class="mt-2 divide-y divide-line rounded border border-line">
+					<ul class="mt-2 divide-y divide-line">
 						{#each s.browsers.errors as error, i (i)}
-							<li class="px-3 py-2 text-sm">
+							<li class="px-1 py-2 text-sm">
 								<p class="flex flex-wrap items-baseline gap-x-2">
 									<span class="text-xs font-semibold text-warn">
 										{m.status.browsers.kinds[error.kind]}

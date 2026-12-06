@@ -938,13 +938,6 @@ const nl: Messages = {
 		on: 'Aan',
 		off: 'Uit',
 		took: (median, p95) => `mediaan ${median}, 95% binnen ${p95}`,
-		summary: {
-			label: 'In één oogopslag',
-			hints: 'Aandachtspunten',
-			failing: 'Feeds die mislukken',
-			errors: 'Gelogde fouten',
-			reported: 'Gemelde feeds'
-		},
 		hintsTitle: 'Het bekijken waard',
 		allWell: 'Er valt niets op.',
 		hints: {

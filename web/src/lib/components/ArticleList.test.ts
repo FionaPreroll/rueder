@@ -306,7 +306,7 @@ describe('the expanded view', () => {
 		await userEvent.click(within(row(second.id)).getByText(/^from/));
 		expect(reader.cursor).toBe(second.id);
 		expect(reader.isRead(second)).toBe(true);
-		expect(row(second.id)).toHaveClass('border-accent-line');
+		expect(row(second.id)).toHaveClass('border-s-accent-line');
 		// Every article is shown in full here, so there is nothing to close.
 		expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
 	});

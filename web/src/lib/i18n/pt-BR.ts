@@ -937,13 +937,6 @@ const ptBR: Messages = {
 		on: 'Ativado',
 		off: 'Desativado',
 		took: (median, p95) => `mediana ${median}, 95% em até ${p95}`,
-		summary: {
-			label: 'Num relance',
-			hints: 'Avisos',
-			failing: 'Feeds falhando',
-			errors: 'Erros registrados',
-			reported: 'Feeds denunciados'
-		},
 		hintsTitle: 'Vale uma olhada',
 		allWell: 'Nada se destaca.',
 		hints: {

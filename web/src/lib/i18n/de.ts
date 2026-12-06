@@ -937,13 +937,6 @@ const de: Messages = {
 		on: 'An',
 		off: 'Aus',
 		took: (median, p95) => `Median ${median}, 95 % in ${p95}`,
-		summary: {
-			label: 'Auf einen Blick',
-			hints: 'Hinweise',
-			failing: 'Feeds mit Fehlern',
-			errors: 'Fehler im Log',
-			reported: 'Gemeldete Feeds'
-		},
 		hintsTitle: 'Einen Blick wert',
 		allWell: 'Nichts fällt auf.',
 		hints: {

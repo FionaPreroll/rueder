@@ -919,13 +919,6 @@ const id: Messages = {
 		on: 'Aktif',
 		off: 'Nonaktif',
 		took: (median, p95) => `median ${median}, 95% dalam ${p95}`,
-		summary: {
-			label: 'Sekilas',
-			hints: 'Petunjuk',
-			failing: 'Feed gagal',
-			errors: 'Kesalahan tercatat',
-			reported: 'Feed dilaporkan'
-		},
 		hintsTitle: 'Patut dilihat',
 		allWell: 'Tidak ada yang menonjol.',
 		hints: {

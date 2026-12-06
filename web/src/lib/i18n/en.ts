@@ -936,13 +936,6 @@ const en = {
 		on: 'On',
 		off: 'Off',
 		took: (median: string, p95: string) => `median ${median}, 95% within ${p95}`,
-		summary: {
-			label: 'At a glance',
-			hints: 'Hints',
-			failing: 'Feeds failing',
-			errors: 'Errors logged',
-			reported: 'Feeds reported'
-		},
 		hintsTitle: 'Worth a look',
 		allWell: 'Nothing stands out.',
 		hints: {
