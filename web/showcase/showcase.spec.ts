@@ -179,7 +179,7 @@ const pictures: Picture[] = [
 				.getByRole('button', { name: /NetNewsWire/ })
 				.first()
 				.click();
-			// The draft takes any password.
+			// The demo takes any password.
 			await dialog.getByLabel(m.settings.apps.password).fill('password');
 			await button(dialog, m.settings.apps.create).click();
 			await expect(dialog.getByText(m.settings.apps.once)).toBeVisible();

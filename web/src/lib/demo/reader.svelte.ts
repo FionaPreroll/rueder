@@ -125,9 +125,9 @@ export class DemoReader implements Reader {
 		reportContent: false,
 		fetching: true
 	};
-	/** The draft sends nothing anywhere. */
+	/** The demo sends nothing anywhere. */
 	readonly reportsConsent = null;
-	/** The filter rules and the draft's own switches are this reader's own methods. */
+	/** The filter rules and the demo's own switches are this reader's own methods. */
 	readonly filters = this;
 	readonly demo = this;
 	dismissNotice() {}
@@ -136,16 +136,16 @@ export class DemoReader implements Reader {
 	reconnect() {}
 	readonly unsentChanges = 0;
 	signOut() {}
-	/** The draft has no operator, so no legal texts and no terms. */
+	/** The demo has no operator, so no legal texts and no terms. */
 	readonly legal = null;
 	async acceptTerms() {
 		return true;
 	}
-	/** The draft has nobody to report to. */
+	/** The demo has nobody to report to. */
 	async reportContent(): Promise<ReportOutcome> {
 		return 'unreachable';
 	}
-	/** The draft keeps the settings in the browser only. */
+	/** The demo keeps the settings in the browser only. */
 	saveSettings() {}
 	/** Every made-up article has its text with it. */
 	load() {}
@@ -418,7 +418,7 @@ export class DemoReader implements Reader {
 		return mine ? { cleaned: mine.html, original: mine.html } : null;
 	}
 
-	/** Made up from the article: the draft fetches nothing, so it arrived when it was published. */
+	/** Made up from the article: the demo fetches nothing, so it arrived when it was published. */
 	async articleInfo(article: Article): Promise<ArticleInfo | null> {
 		const feed = this.feeds[article.feedId];
 		const mine = this.articles[article.feedId]?.find((a) => a.id === article.id);
@@ -581,7 +581,7 @@ export class DemoReader implements Reader {
 	}
 
 	/**
-	 * The draft cannot fetch, so whatever looks like an address is taken as a feed,
+	 * The demo cannot fetch, so whatever looks like an address is taken as a feed,
 	 * named after its host; one on the host of the made-up website is that website.
 	 */
 	async findFeeds(address: string): Promise<Found> {
@@ -647,7 +647,7 @@ export class DemoReader implements Reader {
 		if (this.stream.kind === 'feed' && this.stream.id === id) this.show({ kind: 'all' });
 	}
 
-	/** Made up: the draft fetches nothing. It plays an admin, as for the status. */
+	/** Made up: the demo fetches nothing. It plays an admin, as for the status. */
 	async feedInfo(id: string): Promise<FeedInfo | null> {
 		const feed = this.feeds[id];
 		if (!feed) return null;
@@ -687,7 +687,7 @@ export class DemoReader implements Reader {
 		return true;
 	}
 
-	/** The draft has no OPML; `can.opml` keeps the page from asking. */
+	/** The demo has no OPML; `can.opml` keeps the page from asking. */
 	async importOpml(): Promise<Imported> {
 		return { problem: 'unreachable' };
 	}
@@ -696,7 +696,7 @@ export class DemoReader implements Reader {
 		return null;
 	}
 
-	/** Nor can the draft move; `can.move` keeps the page from asking. */
+	/** Nor can the demo move; `can.move` keeps the page from asking. */
 	async exportAccount() {
 		return null;
 	}

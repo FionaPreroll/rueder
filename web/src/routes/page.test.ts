@@ -249,13 +249,13 @@ describe('the bar on top', () => {
 	it('lets an article arrive and changes the open one, to try the versions', async () => {
 		render(Page);
 		await press('ga');
-		await userEvent.click(screen.getByRole('button', { name: 'Draft' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Demo' }));
 		expect(screen.getByRole('menuitem', { name: 'Change the open article' })).toBeDisabled();
 		await userEvent.click(screen.getByRole('menuitem', { name: 'Let an article arrive' }));
 		expect(screen.getByRole('button', { name: /^\d new articles?$/ })).toBeInTheDocument();
 
 		await press('j');
-		await userEvent.click(screen.getByRole('button', { name: 'Draft' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Demo' }));
 		await userEvent.click(screen.getByRole('menuitem', { name: 'Change the open article' }));
 		await userEvent.click(screen.getByRole('button', { name: 'Compare versions' }));
 		const dialog = screen.getByRole('dialog', { name: 'Versions of this article' });

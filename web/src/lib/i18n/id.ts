@@ -825,7 +825,7 @@ const id: Messages = {
 		address: 'Alamat feed atau situs web',
 		find: 'Cari feed',
 		finding: 'Mencari …',
-		note: 'Draf tidak bisa mengambil apa pun, jadi feed tetap kosong.',
+		note: 'Demo tidak bisa mengambil apa pun, jadi feed tetap kosong.',
 		found: (count) => (count === 1 ? 'Ada satu feed:' : `Ada ${n(count)} feed:`),
 		none: 'Tidak ada feed di alamat ini.',
 		movedTo: (url) => `Situs meneruskan permintaan ke ${url}.`,
@@ -1127,8 +1127,8 @@ const id: Messages = {
 	},
 
 	demo: {
-		badge: 'Draf',
-		note: 'Draf dengan feed rekaan. Tidak ada yang disimpan di server.',
+		badge: 'Demo',
+		note: 'Demo dengan feed rekaan. Tidak ada yang disimpan di server.',
 		arrive: 'Datangkan sebuah artikel',
 		revise: 'Ubah artikel yang terbuka',
 		revised: 'Pembaruan: paragraf ini ditambahkan untuk mencoba fitur versi.',

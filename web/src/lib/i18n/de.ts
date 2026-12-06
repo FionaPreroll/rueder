@@ -446,7 +446,7 @@ const de: Messages = {
 	},
 
 	home: {
-		newIn: 'Neu in meinen Abonnements',
+		newIn: 'Neu in deinen Abonnements',
 		allRead: 'Du hast alles gelesen. Neue Artikel erscheinen hier, sobald sie ankommen.',
 		recentlyStarred: 'Zuletzt markiert',
 		noStars: 'Noch nichts markiert. Drück s auf einem Artikel.',
@@ -832,7 +832,7 @@ const de: Messages = {
 		address: 'Adresse des Feeds oder der Website',
 		find: 'Feeds suchen',
 		finding: 'Suche …',
-		note: 'Der Entwurf kann nichts abrufen, der Feed bleibt deshalb leer.',
+		note: 'Die Demo kann nichts abrufen, der Feed bleibt deshalb leer.',
 		found: (count) =>
 			count === 1 ? 'Dort gibt es einen Feed:' : `Dort gibt es ${n(count)} Feeds:`,
 		none: 'Unter dieser Adresse gibt es keinen Feed.',
@@ -1150,8 +1150,8 @@ const de: Messages = {
 	},
 
 	demo: {
-		badge: 'Entwurf',
-		note: 'Ein Entwurf mit erfundenen Feeds. Nichts wird auf einem Server gespeichert.',
+		badge: 'Demo',
+		note: 'Eine Demo mit erfundenen Feeds. Nichts wird auf einem Server gespeichert.',
 		arrive: 'Einen Artikel ankommen lassen',
 		revise: 'Den offenen Artikel ändern',
 		revised: 'Nachtrag: Dieser Absatz wurde ergänzt, um die Versionen auszuprobieren.',

@@ -1,12 +1,13 @@
 # rueder: Review des Designs
 
-Das erste Review des Designs der Oberfläche unter `web/` lief vom 2026-11-13 bis zum 2026-11-14. Dieses Dokument sagt, nach welchem Maßstab geprüft wurde, wie man das Review wiederholt, was gefunden wurde und was davon behoben ist. Den Plan dazu mit Fionas Antworten führt das Doc „rueder: Plan für das Design-Review“ (Reiter „Plan“ und „Funde“); hier steht, was davon bleibt.
+Das erste Review des Designs der Oberfläche unter `web/` lief vom 2026-11-13 bis zum 2026-11-14, das zweite nach der Filmmaker-Checkliste am 2026-12-06. Dieses Dokument sagt, nach welchem Maßstab geprüft wurde, wie man das Review wiederholt, was gefunden wurde und was davon behoben ist. Den Plan dazu mit Fionas Antworten führen die Docs „rueder: Plan für das Design-Review“ (Reiter „Plan“ und „Funde“) und „rueder: Design-Review nach der Filmmaker-Checkliste“; hier steht, was davon bleibt.
 
 - [Maßstab](#maßstab)
 - [Vorgehen](#vorgehen)
 - [Messwerte](#messwerte)
 - [Funde](#funde)
 - [Was das Review nicht sieht](#was-das-review-nicht-sieht)
+- [Zweites Review: Filmmaker-Checkliste](#zweites-review-filmmaker-checkliste)
 
 ## Maßstab
 
@@ -106,3 +107,44 @@ Vorher bei Schrift „Mittel“ etwa 84 Zeichen je Zeile, weil die Breite fest 4
 ## Was das Review nicht sieht
 
 Hover und Fokus, Ziehen im Baum, Ladezustände, der Hinweis auf eine neue Version, die Anzeige der Verbindung, andere Akzentfarben als Rot, die Dichte „bequem“, Zähler als Plaketten, andere Schriftgrößen und die Serifenschrift sind nicht in den Bildern (Fiona am 2026-11-14: keine weiteren Varianten im Workflow). Die Farben aller Akzente prüft `colors.test.ts`. Eine Prüfung mit Screenreader und mit der Tastatur allein gehört nicht zu diesem Review.
+
+## Zweites Review: Filmmaker-Checkliste
+
+Von Fiona am 2026-12-06 vorgegeben: Jede Bewegung, jeder Rahmen, jedes Schild und jedes Wort der Oberfläche muss etwas sagen. Was nur zeigt, dass jemand es bauen konnte, fällt weg. Geprüft wurde `web/` auf diese sieben Punkte; Maßstab und Umfang des ersten Reviews gelten weiter.
+
+| Prüfpunkt   | Besteht, wenn                                                                             | Fällt durch, wenn                                                 |
+| ----------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Motivation  | jede Bewegung, jeder Verlauf und jeder Rahmen einen Zustand oder eine Ebene zeigt         | er nur da ist, weil es sonst zu schlicht aussah                   |
+| Eyebrows    | Monospace und Nummern nur für echte Ausgaben, Codes und Seriennummern stehen              | eine Dachzeile wie `01 // ÜBERSICHT` über einer Überschrift steht |
+| Telemetry   | Schilder und Punkte nur für Zustände stehen, die sich ändern, wichtig sind oder abweichen | ein grüner Punkt auf etwas Festem pulsiert                        |
+| Leakage     | die Texte von der Aufgabe des Lesers sprechen                                             | sie von der Technik oder der Entstehung sprechen                  |
+| Copy Voice  | die Texte gerade sind, mit Substantiven und Verben der Sache                              | Werbewörter darin stehen                                          |
+| Containers  | Weißraum und Schrift die Seite ordnen                                                     | gleiche, gerahmte Karten im starren Raster stehen                 |
+| Iconography | Icons einfarbig sind und jedes genau eine Bedeutung hat                                   | Emoji Überschriften und Knöpfe schmücken                          |
+
+Bestanden haben: keine Verläufe, Bewegung nur bei etwas, das geschieht; Monospace nur für Codes, Schlüssel, Adressen, Befehle und Tasten; die Anzeige der Verbindung nur, wenn etwas nicht live ist; kein Werbewort; kein Emoji. Technik steht dort, wo sie die Aufgabe ist: Umgebungsvariablen im Serverstatus, „Google-Reader-API“ bei den Apps, „wie in Rust“ bei regulären Ausdrücken.
+
+| Nr  | Ansicht                          | Fund                                                                                 | Schwere | Stand                                                 |
+| --- | -------------------------------- | ------------------------------------------------------------------------------------ | ------- | ----------------------------------------------------- |
+| M1  | Kopfleiste der Demo              | Der Punkt bei „Live“ pulsiert ohne Ende; auf dem Handy steht er ohne Wort            | niedrig | Offen: 5.54                                           |
+| M2  | Seitenleiste                     | „Abonnieren“ mit eigenem Schatten statt der Klasse `primary`                         | niedrig | Offen: 5.52                                           |
+| M3  | Erweiterte Ansicht, Magazin      | Cursor mit Rahmen im Akzent und Schatten, in den anderen Ansichten ein Streifen      | mittel  | Offen: 5.52                                           |
+| M4  | Anmeldung                        | Schatten unter der Karte des Formulars                                               | niedrig | Offen: 5.52                                           |
+| E1  | Startseite                       | Die Überschrift klein in Versalien wie eine Dachzeile, die Feednamen darunter größer | mittel  | Offen: 5.52                                           |
+| T1  | Serverstatus                     | Vier gerahmte Kacheln wiederholen die Hinweise gleich darunter                       | mittel  | Offen: 5.52                                           |
+| T2  | Kopfleiste der Demo              | Das Schild der Demo als Pille                                                        | niedrig | Nein (Fiona): Es bleibt eine Pille                    |
+| T3  | Artikel                          | Kategorien des Feeds als Pille zwischen den Aktionen                                 | niedrig | Offen: 5.54                                           |
+| L1  | Demo                             | Sie hieß „Entwurf“, ein Wort aus ihrer Entstehung                                    | hoch    | Behoben (5.50): „Demo“ in allen Sprachen              |
+| L2  | Seitenleiste, Startseite, Liste  | Fehler eines Feeds als englischer Text des Servers mit HTTP-Status                   | hoch    | Offen: 5.51                                           |
+| L3  | Abonnieren, Import, Umzug, Konto | „Der Server sagt: …“ mit dem englischen Grund des Servers                            | mittel  | Offen: 5.51                                           |
+| V1  | Startseite                       | „Neu in meinen Abonnements“, wo die Seite sonst „du“ sagt                            | niedrig | Behoben (5.50)                                        |
+| V2  | Serverstatus                     | Zwei Punkte, wo ein Satz auf eine Einheit wie „Sek.“ endet                           | niedrig | Behoben (5.50): `StatusDialog.svelte` setzt nur einen |
+| C1  | Serverstatus                     | Drei Ebenen Rahmen ineinander                                                        | mittel  | Offen: 5.52                                           |
+| C2  | Magazin                          | Ein Raster gleicher, gerahmter Kacheln                                               | mittel  | Offen: 5.52                                           |
+| C3  | Erweiterte Ansicht               | Jeder Artikel eine gerahmte Karte                                                    | mittel  | Offen: 5.52                                           |
+| C4  | Startseite                       | „Tipps“ als einziger Kasten der rechten Spalte                                       | niedrig | Offen: 5.52                                           |
+| C5  | App einrichten                   | Drei gerahmte Kacheln für eine Wahl aus dreien                                       | niedrig | Offen: 5.52                                           |
+| I1  | Kopfleiste, Seitenleiste, Liste  | Ein Icon für Seitenleiste, „Alle Artikel“ und Listenansicht                          | mittel  | Offen: 5.54                                           |
+| I2  | Seitenleiste, Startseite         | Ersatz eines Favicons als Buchstabe auf einer eigenen Farbe je Feed                  | niedrig | Offen: 5.54                                           |
+
+Die Schriften wählte Fiona im selben Review: Roboto für die Oberfläche und die serifenlosen Artikel, Hack für Monospace, beide mit der Seite ausgeliefert (5.53).

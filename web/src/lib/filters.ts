@@ -1,6 +1,6 @@
 // Filter rules of a user: hide articles, or mark them read, by words in the title or
-// text, by author or by tag. The draft applies them in the browser; the server will
-// apply them when an article arrives, with a regex engine that runs in linear time.
+// text, by author or by tag. The demo applies them in the browser; the server
+// applies them when an article arrives, with a regex engine that runs in linear time.
 
 import type { Article } from './model.ts';
 

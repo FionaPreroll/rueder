@@ -650,7 +650,7 @@ describe('the tree', () => {
 			problem: 'refused',
 			reason: ''
 		});
-		// The draft cannot fetch, so nothing arrives there.
+		// The demo cannot fetch, so nothing arrives there.
 		expect(reader.arrive(id)).toBeNull();
 	});
 

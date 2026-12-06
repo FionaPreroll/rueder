@@ -842,7 +842,7 @@ const fr: Messages = {
 		address: 'Adresse du flux ou du site web',
 		find: 'Trouver des flux',
 		finding: 'Recherche …',
-		note: 'Le brouillon ne peut rien récupérer, le flux reste donc vide.',
+		note: 'La démo ne peut rien récupérer, le flux reste donc vide.',
 		found: (count) => (count === 1 ? 'Il y a un flux :' : `Il y a ${n(count)} flux :`),
 		none: 'Il n’y a pas de flux à cette adresse.',
 		movedTo: (url) => `Le site a renvoyé la demande vers ${url}.`,
@@ -1159,8 +1159,8 @@ const fr: Messages = {
 	},
 
 	demo: {
-		badge: 'Brouillon',
-		note: 'Un brouillon avec des flux inventés. Rien n’est enregistré sur un serveur.',
+		badge: 'Démo',
+		note: 'Une démo avec des flux inventés. Rien n’est enregistré sur un serveur.',
 		arrive: 'Faire arriver un article',
 		revise: 'Modifier l’article ouvert',
 		revised: 'Mise à jour : ce paragraphe a été ajouté pour essayer les versions.',

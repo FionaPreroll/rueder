@@ -839,7 +839,7 @@ const it: Messages = {
 		address: 'Indirizzo del feed o del sito web',
 		find: 'Trova feed',
 		finding: 'Ricerca …',
-		note: 'La bozza non può scaricare niente, quindi il feed resta vuoto.',
+		note: 'La demo non può scaricare niente, quindi il feed resta vuoto.',
 		found: (count) => (count === 1 ? 'C’è un feed:' : `Ci sono ${n(count)} feed:`),
 		none: 'Non c’è nessun feed a questo indirizzo.',
 		movedTo: (url) => `Il sito ha inoltrato la richiesta a ${url}.`,
@@ -1156,8 +1156,8 @@ const it: Messages = {
 	},
 
 	demo: {
-		badge: 'Bozza',
-		note: 'Una bozza con feed inventati. Niente viene salvato su un server.',
+		badge: 'Demo',
+		note: 'Una demo con feed inventati. Niente viene salvato su un server.',
 		arrive: 'Fai arrivare un articolo',
 		revise: 'Cambia l’articolo aperto',
 		revised: 'Aggiornamento: questo paragrafo è stato aggiunto per provare le versioni.',

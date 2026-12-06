@@ -1,5 +1,5 @@
 // Screenshots of every view, for looking at the design: the built page in a
-// real browser against the real server, with the made-up feeds of the draft
+// real browser against the real server, with the made-up feeds of the demo
 // (src/lib/demo/data.ts) served by a made-up website (screenshots/site.ts).
 // Each language, device and theme is a project of its own with an account of
 // its own; the pictures land in screenshots/out/.

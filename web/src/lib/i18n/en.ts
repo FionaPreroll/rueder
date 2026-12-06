@@ -834,7 +834,7 @@ const en = {
 		address: 'Address of the feed or the website',
 		find: 'Find feeds',
 		finding: 'Looking …',
-		note: 'The draft cannot fetch anything, so the feed stays empty.',
+		note: 'The demo cannot fetch anything, so the feed stays empty.',
 		found: (count: number) => (count === 1 ? 'There is one feed:' : `There are ${n(count)} feeds:`),
 		none: 'There is no feed at this address.',
 		movedTo: (url: string) => `The site sent the request on to ${url}.`,
@@ -1154,8 +1154,8 @@ const en = {
 	},
 
 	demo: {
-		badge: 'Draft',
-		note: 'A draft with made-up feeds. Nothing is saved on a server.',
+		badge: 'Demo',
+		note: 'A demo with made-up feeds. Nothing is saved on a server.',
 		arrive: 'Let an article arrive',
 		revise: 'Change the open article',
 		revised: 'Update: this paragraph was added to try out the versions.',

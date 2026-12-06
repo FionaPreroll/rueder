@@ -1,4 +1,4 @@
-// Made-up feeds and articles for the draft of the interface. Nothing here is a real
+// Made-up feeds and articles for the demo of the interface. Nothing here is a real
 // publication. The same seed and time give the same data, so tests and screenshots
 // come out the same every time. There are two corpora: a German one with a few
 // English feeds in it, as a reader in Germany might have, and an English one with

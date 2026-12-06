@@ -841,7 +841,7 @@ const pl: Messages = {
 		address: 'Adres kanału lub strony',
 		find: 'Znajdź kanały',
 		finding: 'Szukanie …',
-		note: 'Szkic nie może niczego pobrać, więc kanał zostaje pusty.',
+		note: 'Demo nie może niczego pobrać, więc kanał zostaje pusty.',
 		found: (count) =>
 			count === 1
 				? 'Jest jeden kanał:'
@@ -1152,8 +1152,8 @@ const pl: Messages = {
 	},
 
 	demo: {
-		badge: 'Szkic',
-		note: 'Szkic ze zmyślonymi kanałami. Nic nie jest zapisywane na serwerze.',
+		badge: 'Demo',
+		note: 'Demo ze zmyślonymi kanałami. Nic nie jest zapisywane na serwerze.',
 		arrive: 'Niech przyjdzie artykuł',
 		revise: 'Zmień otwarty artykuł',
 		revised: 'Aktualizacja: ten akapit dodano, aby wypróbować wersje.',

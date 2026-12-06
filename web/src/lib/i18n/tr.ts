@@ -823,7 +823,7 @@ const tr: Messages = {
 		address: 'Akışın ya da web sitesinin adresi',
 		find: 'Akış bul',
 		finding: 'Aranıyor …',
-		note: 'Taslak hiçbir şey getiremez, bu yüzden akış boş kalır.',
+		note: 'Demo hiçbir şey getiremez, bu yüzden akış boş kalır.',
 		found: (count) => (count === 1 ? 'Bir akış var:' : `${n(count)} akış var:`),
 		none: 'Bu adreste akış yok.',
 		movedTo: (url) => `Site isteği şu adrese yönlendirdi: ${url}`,
@@ -1124,8 +1124,8 @@ const tr: Messages = {
 	},
 
 	demo: {
-		badge: 'Taslak',
-		note: 'Uydurma akışlarla bir taslak. Sunucuya hiçbir şey kaydedilmez.',
+		badge: 'Demo',
+		note: 'Uydurma akışlarla bir demo. Sunucuya hiçbir şey kaydedilmez.',
 		arrive: 'Bir makale gelsin',
 		revise: 'Açık makaleyi değiştir',
 		revised: 'Güncelleme: bu paragraf sürümleri denemek için eklendi.',

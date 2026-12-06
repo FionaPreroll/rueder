@@ -835,7 +835,7 @@ const nl: Messages = {
 		address: 'Adres van de feed of de website',
 		find: 'Feeds zoeken',
 		finding: 'Zoeken …',
-		note: 'Het concept kan niets ophalen, dus de feed blijft leeg.',
+		note: 'De demo kan niets ophalen, dus de feed blijft leeg.',
 		found: (count) => (count === 1 ? 'Er is één feed:' : `Er zijn ${n(count)} feeds:`),
 		none: 'Er is geen feed op dit adres.',
 		movedTo: (url) => `De site stuurde het verzoek door naar ${url}.`,
@@ -1152,8 +1152,8 @@ const nl: Messages = {
 	},
 
 	demo: {
-		badge: 'Concept',
-		note: 'Een concept met verzonnen feeds. Er wordt niets op een server bewaard.',
+		badge: 'Demo',
+		note: 'Een demo met verzonnen feeds. Er wordt niets op een server bewaard.',
 		arrive: 'Een artikel laten binnenkomen',
 		revise: 'Het geopende artikel wijzigen',
 		revised: 'Update: deze alinea is toegevoegd om de versies uit te proberen.',
