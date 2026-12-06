@@ -1,5 +1,26 @@
 @import 'tailwindcss';
+/* Roboto for the page and Hack for code (Fiona's choice), served by rueder itself,
+   as the browser talks to nothing else. Roboto from @fontsource-variable/roboto,
+   upright and italic, in subsets the browser takes as a text needs them; Hack from
+   hack-font, regular and bold of its subset, the only cuts code uses. Scripts they
+   lack, like Arabic, Chinese, Japanese or Korean, come from the system's fonts. */
+@import '@fontsource-variable/roboto/wght.css';
+@import '@fontsource-variable/roboto/wght-italic.css';
 @plugin '@tailwindcss/forms';
+
+@font-face {
+	font-family: 'Hack';
+	font-weight: 400;
+	font-display: swap;
+	src: url('hack-font/build/web/fonts/hack-regular-subset.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Hack';
+	font-weight: 700;
+	font-display: swap;
+	src: url('hack-font/build/web/fonts/hack-bold-subset.woff2') format('woff2');
+}
 
 /* `dark:` follows the theme the settings pick, not only the system setting. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -10,6 +31,12 @@
    paper, panel, hover and chosen, ink and soft 7:1 on paper and panel, the frames
    of fields, the star and the accent as a line 3:1 (docs/design_review.md). */
 @theme {
+	--font-sans:
+		'Roboto Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+		'Segoe UI Symbol', 'Noto Color Emoji';
+	--font-mono:
+		Hack, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+		monospace;
 	--color-paper: #ffffff;
 	--color-panel: #f4f5f7;
 	--color-line: #dde1e6;

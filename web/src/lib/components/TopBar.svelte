@@ -131,7 +131,7 @@
 	{/if}
 
 	<div class="relative mx-auto w-full max-w-xl">
-		<label>
+		<label class="block">
 			<span class="sr-only">{m.nav.search}</span>
 			<span class="pointer-events-none absolute inset-y-0 inset-s-2.5 flex items-center text-soft">
 				<Icon name="search" />
