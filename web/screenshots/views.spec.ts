@@ -135,6 +135,11 @@ test('every view', async ({ page, isMobile }, info) => {
 	/** Back to the start: no dialog, no menu, the list of all items. */
 	async function reset() {
 		await page.keyboard.press('Escape');
+		// A window that closes steps back out of its entry in the history
+		// (`layers.ts`), and that step would cut off the page.goto below.
+		await page
+			.waitForFunction(() => !history.state?.layer, null, { timeout: 2000 })
+			.catch(() => {});
 		// Without the view kept from before, the page starts at home.
 		await page.evaluate(() => localStorage.removeItem('rueder.view')).catch(() => {});
 		await page.goto('/');
