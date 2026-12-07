@@ -26,7 +26,7 @@ RUN mkdir -p /etc/rssifier /out/var/lib/dpkg/status.d \
 # container, as a user that is not root; no other tools, no package manager.
 # The tokens come in as a file the operator mounts (RSSIFIER_TOKENS), and
 # `rssifier token` runs with `docker run` on the same file.
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:cc66d222f0a7ec996b78a99fe76a969bc80b539a5016ad866c14d1949bc6d0ab
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:46bae1955087b0be4992274c775bbc94896c664fad4a45c0ab0cbbb6d4cf47ea
 LABEL org.opencontainers.image.title="rssifier" \
       org.opencontainers.image.description="Makes feeds of web pages that have none" \
       org.opencontainers.image.source="https://github.com/FionaPreroll/rueder"

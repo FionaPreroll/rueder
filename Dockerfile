@@ -50,7 +50,7 @@ RUN mkdir -p /var/cache/rueder
 
 # What runs: the program, the frontend and the C library, without a shell or a
 # package manager, as a user that is not root.
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:cc66d222f0a7ec996b78a99fe76a969bc80b539a5016ad866c14d1949bc6d0ab
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:46bae1955087b0be4992274c775bbc94896c664fad4a45c0ab0cbbb6d4cf47ea
 LABEL org.opencontainers.image.title="rueder" \
       org.opencontainers.image.description="A self-hosted feed reader" \
       org.opencontainers.image.source="https://github.com/FionaPreroll/rueder"
