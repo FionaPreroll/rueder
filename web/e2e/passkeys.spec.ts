@@ -4,7 +4,7 @@
 // one that keeps its keys and asks for its PIN, as a phone or a laptop does.
 
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
-import { PASSWORD, accountSettings, logIn, sidebar } from './harness/helpers.ts';
+import { PASSWORD, accountSettings, forgetSession, logIn, sidebar } from './harness/helpers.ts';
 
 /** Gives the browser a passkey device and returns a handle to look into it. */
 async function device(page: Page) {
@@ -53,7 +53,7 @@ test('a passkey is added, logs in without name or password, and is removed', asy
 	expect(Buffer.from(key.userHandle ?? '', 'base64').toString()).not.toContain('keyholder');
 
 	// Logged out, the passkey alone logs in: no name, no password.
-	await page.context().clearCookies();
+	await forgetSession(page, dialog);
 	await page.goto('/');
 	await page.getByRole('button', { name: 'Log in with a passkey' }).click();
 	await expect(sidebar(page)).toBeVisible();
@@ -78,7 +78,7 @@ test('a passkey is added, logs in without name or password, and is removed', asy
 
 	// The device still has the key, but it opens nothing any more.
 	expect(await keys(cdp, authenticatorId)).toHaveLength(1);
-	await page.context().clearCookies();
+	await forgetSession(page, dialog);
 	await page.goto('/');
 	await page.getByRole('button', { name: 'Log in with a passkey' }).click();
 	await expect(page.getByRole('alert')).toContainText('This passkey belongs to no account here.');
@@ -101,7 +101,7 @@ test('a device that does not verify its user logs nobody in', async ({ page }) =
 
 	// The same device, without its PIN or biometrics now.
 	await cdp.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
-	await page.context().clearCookies();
+	await forgetSession(page, dialog);
 	await page.goto('/');
 	await page.getByRole('button', { name: 'Log in with a passkey' }).click();
 	// The browser says no more than that no passkey was used, which the page takes as a hint.
