@@ -54,13 +54,14 @@ test('a reader sees how a feed is fetched, and only the operator and admins chan
 	const adminDialog = await feedInfo(admin);
 	await adminDialog.locator('label', { hasText: 'rueder' }).click();
 	await expect(line(adminDialog, 'Fetched as')).toHaveText('rueder');
-	expect(rueder('feed', 'show', ADDRESS)).toContain('Fetched as:   rueder');
+	// The window shows the choice at once, the server has it with its answer.
+	await expect.poll(() => rueder('feed', 'show', ADDRESS)).toContain('Fetched as:   rueder');
 	expect(rueder('feed', 'show', ADDRESS)).toContain('Readers:      2');
 	// And how often it is fetched at most.
 	await expect(line(adminDialog, 'At most every')).toHaveText('No limit');
 	await adminDialog.locator('label', { hasText: '4 hr' }).click();
 	await expect(line(adminDialog, 'At most every')).toHaveText('4 hr');
-	expect(rueder('feed', 'show', ADDRESS)).toContain('At least:     14400 s');
+	await expect.poll(() => rueder('feed', 'show', ADDRESS)).toContain('At least:     14400 s');
 	// The operator takes it back for any feed.
 	expect(rueder('feed', 'min-interval', ADDRESS, 'none')).toContain('as often as it publishes');
 	await adminDialog.getByRole('button', { name: 'Close' }).last().click();

@@ -3,7 +3,7 @@
 
 import { createHmac } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { PASSWORD, accountSettings, logIn, sidebar } from './harness/helpers.ts';
+import { PASSWORD, accountSettings, forgetSession, logIn, sidebar } from './harness/helpers.ts';
 
 /** The bytes of a key in base32, as the page shows it in groups. */
 function fromBase32(text: string): Buffer {
@@ -76,7 +76,7 @@ test('a second factor is set up, needed to log in and to switch it off', async (
 	await expect(dialog.getByText('10 recovery codes left.')).toBeVisible();
 
 	// After logging out, the password alone is not enough.
-	await page.context().clearCookies();
+	await forgetSession(page, dialog);
 	await logInWith(page, recovery);
 	await expect(sidebar(page)).toBeVisible();
 	// A recovery code counts once.

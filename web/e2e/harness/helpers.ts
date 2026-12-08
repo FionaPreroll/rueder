@@ -27,6 +27,18 @@ export async function closeWindow(page: Page, dialog: Locator) {
 	await page.waitForFunction(() => !history.state?.layer);
 }
 
+/**
+ * Ends the page's session behind its back, as a session ends elsewhere. The page
+ * finds out with its next request, which an event of the change just made may
+ * still bring, and lets go of the reader with the window over it, whose entry
+ * goes by a step back that cuts off a page being opened right then. So the
+ * window is closed first.
+ */
+export async function forgetSession(page: Page, dialog: Locator) {
+	await closeWindow(page, dialog);
+	await page.context().clearCookies();
+}
+
 export const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Subscriptions' });
 
 /** The row of a feed or a folder in the sidebar. */
