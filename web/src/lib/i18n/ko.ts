@@ -141,6 +141,7 @@ const ko: Messages = {
 		articleActions: '글에 대한 다른 작업',
 		articleInfo: '글 정보 …',
 		articleSource: '소스 …',
+		ruleFromArticle: '필터 규칙 만들기 …',
 		reportArticle: '글 신고 …'
 	},
 

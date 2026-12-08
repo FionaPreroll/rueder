@@ -143,6 +143,7 @@ const ja: Messages = {
 		articleActions: '記事のその他の操作',
 		articleInfo: '記事の情報…',
 		articleSource: 'ソース…',
+		ruleFromArticle: 'フィルタルールを作成…',
 		reportArticle: '記事を報告…'
 	},
 

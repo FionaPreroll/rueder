@@ -142,6 +142,7 @@ const id: Messages = {
 		articleActions: 'Tindakan lain untuk artikel',
 		articleInfo: 'Info artikel …',
 		articleSource: 'Kode sumber …',
+		ruleFromArticle: 'Buat aturan filter …',
 		reportArticle: 'Laporkan artikel …'
 	},
 

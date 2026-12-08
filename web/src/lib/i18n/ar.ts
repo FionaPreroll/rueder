@@ -185,6 +185,7 @@ const ar: Messages = {
 		articleActions: 'إجراءات أخرى للمقالة',
 		articleInfo: 'معلومات المقالة…',
 		articleSource: 'الشيفرة المصدرية…',
+		ruleFromArticle: 'إنشاء قاعدة تصفية…',
 		reportArticle: 'الإبلاغ عن المقالة…'
 	},
 

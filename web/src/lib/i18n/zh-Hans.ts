@@ -139,6 +139,7 @@ const zhHans: Messages = {
 		articleActions: '文章的更多操作',
 		articleInfo: '文章信息…',
 		articleSource: '源代码…',
+		ruleFromArticle: '创建过滤规则…',
 		reportArticle: '举报文章…'
 	},
 

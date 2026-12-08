@@ -143,6 +143,7 @@ const tr: Messages = {
 		articleActions: 'Makale için diğer işlemler',
 		articleInfo: 'Makale bilgileri …',
 		articleSource: 'Kaynak kodu …',
+		ruleFromArticle: 'Filtre kuralı oluştur …',
 		reportArticle: 'Makaleyi bildir …'
 	},
 

@@ -5,6 +5,7 @@
 	// so can be closed, the row ends with a button that closes it (`closable`): read
 	// to its end, the reader need not go back up to its line for that.
 	import type { Reader } from '#lib/reader.ts';
+	import { ruleFrom, type NewRule } from '#lib/filters.ts';
 	import { domainOf, formatAgo, formatFull } from '#lib/format.ts';
 	import { m } from '#lib/i18n/index.ts';
 	import { nextLabelColor, type Article } from '#lib/model.ts';
@@ -24,12 +25,15 @@
 		article,
 		now,
 		onversions,
+		onrules,
 		closable = false
 	}: {
 		reader: Reader;
 		article: Article;
 		now: number;
 		onversions: (article: Article) => void;
+		/** Opens the filter rules with a new rule in the form. */
+		onrules?: (rule: NewRule) => void;
 		closable?: boolean;
 	} = $props();
 
@@ -318,6 +322,16 @@
 				<button type="button" role="menuitem" class="menu-item" onclick={() => (sourcing = true)}>
 					{m.list.articleSource}
 				</button>
+				{#if onrules}
+					<button
+						type="button"
+						role="menuitem"
+						class="menu-item"
+						onclick={() => onrules(ruleFrom(article))}
+					>
+						{m.list.ruleFromArticle}
+					</button>
+				{/if}
 				{#if reader.can.reportContent}
 					<button
 						type="button"

@@ -148,6 +148,7 @@ const it: Messages = {
 		articleActions: 'Altre azioni per l’articolo',
 		articleInfo: 'Informazioni sull’articolo …',
 		articleSource: 'Codice sorgente …',
+		ruleFromArticle: 'Crea una regola di filtro …',
 		reportArticle: 'Segnala l’articolo …'
 	},
 

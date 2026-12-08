@@ -1,7 +1,9 @@
 <script lang="ts">
-	// The filter rules of the account: a list to switch them on and off, and a form to
-	// add or change one, which says how many articles the rule would catch right now.
-	// The form comes into sight as it opens, and back closes it (`#lib/layers.ts`).
+	// The filter rules of the account: a list to switch them on and off, grouped by
+	// where they apply, and a form to add or change one, which says how many articles
+	// the rule would catch right now. The form comes into sight as it opens, and back
+	// closes it (`#lib/layers.ts`). Opened with a rule from an article, it starts with
+	// that rule in the form.
 	import { onMount, tick } from 'svelte';
 	import type { Reader, RuleBook, RulePreview } from '#lib/reader.ts';
 	import {
@@ -10,6 +12,7 @@
 		tidy,
 		wanting,
 		type FilterRule,
+		type NewRule,
 		type RuleScope
 	} from '#lib/filters.ts';
 	import { m } from '#lib/i18n/index.ts';
@@ -18,14 +21,21 @@
 	import { ruleText, scopeText } from '#lib/rule-text.ts';
 	import Icon from './Icon.svelte';
 
-	let { reader, book }: { reader: Reader; book: RuleBook } = $props();
+	let {
+		reader,
+		book,
+		start = null
+	}: { reader: Reader; book: RuleBook; start?: NewRule | null } = $props();
 
 	const fields = ['any', 'title', 'content', 'author', 'tag'] as const;
 	const matches = ['contains', 'word', 'starts', 'ends', 'regex', 'all'] as const;
 	const actions = ['hide', 'read'] as const;
 
 	// A reader with a server has to ask what the saved rules find.
-	onMount(() => book.countHits());
+	onMount(() => {
+		book.countHits();
+		if (start) void edit({ ...start, id: book.newRuleId(), scope: { ...start.scope } });
+	});
 
 	/** The rule in the form, or null while the form is closed. */
 	let draft = $state<FilterRule | null>(null);
@@ -59,6 +69,20 @@
 
 	const scopeValue = (scope: RuleScope) =>
 		scope.kind === 'all' ? 'all' : `${scope.kind}:${scope.id}`;
+
+	/** The rules by where they apply: all feeds first, then folders and feeds as in the tree. */
+	const groups = $derived.by(() => {
+		const order = new Map(scopes.map((scope, at) => [scope.value, at]));
+		const grouped = new Map<string, FilterRule[]>();
+		for (const rule of book.rules) {
+			const key = scopeValue(rule.scope);
+			grouped.set(key, [...(grouped.get(key) ?? []), rule]);
+		}
+		const place = (key: string) => order.get(key) ?? order.size;
+		return [...grouped]
+			.sort(([a], [b]) => place(a) - place(b))
+			.map(([key, rules]) => ({ key, scope: rules[0].scope, rules }));
+	});
 
 	function setScope(value: string) {
 		if (!draft) return;
@@ -117,47 +141,47 @@
 
 <p class="text-sm text-soft">{m.rules.intro}</p>
 
-<ul class="mt-3 divide-y divide-line rounded-md border border-line">
-	{#each book.rules as rule (rule.id)}
-		{@const hits = book.hitsOf(rule)}
-		<li class="flex items-center gap-3 px-3 py-2 text-sm">
-			<label class="flex cursor-pointer items-center gap-1.5" title={m.rules.on}>
-				<input
-					type="checkbox"
-					class="rounded text-accent"
-					checked={rule.enabled}
-					onchange={(event) => book.saveRule({ ...rule, enabled: event.currentTarget.checked })}
-				/>
-				<span class="sr-only">{m.rules.on}: {ruleText(rule)}</span>
-			</label>
-			<div class={['min-w-0 flex-1', !rule.enabled && 'text-soft']}>
-				<p class="truncate">{ruleText(rule)}</p>
-				<p class="text-xs text-soft">
-					{scopeText(reader, rule.scope)}
-					{#if hits !== null}· {m.rules.hits(hits)}{/if}
-				</p>
-			</div>
-			<button
-				type="button"
-				class="plain px-2 py-1"
-				onclick={() => edit({ ...rule, scope: { ...rule.scope } })}
-			>
-				{m.common.edit}
-			</button>
-			<button
-				type="button"
-				class="plain size-7"
-				aria-label="{m.common.delete}: {ruleText(rule)}"
-				title={m.common.delete}
-				onclick={() => book.deleteRule(rule.id)}
-			>
-				<Icon name="close" />
-			</button>
-		</li>
-	{:else}
-		<li class="px-3 py-2 text-sm text-soft">{m.rules.none}</li>
-	{/each}
-</ul>
+{#each groups as group (group.key)}
+	<h3 class="mt-4 text-sm font-semibold">{scopeText(reader, group.scope)}</h3>
+	<ul class="mt-1 divide-y divide-line rounded-md border border-line">
+		{#each group.rules as rule (rule.id)}
+			{@const hits = book.hitsOf(rule)}
+			<li class="flex items-center gap-3 px-3 py-2 text-sm">
+				<label class="flex cursor-pointer items-center gap-1.5" title={m.rules.on}>
+					<input
+						type="checkbox"
+						class="rounded text-accent"
+						checked={rule.enabled}
+						onchange={(event) => book.saveRule({ ...rule, enabled: event.currentTarget.checked })}
+					/>
+					<span class="sr-only">{m.rules.on}: {ruleText(rule)}</span>
+				</label>
+				<div class={['min-w-0 flex-1', !rule.enabled && 'text-soft']}>
+					<p class="truncate">{ruleText(rule)}</p>
+					{#if hits !== null}<p class="text-xs text-soft">{m.rules.hits(hits)}</p>{/if}
+				</div>
+				<button
+					type="button"
+					class="plain px-2 py-1"
+					onclick={() => edit({ ...rule, scope: { ...rule.scope } })}
+				>
+					{m.common.edit}
+				</button>
+				<button
+					type="button"
+					class="plain size-7"
+					aria-label="{m.common.delete}: {ruleText(rule)}"
+					title={m.common.delete}
+					onclick={() => book.deleteRule(rule.id)}
+				>
+					<Icon name="close" />
+				</button>
+			</li>
+		{/each}
+	</ul>
+{:else}
+	<p class="mt-3 rounded-md border border-line px-3 py-2 text-sm text-soft">{m.rules.none}</p>
+{/each}
 
 {#if draft}
 	<form

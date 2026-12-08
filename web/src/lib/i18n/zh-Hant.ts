@@ -139,6 +139,7 @@ const zhHant: Messages = {
 		articleActions: '文章的其他動作',
 		articleInfo: '文章資訊⋯',
 		articleSource: '原始碼⋯',
+		ruleFromArticle: '建立篩選規則⋯',
 		reportArticle: '檢舉文章⋯'
 	},
 

@@ -20,7 +20,23 @@ export interface FilterRule {
 	action: RuleAction;
 }
 
+/** A rule before it is saved, which gives it its id. */
+export type NewRule = Omit<FilterRule, 'id'>;
+
 export const MAX_PATTERN_LENGTH = 200;
+
+/**
+ * A rule made from an article, to hide its like: in its feed, what begins with its
+ * title. The reader shortens the title to what such articles have in common.
+ */
+export const ruleFrom = (article: Pick<Article, 'feedId' | 'title'>): NewRule => ({
+	enabled: true,
+	scope: { kind: 'feed', id: article.feedId },
+	field: 'title',
+	match: 'starts',
+	pattern: article.title.trim().slice(0, MAX_PATTERN_LENGTH),
+	action: 'hide'
+});
 
 /** Whether the rule still lacks the text it looks for. */
 export const wanting = (rule: Pick<FilterRule, 'match' | 'pattern'>) =>

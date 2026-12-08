@@ -147,6 +147,7 @@ const ptBR: Messages = {
 		articleActions: 'Mais ações para o artigo',
 		articleInfo: 'Informações do artigo …',
 		articleSource: 'Código-fonte …',
+		ruleFromArticle: 'Criar uma regra de filtro …',
 		reportArticle: 'Denunciar o artigo …'
 	},
 

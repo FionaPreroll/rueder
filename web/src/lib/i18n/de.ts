@@ -140,6 +140,7 @@ const de: Messages = {
 		articleActions: 'Weitere Aktionen für den Artikel',
 		articleInfo: 'Artikel-Infos …',
 		articleSource: 'Quelltext …',
+		ruleFromArticle: 'Filterregel erstellen …',
 		reportArticle: 'Artikel melden …'
 	},
 

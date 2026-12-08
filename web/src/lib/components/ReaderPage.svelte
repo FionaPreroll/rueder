@@ -6,6 +6,7 @@
 	// given; the account's own settings come apart from it, where there are any.
 	import { onDestroy, onMount, tick, untrack } from 'svelte';
 	import type { AccountSettings, AccountTab, AppPasswordKeeper } from '#lib/account.ts';
+	import type { NewRule } from '#lib/filters.ts';
 	import { m } from '#lib/i18n/index.ts';
 	import { formatNumber } from '#lib/i18n/intl.ts';
 	import { showOnIcon } from '#lib/install.svelte.ts';
@@ -174,10 +175,16 @@
 		};
 	});
 
-	function openSettings(tab: typeof settingsTab) {
+	/** A new rule for the filter rules to open with, as one made from an article. */
+	let newRule = $state<NewRule | null>(null);
+
+	function openSettings(tab: typeof settingsTab, rule: NewRule | null = null) {
 		settingsTab = tab;
+		newRule = rule;
 		dialog = 'settings';
 	}
+
+	const openRules = (rule?: NewRule) => openSettings('rules', rule);
 
 	function go(stream: Stream) {
 		reader.show(stream);
@@ -410,13 +417,7 @@
 							style:--list-width="{list.width}px"
 							data-pane="list"
 						>
-							<ArticleList
-								{reader}
-								{now}
-								onversions={compare}
-								onrules={() => openSettings('rules')}
-								pane
-							/>
+							<ArticleList {reader} {now} onversions={compare} onrules={openRules} pane />
 						</div>
 						<Resizer
 							width={list.width}
@@ -426,10 +427,10 @@
 							label={m.list.resizeList}
 							onwidth={(width) => (settings.listWidth = width)}
 						/>
-						<ArticlePane {reader} {now} onversions={compare} />
+						<ArticlePane {reader} {now} onversions={compare} onrules={openRules} />
 					</div>
 				{:else}
-					<ArticleList {reader} {now} onversions={compare} onrules={() => openSettings('rules')} />
+					<ArticleList {reader} {now} onversions={compare} onrules={openRules} />
 				{/if}
 			{/if}
 		</main>
@@ -478,7 +479,7 @@
 					<Icon name="close" />
 				</button>
 			</div>
-			<ArticlePane {reader} {now} onversions={compare} />
+			<ArticlePane {reader} {now} onversions={compare} onrules={openRules} />
 		</div>
 	</div>
 {/if}
@@ -490,7 +491,7 @@
 {/if}
 
 {#if dialog === 'settings'}
-	<SettingsDialog {reader} bind:tab={settingsTab} onclose={() => (dialog = null)} />
+	<SettingsDialog {reader} bind:tab={settingsTab} rule={newRule} onclose={() => (dialog = null)} />
 {:else if dialog === 'account'}
 	<AccountDialog
 		{reader}

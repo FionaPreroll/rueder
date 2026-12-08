@@ -188,6 +188,7 @@
 				class="plain size-6"
 				aria-expanded={!closed}
 				aria-label={closed ? m.nav.openFolder : m.nav.closeFolder}
+				title={closed ? m.nav.openFolder : m.nav.closeFolder}
 				onclick={() => reader.setClosed(node.id, !closed)}
 			>
 				<Icon name={closed ? 'right' : 'down'} class="size-3.5" />

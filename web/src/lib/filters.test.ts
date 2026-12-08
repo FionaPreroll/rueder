@@ -3,6 +3,7 @@ import {
 	builder,
 	compile,
 	MAX_PATTERN_LENGTH,
+	ruleFrom,
 	ruleMatches,
 	textOf,
 	tidy,
@@ -37,6 +38,27 @@ const rule = (over: Partial<FilterRule>): FilterRule => ({
 	pattern: '',
 	action: 'hide',
 	...over
+});
+
+describe('ruleFrom', () => {
+	it('hides what begins as the article does, in its feed', () => {
+		const made = ruleFrom({ ...article, title: '  Anzeige: Der neue Lötkolben ' });
+		expect(made).toEqual({
+			enabled: true,
+			scope: { kind: 'feed', id: 'feed-1' },
+			field: 'title',
+			match: 'starts',
+			pattern: 'Anzeige: Der neue Lötkolben',
+			action: 'hide'
+		});
+		expect(ruleMatches({ ...made, id: 'r' }, article)).toBe(true);
+	});
+
+	it('takes no more of a long title than a pattern may have', () => {
+		const made = ruleFrom({ ...article, title: 'Lang '.repeat(100) });
+		expect(made.pattern).toHaveLength(MAX_PATTERN_LENGTH);
+		expect(compile(made)).not.toBeNull();
+	});
 });
 
 describe('textOf', () => {

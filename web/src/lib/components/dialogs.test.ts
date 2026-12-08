@@ -8,7 +8,9 @@ import { FakeServer } from '#lib/api/test/fake-server.ts';
 import { DemoApps } from '#lib/demo/apps.svelte.ts';
 import { DemoReader } from '#lib/demo/reader.svelte.ts';
 import { demoStatus } from '#lib/demo/status.ts';
+import { ruleFrom } from '#lib/filters.ts';
 import { formatDuration } from '#lib/format.ts';
+import { layerOf } from '#lib/layers.ts';
 import { useLanguage } from '#lib/i18n/locale.svelte.ts';
 import { MAX_OPML, type Reader } from '#lib/reader.ts';
 import { defaults, settings } from '#lib/settings.svelte.ts';
@@ -110,6 +112,39 @@ describe('SettingsDialog', () => {
 		render(SettingsDialog, { reader: new DemoReader(() => now), tab: 'keys', onclose: () => {} });
 		expect(screen.getByRole('tab', { name: 'Keyboard' })).toHaveAttribute('aria-selected', 'true');
 		vi.unstubAllGlobals();
+	});
+
+	it('opens the rules with a rule from an article once, not again after another tab', async () => {
+		const reader = new DemoReader(() => now);
+		vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {});
+		const rule = ruleFrom({ feedId: 'feed-tagesbote', title: 'Wetter am Hafen' });
+		const onclose = vi.fn();
+		render(SettingsDialog, { reader, tab: 'rules', rule, onclose });
+		expect(await screen.findByLabelText('Text to look for')).toHaveValue('Wetter am Hafen');
+		// The form is above the window: back closes it, and so does saving, and the window stays.
+		expect(layerOf(history.state)).toBe(2);
+		history.back();
+		await vi.waitFor(() => expect(screen.queryByLabelText('Text to look for')).toBeNull());
+		expect(onclose).not.toHaveBeenCalled();
+		expect(layerOf(history.state)).toBe(1);
+		await userEvent.click(screen.getByRole('tab', { name: 'Reading' }));
+		await userEvent.click(screen.getByRole('tab', { name: 'Filter rules' }));
+		expect(screen.queryByLabelText('Text to look for')).toBeNull();
+		expect(screen.getByRole('button', { name: 'Add a rule' })).toBeInTheDocument();
+		expect(reader.rules).toHaveLength(3);
+	});
+
+	it('stays open when the rule from an article is saved', async () => {
+		const reader = new DemoReader(() => now);
+		vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {});
+		const rule = ruleFrom({ feedId: 'feed-tagesbote', title: 'Wetter am Hafen' });
+		const onclose = vi.fn();
+		render(SettingsDialog, { reader, tab: 'rules', rule, onclose });
+		await userEvent.click(await screen.findByRole('button', { name: 'Save' }));
+		expect(reader.rules).toHaveLength(4);
+		await vi.waitFor(() => expect(layerOf(history.state)).toBe(1));
+		expect(onclose).not.toHaveBeenCalled();
+		expect(screen.getByRole('heading', { name: 'Feed: Tagesbote' })).toBeInTheDocument();
 	});
 
 	it('opens on the tab it is given, and closes', async () => {

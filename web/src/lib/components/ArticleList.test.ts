@@ -223,7 +223,7 @@ describe('the notes above the list', () => {
 			Math.min(40, reader.visible.length)
 		);
 		await userEvent.click(screen.getByRole('button', { name: 'Filter rules' }));
-		expect(onrules).toHaveBeenCalled();
+		expect(onrules).toHaveBeenCalledWith();
 	});
 });
 
@@ -483,6 +483,26 @@ describe('an open article', () => {
 		expect(await within(dialog).findAllByText(article.link)).not.toEqual([]);
 		await userEvent.click(within(dialog).getAllByRole('button', { name: 'Close' })[0]!);
 		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	it('makes a filter rule from its menu: in its feed, for titles that begin as its own', async () => {
+		const reader = new DemoReader(() => now);
+		reader.show({ kind: 'feed', id: 'feed-tagesbote' });
+		const article = reader.list[0]!;
+		const onrules = vi.fn();
+		render(ArticleBody, { reader, article, now, onversions: vi.fn(), onrules });
+		const more = screen.getByRole('button', { name: 'More actions for the article' });
+		expect(more).toHaveAttribute('title', 'More actions for the article');
+		await userEvent.click(more);
+		await userEvent.click(screen.getByRole('menuitem', { name: 'Create a filter rule …' }));
+		expect(onrules).toHaveBeenCalledWith({
+			enabled: true,
+			scope: { kind: 'feed', id: 'feed-tagesbote' },
+			field: 'title',
+			match: 'starts',
+			pattern: article.title,
+			action: 'hide'
+		});
 	});
 
 	it('names the categories the feed gave in the line under the title', () => {

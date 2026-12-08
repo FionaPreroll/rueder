@@ -86,6 +86,8 @@ describe('Menu', () => {
 		const picked: string[] = [];
 		render(MenuHarness, { onpick: (what: string) => picked.push(what) });
 		const button = screen.getByRole('button', { name: 'More' });
+		// A button with only an icon says on hover what it says to screen readers.
+		expect(button).toHaveAttribute('title', 'More');
 		expect(button).toHaveAttribute('aria-expanded', 'false');
 		expect(screen.queryByRole('menu')).toBeNull();
 
