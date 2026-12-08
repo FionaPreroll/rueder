@@ -147,6 +147,7 @@ const es: Messages = {
 		articleActions: 'Más acciones para el artículo',
 		articleInfo: 'Información del artículo …',
 		articleSource: 'Código fuente …',
+		ruleFromArticle: 'Crear una regla de filtro …',
 		reportArticle: 'Denunciar el artículo …'
 	},
 

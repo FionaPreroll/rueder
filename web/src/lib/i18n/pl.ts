@@ -152,6 +152,7 @@ const pl: Messages = {
 		articleActions: 'Więcej działań dla artykułu',
 		articleInfo: 'Informacje o artykule …',
 		articleSource: 'Źródło …',
+		ruleFromArticle: 'Utwórz regułę filtra …',
 		reportArticle: 'Zgłoś artykuł …'
 	},
 

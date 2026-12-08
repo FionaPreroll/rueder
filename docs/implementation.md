@@ -399,6 +399,7 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.53 Schriften Roboto und Hack.** Siehe [Frontend](architecture.md#frontend) und [Schriften vom 2026-12-06](#schriften-vom-2026-12-06).
 - [x] **5.54 Icons und Leiste der Demo.** Funde I1, I2, M1 und T3 des [zweiten Reviews des Designs](design_review.md#zweites-review-filmmaker-checkliste).
 - [x] **5.55 Links in der App im gewählten Browser oder als Custom Tab.** Siehe [Android-App](architecture.md#android-app).
+- [x] **5.56 Filterregel aus einem Artikel, Regeln nach Bereich.** Siehe [Filterregeln](architecture.md#filterregeln) und [Frontend](architecture.md#frontend).
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).
 
 ### RSSifier
@@ -414,6 +415,7 @@ Ergebnis: Leser fügen in rueder auch Webseiten ohne Feed hinzu (A25), über RSS
 
 Was beim Bauen selbst entschieden wurde und noch ihr Wort braucht:
 
+- **Filterregel aus einem Artikel (5.56):** Die Regel blendet aus (nicht „als gelesen markieren“) und nimmt den ganzen Titel, höchstens so lang, wie ein Muster sein darf; gespeichert wird erst, wenn der Leser ihn gekürzt oder so gelassen hat. Die Gruppen in den Einstellungen sind „Alle Feeds“, dann Ordner und Feeds in der Reihenfolge des Baums, mit Ordnern als eigenen Gruppen, weil eine Regel auch an einem Ordner hängen kann. Ein Menü, dessen Knopf nur ein Symbol zeigt, sagt beim Überfahren, was es Screenreadern sagt; der Knopf, der einen Ordner auf- und zuklappt, ebenso.
 - **Links in der App (5.55):** Ist ein Browser gewählt, öffnet er jeden Link, auch einen, für den eine andere App zuständig wäre (etwa YouTube); mit dem Standardbrowser entscheidet wie bisher Android. Beide Einstellungen sind Auswahllisten auf der Startseite, unter der Update-Suche, mit einem Hinweis, dass der Tab Logins und Werbeblocker des Browsers hat. Ob Brave seine Shields im Custom Tab anwendet, ist nicht auf einem Gerät probiert.
 
 - **Grenzen im Speicher (5.34):** Ein neuer Schlüssel sieht 16 Einträge an (`table::LOOK`). Ein gedrosselter Schlüssel kann damit gehen, wenn alle 16 neben ihm gedrosselt sind, nicht erst, wenn es alle der Tabelle sind. Abgelaufene Einträge gehen einzeln, wenn ein neuer Platz braucht, statt alle auf einmal; eine Tabelle bleibt also voll, wenn sie einmal voll war. `indexmap` ist neu als direkte Abhängigkeit, es war schon im Baum. Die benutzten Aufgaben des Captchas verdrängen nichts, denn eine verdrängte gälte wieder; voll nimmt das Captcha wie bisher keine Lösung an.

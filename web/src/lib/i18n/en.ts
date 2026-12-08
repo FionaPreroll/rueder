@@ -146,6 +146,7 @@ const en = {
 		articleActions: 'More actions for the article',
 		articleInfo: 'Article info …',
 		articleSource: 'Source …',
+		ruleFromArticle: 'Create a filter rule …',
 		reportArticle: 'Report the article …'
 	},
 

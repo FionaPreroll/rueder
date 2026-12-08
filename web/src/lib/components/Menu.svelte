@@ -14,7 +14,7 @@
 		button,
 		children
 	}: {
-		/** For screen readers, when the button shows only an icon. */
+		/** For screen readers, when the button shows only an icon; and its hover text, unless `title` says another. */
 		label?: string;
 		title?: string;
 		class?: string;
@@ -100,7 +100,7 @@
 		aria-haspopup="menu"
 		aria-expanded={open}
 		aria-label={label}
-		{title}
+		title={title ?? label}
 		onclick={() => (open = !open)}
 	>
 		{@render button()}

@@ -146,6 +146,7 @@ const nl: Messages = {
 		articleActions: 'Meer acties voor het artikel',
 		articleInfo: 'Artikelinformatie …',
 		articleSource: 'Broncode …',
+		ruleFromArticle: 'Filterregel maken …',
 		reportArticle: 'Artikel melden …'
 	},
 

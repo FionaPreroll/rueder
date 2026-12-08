@@ -156,6 +156,7 @@ const ru: Messages = {
 		articleActions: 'Другие действия со статьёй',
 		articleInfo: 'О статье…',
 		articleSource: 'Исходный код…',
+		ruleFromArticle: 'Создать правило фильтра…',
 		reportArticle: 'Пожаловаться на статью…'
 	},
 

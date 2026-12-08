@@ -438,6 +438,13 @@ test('every view', async ({ page, isMobile }, info) => {
 		await button(m.labels.forArticle).first().click();
 		await picture('menu-article-labels');
 		await page.keyboard.press('Escape');
+		// A filter rule made from the article, in the settings.
+		await button(m.list.articleActions).first().click();
+		await menuItem(m.list.ruleFromArticle).click();
+		const open = dialog(m.settings.title);
+		await expect(open.getByRole('heading', { name: m.rules.new })).toBeVisible();
+		await picture('rule-from-article', backdrop(open));
+		await page.keyboard.press('Escape');
 	});
 
 	await view('menu of the account', async () => {

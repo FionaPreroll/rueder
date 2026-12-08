@@ -5,6 +5,7 @@
 	import { tick } from 'svelte';
 	import { Hold } from '#lib/hold.ts';
 	import { m } from '#lib/i18n/index.ts';
+	import type { NewRule } from '#lib/filters.ts';
 	import type { Article } from '#lib/model.ts';
 	import type { Reader } from '#lib/reader.ts';
 	import { noteView, takePaneSpot } from '#lib/view.ts';
@@ -13,8 +14,14 @@
 	let {
 		reader,
 		now,
-		onversions
-	}: { reader: Reader; now: number; onversions: (article: Article) => void } = $props();
+		onversions,
+		onrules
+	}: {
+		reader: Reader;
+		now: number;
+		onversions: (article: Article) => void;
+		onrules?: (rule: NewRule) => void;
+	} = $props();
 
 	let scroller: HTMLElement | undefined = $state();
 
@@ -64,7 +71,7 @@
 >
 	{#if article}
 		<div class="mx-auto max-w-3xl" data-pane-article={article.id}>
-			<ArticleBody {reader} {article} {now} {onversions} closable />
+			<ArticleBody {reader} {article} {now} {onversions} {onrules} closable />
 		</div>
 	{:else}
 		<p class="p-10 text-center text-soft">{m.list.pick}</p>

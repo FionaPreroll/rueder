@@ -11,6 +11,7 @@
 	import type { Reader } from '#lib/reader.ts';
 	import { m } from '#lib/i18n/index.ts';
 	import { failureText } from '#lib/failure-text.ts';
+	import type { NewRule } from '#lib/filters.ts';
 	import type { Article } from '#lib/model.ts';
 	import { settings } from '#lib/settings.svelte.ts';
 	import ArticleBody from './ArticleBody.svelte';
@@ -40,8 +41,8 @@
 		reader: Reader;
 		now: number;
 		onversions: (article: Article) => void;
-		/** Opens the filter rules, from the list of what they hid. */
-		onrules?: () => void;
+		/** Opens the filter rules, from the list of what they hid or with a new rule from an article. */
+		onrules?: (rule?: NewRule) => void;
 		pane?: boolean;
 	} = $props();
 
@@ -336,7 +337,7 @@
 			>
 				<Icon name="hidden" class="size-4 shrink-0 text-soft" />
 				<span class="min-w-0 flex-1">{m.list.hiddenNote}</span>
-				<button type="button" class="tool" onclick={onrules}>{m.list.toRules}</button>
+				<button type="button" class="tool" onclick={() => onrules()}>{m.list.toRules}</button>
 			</div>
 		{/if}
 
@@ -380,7 +381,7 @@
 							]}
 							onclick={() => reader.select(article)}
 						>
-							<ArticleBody {reader} {article} {now} {onversions} />
+							<ArticleBody {reader} {article} {now} {onversions} {onrules} />
 						</article>
 					</div>
 				{/each}
@@ -395,7 +396,7 @@
 							<ArticleRow {reader} {article} {now} {showFeed} stacked={pane} />
 							{#if !pane && reader.open === article.id}
 								<div class="border-s-3 border-t border-line border-s-accent-line bg-paper">
-									<ArticleBody {reader} {article} {now} {onversions} closable />
+									<ArticleBody {reader} {article} {now} {onversions} {onrules} closable />
 								</div>
 							{/if}
 						</li>

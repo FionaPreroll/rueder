@@ -4,6 +4,8 @@
 	// the server keeps it with the account, apart from what belongs to the device.
 	// What belongs to the account itself - its password, the second factor, apps,
 	// invitations, the move and deleting it - is in AccountDialog.svelte.
+	import { untrack } from 'svelte';
+	import type { NewRule } from '#lib/filters.ts';
 	import type { Reader } from '#lib/reader.ts';
 	import { languageNames, m } from '#lib/i18n/index.ts';
 	import {
@@ -34,11 +36,25 @@
 	let {
 		reader,
 		tab = $bindable('look'),
+		rule = null,
 		onclose
-	}: { reader: Reader; tab?: Tab; onclose: () => void } = $props();
+	}: {
+		reader: Reader;
+		tab?: Tab;
+		/** A rule to open the filter rules with, as one made from an article. */
+		rule?: NewRule | null;
+		onclose: () => void;
+	} = $props();
 
 	const asked = tab;
+	/** The rule is offered once: back from another tab, the rules show as they are. */
+	let start = $state(untrack(() => rule));
 	const shown = $derived(tabs.filter((name) => name !== 'keys' || !touchOnly || asked === 'keys'));
+
+	function pick(name: Tab) {
+		tab = name;
+		start = null;
+	}
 
 	const swatch: Record<(typeof accents)[number], string> = {
 		red: '#c8402e',
@@ -51,7 +67,7 @@
 </script>
 
 <Dialog title={m.settings.title} wide {onclose}>
-	<Tabs tabs={shown} open={tab} names={m.settings.tabs} onpick={(name) => (tab = name)} />
+	<Tabs tabs={shown} open={tab} names={m.settings.tabs} onpick={pick} />
 	{#if reader.account}
 		<!-- Where to find what used to be here, for whoever looks for it. -->
 		<p class="mt-2 text-xs text-soft">{m.settings.accountNote}</p>
@@ -162,7 +178,7 @@
 			<p class="mt-5 text-xs text-soft">{reader.demo ? m.settings.noteDemo : m.settings.note}</p>
 		{/if}
 		{#if tab === 'rules'}
-			<RulesEditor {reader} book={reader.filters} />
+			<RulesEditor {reader} book={reader.filters} {start} />
 		{:else if tab === 'keys'}
 			<Shortcuts />
 		{/if}

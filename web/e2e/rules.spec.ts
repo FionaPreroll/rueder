@@ -73,3 +73,43 @@ test('keeps what a rule hid under "Hidden by filters", until the rule goes', asy
 	await node(page, 'Market Courier').click();
 	await expect(articles(page)).toHaveCount(4);
 });
+
+test('makes a rule from an article: its feed, and titles that begin as its own', async ({
+	page
+}) => {
+	await logIn(page, 'rules');
+	await node(page, 'Market Courier').click();
+	await article(page, 'Sponsored: the new soldering iron')
+		.getByRole('button', { name: /Sponsored: the new soldering iron/ })
+		.click();
+	const more = page.getByRole('button', { name: 'More actions for the article' });
+	await expect(more).toHaveAttribute('title', 'More actions for the article');
+	await more.click();
+	await page.getByRole('menuitem', { name: 'Create a filter rule …' }).click();
+
+	const dialog = page.getByRole('dialog', { name: 'Settings' });
+	await expect(dialog.getByRole('tab', { name: 'Filter rules' })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+	await expect(dialog.getByLabel(/^In /)).toHaveValue(/^feed:/);
+	await expect(dialog.getByLabel('Look at')).toHaveValue('title');
+	await expect(dialog.getByLabel('Match')).toHaveValue('starts');
+	const pattern = dialog.getByLabel('Text to look for');
+	await expect(pattern).toHaveValue('Sponsored: the new soldering iron');
+	await expect(dialog.getByRole('status')).toHaveText('Applies to 1 of 4 articles here now.');
+
+	// Shortened to what the advertising has in common.
+	await pattern.fill('Sponsored:');
+	await expect(dialog.getByRole('status')).toHaveText('Applies to 2 of 4 articles here now.');
+	await dialog.getByRole('button', { name: 'Save' }).click();
+	await expect(dialog.getByRole('heading', { name: 'Feed: Market Courier' })).toBeVisible();
+	await expect(
+		dialog.getByText('Title starts with “Sponsored:”: hide the article', { exact: true })
+	).toBeVisible();
+	await dialog.getByRole('button', { name: 'Close' }).click();
+	await expect(node(page, 'Market Courier')).toContainText('(2)');
+	await node(page, 'Market Courier').click();
+	await expect(articles(page)).toHaveCount(2);
+	await expect(article(page, 'Sponsored')).toHaveCount(0);
+});
