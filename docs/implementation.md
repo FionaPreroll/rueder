@@ -398,6 +398,7 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.52 Weniger Rahmen und Schatten.** Funde C1 bis C5, M2 bis M4, T1 und E1 des [zweiten Reviews des Designs](design_review.md#zweites-review-filmmaker-checkliste).
 - [x] **5.53 Schriften Roboto und Hack.** Siehe [Frontend](architecture.md#frontend) und [Schriften vom 2026-12-06](#schriften-vom-2026-12-06).
 - [x] **5.54 Icons und Leiste der Demo.** Funde I1, I2, M1 und T3 des [zweiten Reviews des Designs](design_review.md#zweites-review-filmmaker-checkliste).
+- [x] **5.55 Links in der App im gewählten Browser oder als Custom Tab.** Siehe [Android-App](architecture.md#android-app).
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).
 
 ### RSSifier
@@ -412,6 +413,8 @@ Ergebnis: Leser fügen in rueder auch Webseiten ohne Feed hinzu (A25), über RSS
 ### Nicht mit Fiona abgesprochen
 
 Was beim Bauen selbst entschieden wurde und noch ihr Wort braucht:
+
+- **Links in der App (5.55):** Ist ein Browser gewählt, öffnet er jeden Link, auch einen, für den eine andere App zuständig wäre (etwa YouTube); mit dem Standardbrowser entscheidet wie bisher Android. Beide Einstellungen sind Auswahllisten auf der Startseite, unter der Update-Suche, mit einem Hinweis, dass der Tab Logins und Werbeblocker des Browsers hat. Ob Brave seine Shields im Custom Tab anwendet, ist nicht auf einem Gerät probiert.
 
 - **Grenzen im Speicher (5.34):** Ein neuer Schlüssel sieht 16 Einträge an (`table::LOOK`). Ein gedrosselter Schlüssel kann damit gehen, wenn alle 16 neben ihm gedrosselt sind, nicht erst, wenn es alle der Tabelle sind. Abgelaufene Einträge gehen einzeln, wenn ein neuer Platz braucht, statt alle auf einmal; eine Tabelle bleibt also voll, wenn sie einmal voll war. `indexmap` ist neu als direkte Abhängigkeit, es war schon im Baum. Die benutzten Aufgaben des Captchas verdrängen nichts, denn eine verdrängte gälte wieder; voll nimmt das Captcha wie bisher keine Lösung an.
 - **Aufbewahrung (5.3):** Bei „nur der Text“ bleiben Schlagwörter, Anhänge und Bild, damit eine Podcast-Folge abspielbar bleibt. Was beim Aufräumen markiert war, bleibt, auch wenn die Markierung später geht. Ein gesperrter Feed ohne Leser behält seine Zeile und damit die Sperre. Feeds ohne Leser zählen ihre Tage ab dem ersten Lauf, der sie so sieht. Der Server räumt stündlich höchstens fünf Minuten lang in Portionen von 500 Artikeln.

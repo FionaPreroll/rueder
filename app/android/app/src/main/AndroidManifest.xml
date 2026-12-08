@@ -6,6 +6,15 @@
     <!-- The reader's rueder, and links that open in the browser. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- The browsers to choose from on the start page (Links.java). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
