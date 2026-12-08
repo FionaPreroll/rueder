@@ -12,11 +12,15 @@ and its Content-Security-Policy stay as they are.
   the app may look for new versions of itself. Later starts open the server at once.
   A long press on the app's icon (_Server and updates_), or _Server and app updates_
   in the account menu of rueder's page, comes back here. If the server does not
-  answer, the start page says so.
+  answer, the start page says so. It also holds how links to other sites open:
+  in the browser, the default one or another that is installed, or as a tab of
+  that browser over rueder (Custom Tabs), with its logins and its ad blocker;
+  back returns to rueder. Without a choice they open in the default browser.
 - **Native side** (`android/app/src/main/java/…`): `MainActivity` with the WebView,
-  `ServerClient`, which keeps the server's pages in the app and opens every other
-  address in the browser, and `RuederPlugin`, which answers only the start page: the
-  server's page runs in the same WebView and must not change where the app goes.
+  `ServerClient`, which keeps the server's pages in the app and hands every other
+  web page to `Links`, which opens it in the chosen browser or a tab of it, and
+  `RuederPlugin`, which answers only the start page: the server's page runs in
+  the same WebView and must not change where the app goes.
   It also asks the saved server where its operator's imprint, privacy policy and
   terms of use are, which the start page links to (`www/legal.js`).
 - **Passkeys**: where the WebView can do WebAuthn, `MainActivity` switches it on

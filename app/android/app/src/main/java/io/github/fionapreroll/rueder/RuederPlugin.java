@@ -1,5 +1,6 @@
 package io.github.fionapreroll.rueder;
 
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -11,10 +12,11 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 /**
  * What the start page (www/start.js) asks of the app: what it keeps, to keep a new
- * server or the choice about updates, to open the server and to look for a new
+ * server, the choice about updates or how links open, to open the server and to look for a new
  * version, and to ask the server where its operator's legal texts are. Only the
  * start page gets an answer: the page of the server, which also runs in the
  * WebView, is refused, so nothing there can change where the app goes.
@@ -44,6 +46,14 @@ public class RuederPlugin extends Plugin {
         state.put("version", BuildConfig.VERSION_NAME);
         state.put("build", BuildConfig.VERSION_CODE);
         state.put("setup", activity.takeSetup());
+        state.put("linksInTab", Settings.linksInTab(getContext()));
+        Map<String, String> installed = Links.installed(getContext());
+        state.put("browser", Links.chosen(Settings.browser(getContext()), installed.keySet()));
+        JSArray browsers = new JSArray();
+        for (Map.Entry<String, String> browser : installed.entrySet()) {
+            browsers.put(new JSObject().put("id", browser.getKey()).put("name", browser.getValue()));
+        }
+        state.put("browsers", browsers);
         call.resolve(state);
     }
 
@@ -57,6 +67,17 @@ public class RuederPlugin extends Plugin {
         }
         Boolean checkUpdates = call.getBoolean("checkUpdates");
         if (checkUpdates != null) Settings.setChecksUpdates(getContext(), checkUpdates);
+        Boolean linksInTab = call.getBoolean("linksInTab");
+        if (linksInTab != null) Settings.setLinksInTab(getContext(), linksInTab);
+        // A browser by its package, or "" for the default one; only an installed one is kept.
+        String browser = call.getString("browser");
+        if (browser != null) {
+            if (!browser.isEmpty() && !Links.installed(getContext()).containsKey(browser)) {
+                call.reject("not an installed browser");
+                return;
+            }
+            Settings.setBrowser(getContext(), browser.isEmpty() ? null : browser);
+        }
         call.resolve();
     }
 

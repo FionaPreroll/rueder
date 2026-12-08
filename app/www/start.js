@@ -1,5 +1,6 @@
 // The start page of the app: it asks for the address of the reader's rueder, opens
-// it, and holds whether the app looks for new versions of itself. The page of
+// it, and holds whether the app looks for new versions of itself and how links to
+// other sites open: in the browser or in a tab of it over rueder. The page of
 // rueder itself comes from the server, as in a browser; only this page talks to the
 // app's own plugin (RuederPlugin.java), which answers nothing else.
 
@@ -34,6 +35,19 @@ function fill(state) {
 	$('updates-hint').textContent = t.updatesHint;
 	$('look').textContent = t.lookNow;
 	$('check-updates').checked = state.checkUpdates;
+	$('links-in-label').textContent = t.linksIn;
+	$('links-browser').textContent = t.linksBrowser;
+	$('links-tab').textContent = t.linksTab;
+	$('links-in').value = state.linksInTab ? 'tab' : 'browser';
+	$('browser-label').textContent = t.browser;
+	$('browser').replaceChildren(
+		new Option(t.defaultBrowser, ''),
+		...[...state.browsers]
+			.sort((a, b) => a.name.localeCompare(b.name))
+			.map(({ id, name }) => new Option(name, id))
+	);
+	$('browser').value = state.browser ?? '';
+	$('links-hint').textContent = t.linksHint;
 }
 
 async function open(event) {
@@ -102,6 +116,12 @@ async function start() {
 	$('look').addEventListener('click', () => void look());
 	$('check-updates').addEventListener('change', (event) => {
 		void call('save', { checkUpdates: event.currentTarget.checked });
+	});
+	$('links-in').addEventListener('change', (event) => {
+		void call('save', { linksInTab: event.currentTarget.value === 'tab' });
+	});
+	$('browser').addEventListener('change', (event) => {
+		void call('save', { browser: event.currentTarget.value });
 	});
 	const asked = new URLSearchParams(location.search);
 	if (asked.has('unreachable') && state.server) {

@@ -21,7 +21,14 @@ const en = {
 	version: (name, build) => `App version ${name} (build ${build})`,
 	imprint: 'Imprint',
 	privacy: 'Privacy policy',
-	terms: 'Terms of use'
+	terms: 'Terms of use',
+	linksIn: 'Open links',
+	linksBrowser: 'In the browser',
+	linksTab: 'In a tab over rueder',
+	browser: 'Browser',
+	defaultBrowser: 'Default browser',
+	linksHint:
+		'The tab belongs to the browser chosen here, with its logins and its ad blocker; back returns to rueder. A browser that cannot open such tabs opens links as usual.'
 };
 
 const de = {
@@ -45,7 +52,14 @@ const de = {
 	version: (name, build) => `App-Version ${name} (Build ${build})`,
 	imprint: 'Impressum',
 	privacy: 'Datenschutzerklärung',
-	terms: 'Nutzungsbedingungen'
+	terms: 'Nutzungsbedingungen',
+	linksIn: 'Links öffnen',
+	linksBrowser: 'Im Browser',
+	linksTab: 'Als Tab über rueder',
+	browser: 'Browser',
+	defaultBrowser: 'Standardbrowser',
+	linksHint:
+		'Der Tab gehört zum hier gewählten Browser, mit dessen Logins und Werbeblocker; „Zurück“ führt wieder zu rueder. Ein Browser, der solche Tabs nicht kann, öffnet Links wie gewohnt.'
 };
 
 const es = {
@@ -69,7 +83,14 @@ const es = {
 	version: (name, build) => `Versión de la app ${name} (build ${build})`,
 	imprint: 'Aviso legal',
 	privacy: 'Política de privacidad',
-	terms: 'Condiciones de uso'
+	terms: 'Condiciones de uso',
+	linksIn: 'Abrir enlaces',
+	linksBrowser: 'En el navegador',
+	linksTab: 'En una pestaña sobre rueder',
+	browser: 'Navegador',
+	defaultBrowser: 'Navegador predeterminado',
+	linksHint:
+		'La pestaña es del navegador elegido aquí, con sus sesiones y su bloqueador de anuncios; «Atrás» vuelve a rueder. Un navegador que no admite estas pestañas abre los enlaces como siempre.'
 };
 
 const fr = {
@@ -93,7 +114,14 @@ const fr = {
 	version: (name, build) => `Version de l’app ${name} (build ${build})`,
 	imprint: 'Mentions légales',
 	privacy: 'Politique de confidentialité',
-	terms: 'Conditions d’utilisation'
+	terms: 'Conditions d’utilisation',
+	linksIn: 'Ouvrir les liens',
+	linksBrowser: 'Dans le navigateur',
+	linksTab: 'Dans un onglet par-dessus rueder',
+	browser: 'Navigateur',
+	defaultBrowser: 'Navigateur par défaut',
+	linksHint:
+		'L’onglet appartient au navigateur choisi ici, avec ses connexions et son bloqueur de publicités ; « Retour » ramène à rueder. Un navigateur qui ne gère pas ces onglets ouvre les liens comme d’habitude.'
 };
 
 const ptBR = {
@@ -116,7 +144,14 @@ const ptBR = {
 	version: (name, build) => `Versão do app ${name} (build ${build})`,
 	imprint: 'Informações legais',
 	privacy: 'Política de privacidade',
-	terms: 'Termos de uso'
+	terms: 'Termos de uso',
+	linksIn: 'Abrir links',
+	linksBrowser: 'No navegador',
+	linksTab: 'Em uma aba sobre o rueder',
+	browser: 'Navegador',
+	defaultBrowser: 'Navegador padrão',
+	linksHint:
+		'A aba é do navegador escolhido aqui, com os logins e o bloqueador de anúncios dele; “Voltar” leva de volta ao rueder. Um navegador que não oferece essas abas abre os links como de costume.'
 };
 
 const it = {
@@ -140,7 +175,14 @@ const it = {
 	version: (name, build) => `Versione dell’app ${name} (build ${build})`,
 	imprint: 'Note legali',
 	privacy: 'Informativa sulla privacy',
-	terms: 'Condizioni d’uso'
+	terms: 'Condizioni d’uso',
+	linksIn: 'Apri i link',
+	linksBrowser: 'Nel browser',
+	linksTab: 'In una scheda sopra rueder',
+	browser: 'Browser',
+	defaultBrowser: 'Browser predefinito',
+	linksHint:
+		'La scheda è del browser scelto qui, con i suoi accessi e il suo blocco della pubblicità; «Indietro» riporta a rueder. Un browser che non supporta queste schede apre i link come al solito.'
 };
 
 const ja = {
@@ -163,7 +205,14 @@ const ja = {
 	version: (name, build) => `アプリのバージョン ${name}（ビルド ${build}）`,
 	imprint: '運営者情報',
 	privacy: 'プライバシーポリシー',
-	terms: '利用規約'
+	terms: '利用規約',
+	linksIn: 'リンクを開く',
+	linksBrowser: 'ブラウザで',
+	linksTab: 'rueder の上のタブで',
+	browser: 'ブラウザ',
+	defaultBrowser: '既定のブラウザ',
+	linksHint:
+		'タブはここで選んだブラウザのもので、そのログインと広告ブロッカーが使われます。「戻る」で rueder に戻ります。このタブに対応していないブラウザでは、リンクはいつもどおり開きます。'
 };
 
 const pl = {
@@ -186,7 +235,14 @@ const pl = {
 	version: (name, build) => `Wersja aplikacji ${name} (kompilacja ${build})`,
 	imprint: 'Informacje prawne',
 	privacy: 'Polityka prywatności',
-	terms: 'Regulamin'
+	terms: 'Regulamin',
+	linksIn: 'Otwieraj linki',
+	linksBrowser: 'W przeglądarce',
+	linksTab: 'W karcie nad rueder',
+	browser: 'Przeglądarka',
+	defaultBrowser: 'Domyślna przeglądarka',
+	linksHint:
+		'Karta należy do wybranej tu przeglądarki, z jej logowaniami i blokerem reklam; „Wstecz” wraca do rueder. Przeglądarka, która nie obsługuje takich kart, otwiera linki jak zwykle.'
 };
 
 const nl = {
@@ -210,7 +266,14 @@ const nl = {
 	version: (name, build) => `App-versie ${name} (build ${build})`,
 	imprint: 'Colofon',
 	privacy: 'Privacybeleid',
-	terms: 'Gebruiksvoorwaarden'
+	terms: 'Gebruiksvoorwaarden',
+	linksIn: 'Links openen',
+	linksBrowser: 'In de browser',
+	linksTab: 'In een tabblad boven rueder',
+	browser: 'Browser',
+	defaultBrowser: 'Standaardbrowser',
+	linksHint:
+		'Het tabblad hoort bij de hier gekozen browser, met diens logins en adblocker; ‘Terug’ gaat weer naar rueder. Een browser die zulke tabbladen niet kent, opent links zoals altijd.'
 };
 
 const ko = {
@@ -233,7 +296,14 @@ const ko = {
 	version: (name, build) => `앱 버전 ${name} (빌드 ${build})`,
 	imprint: '법적 고지',
 	privacy: '개인정보처리방침',
-	terms: '이용약관'
+	terms: '이용약관',
+	linksIn: '링크 열기',
+	linksBrowser: '브라우저에서',
+	linksTab: 'rueder 위의 탭에서',
+	browser: '브라우저',
+	defaultBrowser: '기본 브라우저',
+	linksHint:
+		'탭은 여기서 고른 브라우저의 것으로, 그 브라우저의 로그인과 광고 차단기가 적용됩니다. 뒤로 가기를 누르면 rueder로 돌아옵니다. 이런 탭을 지원하지 않는 브라우저는 링크를 평소처럼 엽니다.'
 };
 
 const tr = {
@@ -257,7 +327,14 @@ const tr = {
 	version: (name, build) => `Uygulama sürümü ${name} (derleme ${build})`,
 	imprint: 'Künye',
 	privacy: 'Gizlilik politikası',
-	terms: 'Kullanım koşulları'
+	terms: 'Kullanım koşulları',
+	linksIn: 'Bağlantıları aç',
+	linksBrowser: 'Tarayıcıda',
+	linksTab: 'rueder üzerinde bir sekmede',
+	browser: 'Tarayıcı',
+	defaultBrowser: 'Varsayılan tarayıcı',
+	linksHint:
+		'Sekme burada seçilen tarayıcıya aittir; o tarayıcının oturumları ve reklam engelleyicisi geçerlidir. Geri, rueder’a döner. Bu sekmeleri desteklemeyen bir tarayıcı bağlantıları her zamanki gibi açar.'
 };
 
 const zhHans = {
@@ -279,7 +356,14 @@ const zhHans = {
 	version: (name, build) => `应用版本 ${name}（构建 ${build}）`,
 	imprint: '法律声明',
 	privacy: '隐私政策',
-	terms: '使用条款'
+	terms: '使用条款',
+	linksIn: '打开链接',
+	linksBrowser: '在浏览器中',
+	linksTab: '在 rueder 上方的标签页中',
+	browser: '浏览器',
+	defaultBrowser: '默认浏览器',
+	linksHint:
+		'标签页属于这里选择的浏览器，使用它的登录状态和广告拦截器；按“返回”回到 rueder。不支持这种标签页的浏览器会照常打开链接。'
 };
 
 const zhHant = {
@@ -301,7 +385,14 @@ const zhHant = {
 	version: (name, build) => `App 版本 ${name}（建置 ${build}）`,
 	imprint: '法律聲明',
 	privacy: '隱私權政策',
-	terms: '使用條款'
+	terms: '使用條款',
+	linksIn: '開啟連結',
+	linksBrowser: '在瀏覽器中',
+	linksTab: '在 rueder 上方的分頁中',
+	browser: '瀏覽器',
+	defaultBrowser: '預設瀏覽器',
+	linksHint:
+		'分頁屬於這裡選擇的瀏覽器，使用它的登入狀態和廣告攔截器；按「返回」回到 rueder。不支援這種分頁的瀏覽器會照常開啟連結。'
 };
 
 const id = {
@@ -324,7 +415,14 @@ const id = {
 	version: (name, build) => `Versi aplikasi ${name} (build ${build})`,
 	imprint: 'Informasi hukum',
 	privacy: 'Kebijakan privasi',
-	terms: 'Ketentuan penggunaan'
+	terms: 'Ketentuan penggunaan',
+	linksIn: 'Buka tautan',
+	linksBrowser: 'Di browser',
+	linksTab: 'Di tab di atas rueder',
+	browser: 'Browser',
+	defaultBrowser: 'Browser bawaan',
+	linksHint:
+		'Tab ini milik browser yang dipilih di sini, dengan login dan pemblokir iklannya; Kembali membawa Anda ke rueder lagi. Browser yang tidak mendukung tab seperti ini membuka tautan seperti biasa.'
 };
 
 const ar = {
@@ -348,7 +446,14 @@ const ar = {
 	version: (name, build) => `إصدار التطبيق ${name} (البناء ${build})`,
 	imprint: 'بيانات الناشر',
 	privacy: 'سياسة الخصوصية',
-	terms: 'شروط الاستخدام'
+	terms: 'شروط الاستخدام',
+	linksIn: 'فتح الروابط',
+	linksBrowser: 'في المتصفح',
+	linksTab: 'في علامة تبويب فوق rueder',
+	browser: 'المتصفح',
+	defaultBrowser: 'المتصفح الافتراضي',
+	linksHint:
+		'تتبع علامة التبويب المتصفح المختار هنا، بتسجيلات دخوله ومانع الإعلانات فيه، ويعيدك زر الرجوع إلى rueder. أما المتصفح الذي لا يدعم علامات التبويب هذه فيفتح الروابط كالمعتاد.'
 };
 
 const ru = {
@@ -371,7 +476,14 @@ const ru = {
 	version: (name, build) => `Версия приложения ${name} (сборка ${build})`,
 	imprint: 'Выходные данные',
 	privacy: 'Политика конфиденциальности',
-	terms: 'Условия использования'
+	terms: 'Условия использования',
+	linksIn: 'Открывать ссылки',
+	linksBrowser: 'В браузере',
+	linksTab: 'Во вкладке поверх rueder',
+	browser: 'Браузер',
+	defaultBrowser: 'Браузер по умолчанию',
+	linksHint:
+		'Вкладка принадлежит выбранному здесь браузеру, с его входами в аккаунты и блокировщиком рекламы; «Назад» возвращает в rueder. Браузер, который не поддерживает такие вкладки, открывает ссылки как обычно.'
 };
 
 export const catalogs = {

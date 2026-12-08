@@ -10,8 +10,9 @@ import com.getcapacitor.BridgeWebViewClient;
 
 /**
  * Where the WebView may go. The start page is the app's own; the reader's rueder
- * loads in the WebView as in a browser; anything else, such as a link in an
- * article, opens in the browser. A rueder that does not answer sends the reader
+ * loads in the WebView as in a browser; any other web page, such as a link in an
+ * article, opens in the browser the reader chose, or in a tab of it over rueder
+ * (Links.java). A rueder that does not answer sends the reader
  * back to the start page, which says so.
  */
 class ServerClient extends BridgeWebViewClient {
@@ -39,10 +40,15 @@ class ServerClient extends BridgeWebViewClient {
 
     @Override
     public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-        if (Address.onServer(request.getUrl().toString(), Settings.server(view.getContext()))) {
+        String url = request.getUrl().toString();
+        if (Address.onServer(url, Settings.server(view.getContext()))) {
             return false;
         }
-        // The start page stays; anything else goes to the browser.
+        if (Links.web(url) && !url.startsWith(bridge.getLocalUrl() + "/")) {
+            Links.open(bridge.getActivity(), request.getUrl());
+            return true;
+        }
+        // The start page stays; mail, phone and the like go where Android sends them.
         return super.shouldOverrideUrlLoading(view, request);
     }
 
