@@ -1097,8 +1097,22 @@ Was `feeds::parse` höchstens an Speicher belegt, gemessen mit einem zählenden 
 
 - **Der Verbrauch hängt nicht mehr an der Länge des Feeds.** Vorher hielt `feed-rs` jeden Eintrag, bevor `MAX_ARTICLES` griff, und jedes Element, aus dem es etwas macht: bis zu 425-mal die Größe des Feeds, 20 MiB leere Items in JSON über 8 GiB. Ein Konto konnte das mit einer Adresse auslösen, die es selbst bedient, beim Suchen, beim Abonnieren und bei jedem Abruf.
 - **Das Teuerste, was bleibt,** ist ein Eintrag knapp unter `MAX_ELEMENTS` aus Enclosures oder `media:content`: rund 22 MiB. Was über die Grenze geht, fällt als ganzer Eintrag weg, deshalb 0 MiB in der Tabelle. Die Attribute eines Elements liest `quick-xml` auf einmal in seinen Puffer, das kostet einmal die Größe des Elements.
-- **Gemessen wie in der CI:** `server/tests/feed_memory.rs` liest elf solcher Feeds zu 20 MiB mit einer Grenze von 64 MiB für den Allokator. Ohne den Vorfilter bricht der Test ab.
+- **Gemessen wie in der CI:** `server/tests/feed_memory.rs` liest zwölf solcher Feeds zu 20 MiB mit einer Grenze von 64 MiB für den Allokator. Ohne den Vorfilter bricht der Test ab.
 - **Nichts anderes ändert sich:** Alle 1.484 Eingaben des Fuzz-Korpus für Feeds ergeben vorher und nachher dieselbe Zahl von Artikeln und ausgelassenen Einträgen.
+
+### Ein langer Text und ein einzelnes `&` vom 2026-12-14
+
+Was `feeds::parse` an Speicher über den Feed hinaus belegt, wenn ein Feed von 20 MiB fast nur aus dem Text eines Eintrags besteht, gemessen wie oben mit der Grenze des Allokators aus `server/tests/feed_memory.rs`, in Schritten von 4 MiB (Debug-Build, ohne Datenbank, ausgedachter Feed).
+
+- **Maschine:** 4 virtuelle Kerne (Intel Xeon, 2,3 GHz), 15 GB Arbeitsspeicher.
+
+| Feed | Speicher |
+|---|---:|
+| RSS, ein Item mit 20 MiB Text | 72–76 MiB |
+| derselbe, der Text beginnt mit einem `&`, das kein Verweis ist | 92–96 MiB |
+
+- **Ein langer Text liegt über dem Budget des Tests.** `feed-rs` liest den Text ganz, bevor er an `feeds::MAX_CONTENT` scheitert; der Test enthält deshalb keinen solchen Feed.
+- **Das `&` kostet eine Kopie des Feeds.** `feeds::limited` schreibt den Feed mit `&amp;` neu, wie wenn es Einträge auslässt.
 
 ### Attribute in HTML vom 2026-11-20
 
