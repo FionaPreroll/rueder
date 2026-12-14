@@ -6,7 +6,7 @@ mod common;
 use rueder::{
     articles::{self, Page},
     cleaning::Rules,
-    feeds::{self, MAX_ARTICLES, MAX_ELEMENTS, Stored},
+    feeds::{self, MAX_AMPERSANDS, MAX_ARTICLES, MAX_ELEMENTS, Stored},
 };
 use sqlx::PgPool;
 use time::{OffsetDateTime, macros::datetime};
@@ -666,6 +666,54 @@ fn a_feed_with_too_many_elements_is_cut_short_before_an_entry() {
     assert_eq!(parsed.articles.len(), MAX_ARTICLES);
     assert_eq!(parsed.skipped, 20);
     assert_eq!(parsed.articles.last().unwrap().guid, "id0");
+}
+
+#[test]
+fn a_stray_ampersand_is_read_as_one() {
+    // One `AT&T` in a title made the library refuse the whole feed.
+    let parsed = parse(&rss(&[
+        ("a", "Tom & Jerry, &#x more; &amp; &", "one"),
+        ("b", "AT&T searchlight", "two"),
+    ]));
+    let titles: Vec<&str> = parsed
+        .articles
+        .iter()
+        .map(|article| article.original.title.as_str())
+        .collect();
+    assert_eq!(titles, ["AT&T searchlight", "Tom & Jerry, &#x more; & &"]);
+
+    // In the feed's own title, and in an entry that is left out as a whole.
+    let many = "<category>x</category>".repeat(MAX_ELEMENTS);
+    let body = format!(
+        "<?xml version=\"1.0\"?><rss version=\"2.0\"><channel><title>Q&A</title>\
+         <item><guid>a</guid><title>A&B</title></item>\
+         <item><guid>b</guid><title>B&C</title>{many}</item></channel></rss>"
+    );
+    let parsed = parse(body.as_bytes());
+    assert_eq!(parsed.title.as_deref(), Some("Q&A"));
+    assert_eq!(parsed.articles.len(), 1);
+    assert_eq!(parsed.articles[0].original.title, "A&B");
+    assert_eq!(parsed.skipped, 1);
+
+    // In Atom 0.3, which is written anew.
+    let parsed = parse(
+        ATOM_03
+            .replace("Second &amp; last", "Second & last")
+            .as_bytes(),
+    );
+    assert_eq!(parsed.articles[1].original.title, "Second & last");
+
+    // Up to a limit: a feed that is more stray ampersands than anything else
+    // is refused.
+    let feed = |ampersands| {
+        let id = "&".repeat(ampersands);
+        format!("<rss version=\"2.0\"><channel><item><guid>{id}</guid></item></channel></rss>")
+    };
+    let parsed = parse(feed(MAX_AMPERSANDS).as_bytes());
+    assert_eq!(parsed.articles[0].guid, "&".repeat(MAX_AMPERSANDS));
+    let rules = Rules::built_in().unwrap();
+    let more = feed(MAX_AMPERSANDS + 1);
+    assert!(feeds::parse(more.as_bytes(), "https://example.org/", NOW, &rules).is_err());
 }
 
 #[test]

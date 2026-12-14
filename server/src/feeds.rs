@@ -45,6 +45,9 @@ const MAX_TAGS: usize = 20;
 /// Feed, are read. The library makes something of nearly every element it knows, up to a
 /// kilobyte for an enclosure, and holds all of it at once; see [`limited`].
 pub const MAX_ELEMENTS: usize = 50_000;
+/// How many stray ampersands of a feed in XML are escaped, each making it four
+/// bytes longer; see [`limited`].
+pub const MAX_AMPERSANDS: usize = 50_000;
 
 /// What a feed says about itself and the articles it lists.
 #[derive(Debug)]
@@ -582,6 +585,10 @@ fn utf_8(body: &[u8]) -> Option<Vec<u8>> {
 /// cannot be read on, the rest is left out, as the library cannot read it
 /// either.
 ///
+/// An ampersand in a text that begins no reference the library can resolve,
+/// as in `AT&T` or `&#x more;`, is escaped, up to [`MAX_AMPERSANDS`] of them:
+/// the library refuses the whole feed for one, and feeds have them in titles.
+///
 /// It tells JSON from XML as the library does. A JSON Feed is written anew
 /// where something is left out, and one that cannot be read is an error
 /// here already: the library would first hold all that comes before the
@@ -611,12 +618,26 @@ fn limited(body: &[u8]) -> anyhow::Result<(Cow<'_, [u8]>, usize)> {
 fn xml_limited(body: &[u8]) -> (Cow<'_, [u8]>, usize) {
     let mut reader = Reader::from_reader(body);
     reader.config_mut().check_end_names = false;
+    reader.config_mut().allow_dangling_amp = true;
     let position =
         |reader: &Reader<&[u8]>| usize::try_from(reader.buffer_position()).unwrap_or(body.len());
+    // `body[from..to]` to what is kept, with the stray ampersands in it escaped.
+    let keep = |kept: &mut Vec<u8>, strays: &[usize], from: usize, to: usize| {
+        let mut at = from;
+        let first = strays.partition_point(|&stray| stray < from);
+        for &stray in strays.iter().skip(first).take_while(|&&stray| stray < to) {
+            kept.extend_from_slice(body.get(at..stray).unwrap_or_default());
+            kept.extend_from_slice(b"&amp;");
+            at = stray + 1;
+        }
+        kept.extend_from_slice(body.get(at..to).unwrap_or_default());
+    };
     let mut kept = Vec::new();
     // Where the bytes still to be kept begin, and where they end.
     let (mut from, mut rest) = (0, body.len());
     let (mut depth, mut elements, mut entries, mut left_out) = (0, 0, 0, 0);
+    // Where the ampersands to be escaped are.
+    let mut strays = Vec::new();
     // The entry being read, and the element being left out: depth and start.
     let mut entry: Option<(usize, usize)> = None;
     let mut leaving: Option<(usize, usize)> = None;
@@ -625,6 +646,16 @@ fn xml_limited(body: &[u8]) -> (Cow<'_, [u8]>, usize) {
         let start = position(&reader);
         let event = reader.read_event_into(&mut buf);
         let end = position(&reader);
+        // A text the reader starts at a lone ampersand, or a reference the
+        // library would give up on.
+        let stray = match event {
+            Ok(Event::Text(ref text)) => text.starts_with('&'),
+            Ok(Event::GeneralRef(ref reference)) => reference.resolve_char_ref().is_err(),
+            _ => false,
+        };
+        if stray && leaving.is_none() && strays.len() < MAX_AMPERSANDS {
+            strays.push(start);
+        }
         let closes = match event {
             Ok(Event::Start(ref element)) | Ok(Event::Empty(ref element)) => {
                 let empty = matches!(event, Ok(Event::Empty(_)));
@@ -666,7 +697,7 @@ fn xml_limited(body: &[u8]) -> (Cow<'_, [u8]>, usize) {
             Ok(_) => false,
         };
         if let Some((_, cut)) = leaving.filter(|&(at, _)| closes && at == depth) {
-            kept.extend_from_slice(body.get(from..cut).unwrap_or_default());
+            keep(&mut kept, &strays, from, cut);
             from = end;
             leaving = None;
         }
@@ -674,10 +705,10 @@ fn xml_limited(body: &[u8]) -> (Cow<'_, [u8]>, usize) {
     }
     // An element left out that does not end takes the rest with it.
     let rest = leaving.map_or(rest, |(_, cut)| cut.min(rest));
-    if from == 0 && rest == body.len() {
+    if from == 0 && rest == body.len() && strays.is_empty() {
         return (Cow::Borrowed(body), 0);
     }
-    kept.extend_from_slice(body.get(from..rest).unwrap_or_default());
+    keep(&mut kept, &strays, from, rest);
     (Cow::Owned(kept), left_out)
 }
 

@@ -56,6 +56,7 @@ fn a_feed_laid_out_to_take_memory_takes_little() {
             "</media:group></item></channel></rss>",
         ),
         filled(rss, "<category>a</category>", "</channel></rss>"),
+        filled(rss, "<category>&</category>", "</channel></rss>"),
         format!("{rss}<item{attributes}><title>t</title></item></channel></rss>").into_bytes(),
         filled(json, "{},", "{}]}"),
         filled(
