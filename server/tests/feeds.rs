@@ -6,7 +6,7 @@ mod common;
 use rueder::{
     articles::{self, Page},
     cleaning::Rules,
-    feeds::{self, MAX_AMPERSANDS, MAX_ARTICLES, MAX_ELEMENTS, Stored},
+    feeds::{self, MAX_AMPERSANDS, MAX_ARTICLES, MAX_CONTENT, MAX_ELEMENTS, Stored},
 };
 use sqlx::PgPool;
 use time::{OffsetDateTime, macros::datetime};
@@ -666,6 +666,41 @@ fn a_feed_with_too_many_elements_is_cut_short_before_an_entry() {
     assert_eq!(parsed.articles.len(), MAX_ARTICLES);
     assert_eq!(parsed.skipped, 20);
     assert_eq!(parsed.articles.last().unwrap().guid, "id0");
+}
+
+#[test]
+fn an_entry_with_a_text_too_long_is_left_out_whole() {
+    // As long as the text comes out, its references resolved: the first is
+    // just short enough.
+    let just = "a&gt;".repeat(MAX_CONTENT / 2);
+    let over = format!("{just}a");
+    let body = format!(
+        "<?xml version=\"1.0\"?><rss version=\"2.0\"><channel><title>Example</title>\
+         <description><![CDATA[{over}]]></description>\
+         <item><guid>a</guid><title>A</title><description>{just}</description></item>\
+         <item><guid>b</guid><title>B&C</title><description>{over}</description></item>\
+         <item><guid>c</guid><title>{over}</title></item>\
+         <item><guid>d</guid><title>D&E</title></item></channel></rss>"
+    );
+    let parsed = parse(body.as_bytes());
+    assert_eq!(parsed.title.as_deref(), Some("Example"));
+    let titles: Vec<&str> = parsed
+        .articles
+        .iter()
+        .map(|article| article.original.title.as_str())
+        .collect();
+    assert_eq!(titles, ["D&E", "A"]);
+    assert_eq!(parsed.articles[1].original.content.len(), MAX_CONTENT);
+    assert_eq!(parsed.skipped, 2);
+
+    // Outside an entry, only the text goes.
+    let body = format!(
+        "<?xml version=\"1.0\"?><rss version=\"2.0\"><channel><title>&{over}</title>\
+         <item><guid>a</guid><title>A&B</title></item></channel></rss>"
+    );
+    let parsed = parse(body.as_bytes());
+    assert_eq!(parsed.title, None);
+    assert_eq!(parsed.articles[0].original.title, "A&B");
 }
 
 #[test]

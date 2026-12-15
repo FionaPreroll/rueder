@@ -1097,22 +1097,29 @@ Was `feeds::parse` höchstens an Speicher belegt, gemessen mit einem zählenden 
 
 - **Der Verbrauch hängt nicht mehr an der Länge des Feeds.** Vorher hielt `feed-rs` jeden Eintrag, bevor `MAX_ARTICLES` griff, und jedes Element, aus dem es etwas macht: bis zu 425-mal die Größe des Feeds, 20 MiB leere Items in JSON über 8 GiB. Ein Konto konnte das mit einer Adresse auslösen, die es selbst bedient, beim Suchen, beim Abonnieren und bei jedem Abruf.
 - **Das Teuerste, was bleibt,** ist ein Eintrag knapp unter `MAX_ELEMENTS` aus Enclosures oder `media:content`: rund 22 MiB. Was über die Grenze geht, fällt als ganzer Eintrag weg, deshalb 0 MiB in der Tabelle. Die Attribute eines Elements liest `quick-xml` auf einmal in seinen Puffer, das kostet einmal die Größe des Elements.
-- **Gemessen wie in der CI:** `server/tests/feed_memory.rs` liest zwölf solcher Feeds zu 20 MiB mit einer Grenze von 64 MiB für den Allokator. Ohne den Vorfilter bricht der Test ab.
+- **Gemessen wie in der CI:** `server/tests/feed_memory.rs` liest sechzehn solcher Feeds zu 20 MiB mit einer Grenze von 64 MiB für den Allokator, darunter die mit langen Texten aus der [Messung vom 2026-12-15](#lange-texte-beim-lesen-eines-feeds-vom-2026-12-15). Ohne den Vorfilter bricht der Test ab.
 - **Nichts anderes ändert sich:** Alle 1.484 Eingaben des Fuzz-Korpus für Feeds ergeben vorher und nachher dieselbe Zahl von Artikeln und ausgelassenen Einträgen.
 
-### Ein langer Text und ein einzelnes `&` vom 2026-12-14
+### Lange Texte beim Lesen eines Feeds vom 2026-12-15
 
-Was `feeds::parse` an Speicher über den Feed hinaus belegt, wenn ein Feed von 20 MiB fast nur aus dem Text eines Eintrags besteht, gemessen wie oben mit der Grenze des Allokators aus `server/tests/feed_memory.rs`, in Schritten von 4 MiB (Debug-Build, ohne Datenbank, ausgedachter Feed).
+Was `feeds::parse` an Speicher über den Feed hinaus belegt, wenn ein Feed von 20 MiB aus langen Texten besteht, gemessen mit der Grenze des Allokators aus `server/tests/feed_memory.rs`, in Schritten von 1 MiB (Debug-Build, ohne Datenbank, ausgedachte Feeds). „Vorher“ ist der Stand, in dem `feeds::limited` Einträge mit zu langem Text nicht ausließ und eine Kopie des Feeds schrieb, wenn es etwas ausließ oder ein `&` escapte.
 
 - **Maschine:** 4 virtuelle Kerne (Intel Xeon, 2,3 GHz), 15 GB Arbeitsspeicher.
 
-| Feed | Speicher |
-|---|---:|
-| RSS, ein Item mit 20 MiB Text | 72–76 MiB |
-| derselbe, der Text beginnt mit einem `&`, das kein Verweis ist | 92–96 MiB |
+| Feed | vorher | nachher |
+|---|---:|---:|
+| RSS, ein Item mit einem Text | 73 MiB | 1 MiB |
+| derselbe, der Text beginnt mit einem `&`, das kein Verweis ist | 93 MiB | 1 MiB |
+| RSS, der Text in der `description` des Kanals | 73 MiB | 1 MiB |
+| derselbe mit einem `&` | 93 MiB | 1 MiB |
+| RSS, 20 Items mit je knapp `MAX_CONTENT` Text | 54 MiB | 54 MiB |
+| dieselben, jeder Text mit einem `&` | 85 MiB | 54 MiB |
+| RSS, leere Items mit einem `&`, jedes in einer eigenen Zeile | 6 MiB | 6 MiB |
 
-- **Ein langer Text liegt über dem Budget des Tests.** `feed-rs` liest den Text ganz, bevor er an `feeds::MAX_CONTENT` scheitert; der Test enthält deshalb keinen solchen Feed.
-- **Das `&` kostet eine Kopie des Feeds.** `feeds::limited` schreibt den Feed mit `&amp;` neu, wie wenn es Einträge auslässt.
+- **Ein langer Text kostete das Dreifache.** `feed-rs` liest seine Eingabe schon stückweise, hält aber jeden Text ganz: Der Puffer von `quick-xml` wächst dafür auf das Doppelte, 32 MiB für 20 MiB Text, dazu kommen der Text als Zeichenkette und eine zweite, die `Text::html` mit `trim()` macht.
+- **Die Kopie kostete das Anderthalbfache des Feeds**, weil sie beim Schreiben ihre Größe verdoppelte. Ohne die Kopie bleibt, was die Artikel selbst brauchen: Jeder behält seinen Text und das bereinigte HTML.
+- **Kurze Stücke kosten keine Liste.** Die Zeilenumbrüche zwischen ausgelassenen Einträgen setzt `Pieces` zu einem Stück zusammen, deshalb bleibt die letzte Zeile bei 6 MiB.
+- **Nichts anderes ändert sich:** Alle 1.485 Eingaben des Fuzz-Korpus für Feeds ergeben vorher und nachher dieselben Artikel mit denselben Kennungen und Prüfsummen, dieselbe Zahl ausgelassener Einträge und denselben Titel.
 
 ### Attribute in HTML vom 2026-11-20
 
