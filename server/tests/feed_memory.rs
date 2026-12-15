@@ -11,7 +11,7 @@ use std::alloc::System;
 use cap::Cap;
 use rueder::{
     cleaning::Rules,
-    feeds::{self, MAX_ARTICLES},
+    feeds::{self, MAX_ARTICLES, MAX_CONTENT},
     http_client,
 };
 use time::macros::datetime;
@@ -36,6 +36,7 @@ fn a_feed_laid_out_to_take_memory_takes_little() {
     let atom = "<feed xmlns=\"http://www.w3.org/2005/Atom\"><title>x</title>";
     let json = "{\"version\":\"https://jsonfeed.org/version/1.1\",\"title\":\"x\",\"items\":[";
     let attributes: String = (0..3_000_000).map(|n| format!(" a{n:x}=\"\"")).collect();
+    let full = "x".repeat(MAX_CONTENT - 100);
     let shapes = [
         filled(rss, "<item/>", "</channel></rss>"),
         filled(rss, "<item><title>t</title></item>", "</channel></rss>"),
@@ -57,6 +58,23 @@ fn a_feed_laid_out_to_take_memory_takes_little() {
         ),
         filled(rss, "<category>a</category>", "</channel></rss>"),
         filled(rss, "<category>&</category>", "</channel></rss>"),
+        filled(rss, "\n<item>&</item>", "</channel></rss>"),
+        filled(
+            &format!("{rss}{item}<description>&"),
+            "x",
+            "</description></item></channel></rss>",
+        ),
+        filled(
+            &format!("{rss}<description>&"),
+            "x",
+            "</description></channel></rss>",
+        ),
+        // As many articles as fit, each with as much text as one may have.
+        filled(
+            rss,
+            &format!("<item><description>&{full}</description></item>"),
+            "</channel></rss>",
+        ),
         format!("{rss}<item{attributes}><title>t</title></item></channel></rss>").into_bytes(),
         filled(json, "{},", "{}]}"),
         filled(

@@ -13,13 +13,14 @@ use std::{
     borrow::Cow,
     collections::{HashMap, HashSet},
     fmt,
+    io::{self, BufRead, Read},
 };
 
 use anyhow::Context;
 use feed_rs::model::{Entry, Link};
 use quick_xml::{
     NsReader, Reader, Writer, XmlVersion,
-    escape::{escape, unescape},
+    escape::{escape, resolve_predefined_entity, unescape},
     events::{BytesEnd, BytesStart, BytesText, Event},
     name::{Namespace, ResolveResult},
 };
@@ -80,10 +81,12 @@ pub fn parse(
         .build();
     let decoded = utf_8(body);
     let body = decoded.as_deref().unwrap_or(body);
-    let (body, left_out) = limited(body).context("not a feed that can be read")?;
-    let written = atom_1(&body);
-    let body = written.as_deref().unwrap_or(&body);
-    let feed = parser.parse(body).context("not a feed that can be read")?;
+    let (kept, left_out) = limited(body).context("not a feed that can be read")?;
+    let feed = match atom_1(kept.reader()) {
+        Some(written) => parser.parse(written.as_slice()),
+        None => parser.parse(kept.reader()),
+    }
+    .context("not a feed that can be read")?;
 
     let listed = feed.entries.len() + left_out;
     // Feeds list their newest entries first.
@@ -585,6 +588,11 @@ fn utf_8(body: &[u8]) -> Option<Vec<u8>> {
 /// cannot be read on, the rest is left out, as the library cannot read it
 /// either.
 ///
+/// The library also holds every text whole, in its buffer and twice as a
+/// string, so an entry with a text longer than [`MAX_CONTENT`] anywhere in it
+/// is left out as a whole: an article with a text that long would be left out
+/// anyway, and no title is that long. Outside an entry only the text is.
+///
 /// An ampersand in a text that begins no reference the library can resolve,
 /// as in `AT&T` or `&#x more;`, is escaped, up to [`MAX_AMPERSANDS`] of them:
 /// the library refuses the whole feed for one, and feeds have them in titles.
@@ -593,7 +601,7 @@ fn utf_8(body: &[u8]) -> Option<Vec<u8>> {
 /// where something is left out, and one that cannot be read is an error
 /// here already: the library would first hold all that comes before the
 /// error.
-fn limited(body: &[u8]) -> anyhow::Result<(Cow<'_, [u8]>, usize)> {
+fn limited(body: &[u8]) -> anyhow::Result<(Pieces<'_>, usize)> {
     if body.iter().find(|&&b| b == b'<' || b == b'{') != Some(&b'{') {
         return Ok(xml_limited(body));
     }
@@ -609,30 +617,30 @@ fn limited(body: &[u8]) -> anyhow::Result<(Cow<'_, [u8]>, usize)> {
     .deserialize(&mut reader)?;
     reader.end()?;
     Ok(if kept.changed {
-        (Cow::Owned(written), kept.left_out)
+        (Pieces(vec![Cow::Owned(written)]), kept.left_out)
     } else {
-        (Cow::Borrowed(body), 0)
+        (Pieces(vec![Cow::Borrowed(body)]), 0)
     })
 }
 
-fn xml_limited(body: &[u8]) -> (Cow<'_, [u8]>, usize) {
+fn xml_limited<'a>(body: &'a [u8]) -> (Pieces<'a>, usize) {
     let mut reader = Reader::from_reader(body);
     reader.config_mut().check_end_names = false;
     reader.config_mut().allow_dangling_amp = true;
     let position =
         |reader: &Reader<&[u8]>| usize::try_from(reader.buffer_position()).unwrap_or(body.len());
     // `body[from..to]` to what is kept, with the stray ampersands in it escaped.
-    let keep = |kept: &mut Vec<u8>, strays: &[usize], from: usize, to: usize| {
+    let keep = |kept: &mut Pieces<'a>, strays: &[usize], from: usize, to: usize| {
         let mut at = from;
         let first = strays.partition_point(|&stray| stray < from);
         for &stray in strays.iter().skip(first).take_while(|&&stray| stray < to) {
-            kept.extend_from_slice(body.get(at..stray).unwrap_or_default());
-            kept.extend_from_slice(b"&amp;");
+            kept.push(body.get(at..stray).unwrap_or_default());
+            kept.push(b"&amp;");
             at = stray + 1;
         }
-        kept.extend_from_slice(body.get(at..to).unwrap_or_default());
+        kept.push(body.get(at..to).unwrap_or_default());
     };
-    let mut kept = Vec::new();
+    let mut kept = Pieces::default();
     // Where the bytes still to be kept begin, and where they end.
     let (mut from, mut rest) = (0, body.len());
     let (mut depth, mut elements, mut entries, mut left_out) = (0, 0, 0, 0);
@@ -641,11 +649,49 @@ fn xml_limited(body: &[u8]) -> (Cow<'_, [u8]>, usize) {
     // The entry being read, and the element being left out: depth and start.
     let mut entry: Option<(usize, usize)> = None;
     let mut leaving: Option<(usize, usize)> = None;
-    let mut buf = Vec::new();
+    // The text being read, as the library makes one of everything up to the
+    // next tag: where it begins, how long it comes out, whether it is too long.
+    let (mut begins, mut length, mut too_long) = (0, 0, false);
     loop {
         let start = position(&reader);
-        let event = reader.read_event_into(&mut buf);
+        let event = reader.read_event();
         let end = position(&reader);
+        // What the event adds to that text, its references resolved.
+        let more = match event {
+            Ok(Event::Text(ref piece)) => Some(piece.len()),
+            Ok(Event::CData(ref piece)) => Some(piece.len()),
+            Ok(Event::GeneralRef(ref reference)) => Some(match reference.resolve_char_ref() {
+                Ok(Some(character)) => character.len_utf8(),
+                _ => resolve_predefined_entity(reference).map_or(reference.len() + 2, str::len),
+            }),
+            Ok(Event::Comment(_)) | Ok(Event::PI(_)) => Some(0),
+            _ => None,
+        };
+        match more {
+            Some(more) => {
+                if length == 0 {
+                    begins = start;
+                }
+                length += more;
+            }
+            // The text ends here; one too long outside an entry is left out.
+            None => {
+                if too_long {
+                    keep(&mut kept, &strays, from, begins);
+                    from = start;
+                }
+                (length, too_long) = (0, false);
+            }
+        }
+        if length > MAX_CONTENT && leaving.is_none() && !too_long {
+            match entry.take() {
+                Some(whole) => {
+                    left_out += 1;
+                    leaving = Some(whole);
+                }
+                None => too_long = true,
+            }
+        }
         // A text the reader starts at a lone ampersand, or a reference the
         // library would give up on.
         let stray = match event {
@@ -701,15 +747,67 @@ fn xml_limited(body: &[u8]) -> (Cow<'_, [u8]>, usize) {
             from = end;
             leaving = None;
         }
-        buf.clear();
     }
     // An element left out that does not end takes the rest with it.
     let rest = leaving.map_or(rest, |(_, cut)| cut.min(rest));
-    if from == 0 && rest == body.len() && strays.is_empty() {
-        return (Cow::Borrowed(body), 0);
-    }
     keep(&mut kept, &strays, from, rest);
-    (Cow::Owned(kept), left_out)
+    (kept, left_out)
+}
+
+/// What [`limited`] keeps of a feed: pieces of it, read one after the other
+/// (see [`Pieces::reader`]), so that what it leaves out or escapes costs no
+/// copy of the feed. Pieces up to [`SHORT`] bytes, like an escaped ampersand
+/// or the space between two entries left out, are copied together, so that
+/// there are no more pieces than a few per kilobyte.
+#[derive(Default)]
+struct Pieces<'a>(Vec<Cow<'a, [u8]>>);
+
+/// See [`Pieces`].
+const SHORT: usize = 1024;
+
+impl<'a> Pieces<'a> {
+    fn push(&mut self, piece: &'a [u8]) {
+        match self.0.last_mut() {
+            _ if piece.is_empty() => {}
+            Some(Cow::Owned(last)) if piece.len() <= SHORT => last.extend_from_slice(piece),
+            _ if piece.len() <= SHORT => self.0.push(Cow::Owned(piece.to_vec())),
+            _ => self.0.push(Cow::Borrowed(piece)),
+        }
+    }
+
+    fn reader(&self) -> Reading<'_> {
+        Reading {
+            pieces: self.0.iter(),
+            current: &[],
+        }
+    }
+}
+
+/// [`Pieces`] read as one.
+struct Reading<'a> {
+    pieces: std::slice::Iter<'a, Cow<'a, [u8]>>,
+    current: &'a [u8],
+}
+
+impl BufRead for Reading<'_> {
+    fn fill_buf(&mut self) -> io::Result<&[u8]> {
+        if self.current.is_empty() {
+            self.current = self.pieces.next().map_or(&[], |piece| piece);
+        }
+        Ok(self.current)
+    }
+
+    fn consume(&mut self, amount: usize) {
+        self.current = self.current.get(amount..).unwrap_or_default();
+    }
+}
+
+impl Read for Reading<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let read = self.fill_buf()?.read(buf)?;
+        self.consume(read);
+        Ok(read)
+    }
 }
 
 /// What [`Copied`] has read of a JSON Feed so far.
@@ -860,9 +958,9 @@ impl<'de> Visitor<'de> for Copied<'_> {
 ///
 /// `None` for every other feed, and for one that cannot be read through as
 /// XML: then the library gets the bytes as they came.
-fn atom_1(body: &[u8]) -> Option<Vec<u8>> {
+fn atom_1(body: impl BufRead) -> Option<Vec<u8>> {
     let mut reader = NsReader::from_reader(body);
-    let mut writer = Writer::new(Vec::with_capacity(body.len() + 1024));
+    let mut writer = Writer::new(Vec::new());
     let mut buf = Vec::new();
     // The prefix Atom's elements have, empty where it is the default namespace.
     let mut atom: Option<String> = None;
