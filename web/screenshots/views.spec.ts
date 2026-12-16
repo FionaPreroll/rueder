@@ -531,6 +531,7 @@ test('every view', async ({ page, isMobile }, info) => {
 		await menuItem(m.nav.accountSettings).click();
 		const open = dialog(m.account.title);
 		await open.getByRole('tab', { name: m.account.tabs.invites }).click();
+		await open.getByLabel(m.settings.apps.password).fill(PASSWORD);
 		await button(m.invites.make, open).click();
 		await expect(open.getByText(m.invites.link)).toBeVisible();
 		await picture('invitation-made', backdrop(open));
