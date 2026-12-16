@@ -187,6 +187,7 @@ const ja: Messages = {
 		next: '次回の取得',
 		blocked: 'なし（運営者がフィードをブロックしました）',
 		articles: 'これまでの記事',
+		heldBack: '見送った新着記事（1 日の上限）',
 		never: 'なし',
 		fetchAs: '取得時の名乗り',
 		fetchAsHint:

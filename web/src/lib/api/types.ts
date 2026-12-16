@@ -1290,6 +1290,15 @@ export type FeedInfo = {
 	 */
 	last_seq: number,
 	/**
+	 * How many new articles the last fetch that brought more than a day takes
+	 * left out (`feeds::MAX_NEW_PER_DAY`); null if none ever did.
+	 */
+	held_back: number | null,
+	/**
+	 * When that fetch was.
+	 */
+	held_back_at: string | null,
+	/**
 	 * The operator blocked the feed: nobody sees its articles, and it is not
 	 * fetched.
 	 */

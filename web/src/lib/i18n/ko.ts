@@ -185,6 +185,7 @@ const ko: Messages = {
 		next: '다음 가져오기',
 		blocked: '없음, 운영자가 피드를 차단함',
 		articles: '지금까지의 글',
+		heldBack: '건너뛴 새 기사 (하루 한도)',
 		never: '없음',
 		fetchAs: '가져올 때 이름',
 		fetchAsHint:

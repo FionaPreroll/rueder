@@ -943,7 +943,7 @@ async fn a_reader_sees_how_a_feed_of_theirs_is_fetched(db: PgPool) {
         "UPDATE feeds SET site_url = 'https://news.example/', fetch_interval_s = 1800,
              fetched_at = '2026-11-16 12:30Z', last_success_at = '2026-11-16 12:00Z',
              last_error_at = '2026-11-16 12:30Z', error_message = '404 Not Found',
-             next_fetch_at = '2026-11-16 13:30Z'
+             next_fetch_at = '2026-11-16 13:30Z', held_back = 12, held_back_at = '2026-11-16 12:00Z'
          WHERE id = $1",
     )
     .bind(news)
@@ -964,7 +964,8 @@ async fn a_reader_sees_how_a_feed_of_theirs_is_fetched(db: PgPool) {
             "fetch_agent": "rueder", "fetch_interval_s": 1800, "min_interval_s": null,
             "fetched_at": "2026-11-16T12:30:00Z", "last_success_at": "2026-11-16T12:00:00Z",
             "last_error_at": "2026-11-16T12:30:00Z", "error": "404 Not Found",
-            "next_fetch_at": "2026-11-16T13:30:00Z", "last_seq": 3, "blocked": false
+            "next_fetch_at": "2026-11-16T13:30:00Z", "last_seq": 3,
+            "held_back": 12, "held_back_at": "2026-11-16T12:00:00Z", "blocked": false
         })
     );
 

@@ -187,6 +187,7 @@ const tr: Messages = {
 		next: 'Sonraki getirme',
 		blocked: 'Yok, yönetici akışı engelledi',
 		articles: 'Şimdiye kadarki makaleler',
+		heldBack: 'Atlanan yeni makaleler (günlük sınır)',
 		never: 'Hiç',
 		fetchAs: 'Getirilirken kullanılacak kimlik',
 		fetchAsHint:

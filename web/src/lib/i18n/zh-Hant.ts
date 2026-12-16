@@ -183,6 +183,7 @@ const zhHant: Messages = {
 		next: '下次擷取',
 		blocked: '無，營運者已封鎖這個訂閱源',
 		articles: '至今的文章',
+		heldBack: '未收入的新文章（每日上限）',
 		never: '從未',
 		fetchAs: '擷取時的身分',
 		fetchAsHint:

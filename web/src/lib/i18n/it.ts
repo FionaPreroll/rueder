@@ -193,6 +193,7 @@ const it: Messages = {
 		next: 'Prossimo scaricamento',
 		blocked: 'Nessuno, chi gestisce ha bloccato il feed',
 		articles: 'Articoli finora',
+		heldBack: 'Nuovi articoli tralasciati (limite giornaliero)',
 		never: 'Mai',
 		fetchAs: 'Scaricalo come',
 		fetchAsHint:

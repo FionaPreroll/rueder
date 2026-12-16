@@ -190,6 +190,7 @@ const nl: Messages = {
 		next: 'Volgende keer ophalen',
 		blocked: 'Nooit, de beheerder heeft de feed geblokkeerd',
 		articles: 'Artikelen tot nu toe',
+		heldBack: 'Nieuwe artikelen overgeslagen (limiet per dag)',
 		never: 'Nooit',
 		fetchAs: 'Ophalen als',
 		fetchAsHint:

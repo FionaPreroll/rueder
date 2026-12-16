@@ -7173,6 +7173,21 @@
             "format": "int32",
             "description": "The number of its newest article."
           },
+          "held_back": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "How many new articles the last fetch that brought more than a day takes\nleft out (`feeds::MAX_NEW_PER_DAY`); null if none ever did."
+          },
+          "held_back_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When that fetch was."
+          },
           "blocked": {
             "type": "boolean",
             "description": "The operator blocked the feed: nobody sees its articles, and it is not\nfetched."

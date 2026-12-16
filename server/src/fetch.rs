@@ -313,6 +313,14 @@ pub async fn fetch_feed(
             held_back = stored.held_back,
             "a feed brought more new articles than a day takes"
         );
+        sqlx::query!(
+            "UPDATE feeds SET held_back = $2, held_back_at = $3 WHERE id = $1",
+            feed_id,
+            i32::try_from(stored.held_back).unwrap_or(i32::MAX),
+            now,
+        )
+        .execute(&mut *tx)
+        .await?;
     }
     // The readers' filter rules see new articles before the readers do.
     if let Some(first) = stored.first_new {

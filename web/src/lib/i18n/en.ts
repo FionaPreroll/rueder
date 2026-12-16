@@ -190,6 +190,7 @@ const en = {
 		next: 'Next fetch',
 		blocked: 'None, the operator blocked the feed',
 		articles: 'Articles so far',
+		heldBack: 'New articles left out (limit per day)',
 		never: 'Never',
 		fetchAs: 'Fetch it as',
 		fetchAsHint:

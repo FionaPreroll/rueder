@@ -43,6 +43,8 @@ interface FakeFeed {
 	asBrowser?: boolean;
 	/** The shortest time between two fetches an admin set, in seconds. */
 	minInterval?: number | null;
+	/** New articles the limit per day left out at the last fetch. */
+	heldBack?: number;
 }
 
 /** A feed the made-up web has, at the address of a site or of the feed itself. */
@@ -1226,6 +1228,8 @@ export class FakeServer {
 			error: feed.error && `the site answers with ${feed.error.status}`,
 			next_fetch_at: '2026-11-10T15:00:00Z',
 			last_seq: this.articles.filter((a) => a.feed_id === feed.id).length,
+			held_back: feed.heldBack ?? null,
+			held_back_at: feed.heldBack ? fetched : null,
 			blocked: feed.blocked ?? false
 		};
 	}
