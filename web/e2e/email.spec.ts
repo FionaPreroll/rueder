@@ -37,7 +37,8 @@ test('a new account logs in once the link from its mail is opened', async ({ pag
 	await expect.poll(async () => (await mailsTo('newcomer@mail.test')).length).toBe(2);
 	const [first] = await mailsTo('newcomer@mail.test');
 	expect(first.subject).toBe('Confirm your address for rueder');
-	expect(first.body).toContain('newcomer');
+	// Whoever gives an address chooses the name, so the mail names none.
+	expect(first.body.replace(/#confirm=\S+/, '')).not.toContain('newcomer');
 
 	// The newest link is the one that counts.
 	const link = await linkIn('newcomer@mail.test');
