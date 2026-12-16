@@ -32,16 +32,23 @@ note "WebView: $(on_device 'dumpsys webviewupdate' | grep -m1 'Current WebView p
 # A tmpfs over the store, with the device's own certificates and ours: no
 # remount of /system, and every app started afterwards sees it (up to Android
 # 13; Android 14 keeps the store in an APEX).
-adb root >/dev/null 2>&1
-adb wait-for-device
-sleep 3
 hashfile="$(basename "$CA_DIR"/*.0)"
-adb push "$CA_DIR/$hashfile" /data/local/tmp/ >/dev/null
 store=/system/etc/security/cacerts
-on_device "mkdir -p /data/local/tmp/cacerts && cp $store/* /data/local/tmp/cacerts/ \
-	&& mount -t tmpfs tmpfs $store && cp /data/local/tmp/cacerts/* $store/ \
-	&& cp /data/local/tmp/$hashfile $store/ && chmod 644 $store/* \
-	&& chcon u:object_r:system_file:s0 $store/*"
+# adbd comes back as root a moment after `adb root`, sometimes later than the
+# device says it is there: wait for it, and try the store a few times.
+for _ in 1 2 3 4 5; do
+	adb root >/dev/null 2>&1
+	adb wait-for-device
+	for _ in $(seq 20); do [ "$(on_device 'id -u')" = 0 ] && break; sleep 1; done
+	adb push "$CA_DIR/$hashfile" /data/local/tmp/ >/dev/null
+	on_device "mkdir -p /data/local/tmp/cacerts && cp $store/* /data/local/tmp/cacerts/ \
+		&& { mount | grep -q ' $store type tmpfs' || mount -t tmpfs tmpfs $store; } \
+		&& cp /data/local/tmp/cacerts/* $store/ \
+		&& cp /data/local/tmp/$hashfile $store/ && chmod 644 $store/* \
+		&& chcon u:object_r:system_file:s0 $store/*"
+	on_device "ls $store" | grep -qx "$hashfile" && break
+	sleep 5
+done
 if on_device "ls $store" | grep -qx "$hashfile"; then
 	note "system CA in place ($hashfile)"
 else
@@ -115,6 +122,10 @@ for step in $steps; do
 	echo "$seen" > "$RESULTS/$step-seen.json"
 	adb logcat -d > "$RESULTS/$step-logcat.txt" 2>/dev/null
 	note "$step: in front '$focus'; other site got $(echo "$seen" | grep -o '"path"' | wc -l) requests"
+	if grep -q 'FATAL EXCEPTION' "$RESULTS/$step-logcat.txt"; then
+		grep -A25 'FATAL EXCEPTION' "$RESULTS/$step-logcat.txt" | head -40
+		bad "$step: the app crashed"
+	fi
 
 	# Without the page nothing here was tested.
 	if ! echo "$reports" | grep -q "\"step\":\"$step\""; then
