@@ -1,8 +1,8 @@
 Confirmez votre adresse pour rueder
-Bonjour {name},
+Bonjour,
 
-quelqu'un, très probablement vous, a indiqué cette adresse pour le compte
-« {name} » sur {site}. Pour la confirmer, ouvrez ce lien dans les {hours}
+quelqu'un, très probablement vous, a indiqué cette adresse pour un compte
+sur {site}. Pour la confirmer, ouvrez ce lien dans les {hours}
 heures :
 
 {link}

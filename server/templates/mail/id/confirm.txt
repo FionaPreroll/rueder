@@ -1,7 +1,7 @@
 Konfirmasi alamat Anda untuk rueder
-Halo {name},
+Halo,
 
-seseorang, kemungkinan besar Anda, memasukkan alamat ini untuk akun "{name}"
+seseorang, kemungkinan besar Anda, memasukkan alamat ini untuk sebuah akun
 di {site}. Untuk mengonfirmasinya, buka tautan ini dalam {hours} jam:
 
 {link}

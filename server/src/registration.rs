@@ -614,7 +614,7 @@ async fn register(
             }
             // Without its link the account could never log in: it goes again,
             // and the invitation gets its use back.
-            if let Err(err) = email::send_link(&state, id, name, language, &address).await {
+            if let Err(err) = email::send_link(&state, id, language, &address).await {
                 sqlx::query!(
                     "WITH gone AS (DELETE FROM accounts WHERE id = $1 RETURNING invite_id)
                      UPDATE invites SET uses = uses - 1 WHERE id IN (SELECT invite_id FROM gone)",
@@ -651,7 +651,7 @@ async fn register(
     // An address that is optional waits for its link; the account is there
     // without it. Whether the mail went is in what `me` says.
     if let Some(address) = &address
-        && email::send_link(&state, id, name, language, address)
+        && email::send_link(&state, id, language, address)
             .await
             .is_err()
     {

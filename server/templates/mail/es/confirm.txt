@@ -1,7 +1,7 @@
 Confirma tu dirección para rueder
-Hola, {name}:
+Hola:
 
-alguien, muy probablemente tú, indicó esta dirección para la cuenta "{name}"
+alguien, muy probablemente tú, indicó esta dirección para una cuenta
 en {site}. Para confirmarla, abre este enlace en las próximas {hours} horas:
 
 {link}

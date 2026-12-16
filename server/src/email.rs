@@ -185,7 +185,6 @@ pub async fn state(conn: &mut PgConnection, account_id: i32) -> anyhow::Result<E
 pub(crate) async fn send_link(
     state: &AppState,
     account_id: i32,
-    name: &str,
     language: Language,
     address: &str,
 ) -> Result<(), AppError> {
@@ -213,7 +212,6 @@ pub(crate) async fn send_link(
     let hours = LINK_HOURS.to_string();
     let site = mailer.site();
     let values = [
-        ("name", name),
         ("site", site.as_str()),
         ("link", link.as_str()),
         ("hours", hours.as_str()),
@@ -374,14 +372,7 @@ async fn change(
     )
     .fetch_one(&state.db)
     .await?;
-    send_link(
-        &state,
-        session.account_id,
-        &session.username,
-        language,
-        &address,
-    )
-    .await?;
+    send_link(&state, session.account_id, language, &address).await?;
     Ok((StatusCode::ACCEPTED, Json(Pending { pending: address })))
 }
 
@@ -610,14 +601,7 @@ async fn resend(
         let message = "this account waits for no address";
         return Err(AppError::Status(StatusCode::CONFLICT, message.into()));
     };
-    send_link(
-        &state,
-        account.id,
-        &account.username,
-        waiting.language,
-        &address,
-    )
-    .await?;
+    send_link(&state, account.id, waiting.language, &address).await?;
     Ok((StatusCode::ACCEPTED, Json(Pending { pending: address })))
 }
 
