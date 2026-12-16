@@ -290,7 +290,11 @@ describe('Sidebar', () => {
 	it('lists the labels, makes, renames, recolors and deletes them', async () => {
 		const { reader, onpick } = setup();
 		const nav = screen.getByRole('navigation', { name: 'Subscriptions' });
-		await userEvent.click(within(nav).getByRole('button', { name: 'Arbeit' }));
+		// Each with how many articles it has, read or not, quietly.
+		const later = within(nav).getByRole('button', { name: 'Später lesen (2)' });
+		expect(within(later).getByText('(2)')).toHaveAttribute('title', '2 articles');
+		expect(within(later).getByText('(2)')).not.toHaveClass('font-bold');
+		await userEvent.click(within(nav).getByRole('button', { name: 'Arbeit (1)' }));
 		expect(reader.stream).toEqual({ kind: 'label', id: 'label-work' });
 		expect(onpick).toHaveBeenCalled();
 
@@ -317,10 +321,10 @@ describe('Sidebar', () => {
 	it('folds the labels away and back, and the + brings them out again', async () => {
 		const { reader } = setup();
 		const nav = screen.getByRole('navigation', { name: 'Subscriptions' });
-		expect(within(nav).getByRole('button', { name: 'Arbeit' })).toBeInTheDocument();
+		expect(within(nav).getByRole('button', { name: 'Arbeit (1)' })).toBeInTheDocument();
 
 		await userEvent.click(within(nav).getByRole('button', { name: 'Hide the labels' }));
-		expect(within(nav).queryByRole('button', { name: 'Arbeit' })).toBeNull();
+		expect(within(nav).queryByRole('button', { name: 'Arbeit (1)' })).toBeNull();
 		// Folded away, the heading says how many there are.
 		const heading = within(nav).getByRole('button', { name: 'Show the labels' });
 		expect(heading).toHaveTextContent(`Labels (${reader.labels.length})`);
@@ -329,12 +333,12 @@ describe('Sidebar', () => {
 		expect(reader.isClosed('labels')).toBe(true);
 
 		await userEvent.click(heading);
-		expect(within(nav).getByRole('button', { name: 'Arbeit' })).toBeInTheDocument();
+		expect(within(nav).getByRole('button', { name: 'Arbeit (1)' })).toBeInTheDocument();
 
 		// Making one brings them out, so the new one is not made out of sight.
 		await userEvent.click(within(nav).getByRole('button', { name: 'Hide the labels' }));
 		await userEvent.click(within(nav).getByRole('button', { name: 'New label' }));
-		expect(within(nav).getByRole('button', { name: 'Arbeit' })).toBeInTheDocument();
+		expect(within(nav).getByRole('button', { name: 'Arbeit (1)' })).toBeInTheDocument();
 		await userEvent.type(screen.getByLabelText('Name of the label'), 'Recipes{Enter}');
 		expect(reader.labels.at(-1)?.title).toBe('Recipes');
 	});

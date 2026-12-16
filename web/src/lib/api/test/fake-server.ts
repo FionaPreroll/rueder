@@ -215,7 +215,7 @@ export class FakeServer {
 	feeds: FakeFeed[] = [];
 	articles: FakeArticle[] = [];
 	rules: ApiRule[] = [];
-	labels: ApiLabel[] = [];
+	labels: Omit<ApiLabel, 'articles'>[] = [];
 	/** The settings of the account, as the page stored them; `{}` for a new account. */
 	settings: unknown = { theme: 'system' };
 	/** The feeds at an address of the made-up web, by the address with its scheme. */
@@ -1262,7 +1262,16 @@ export class FakeServer {
 		body: unknown
 	): Response | null {
 		const data = (body ?? {}) as Record<string, unknown>;
-		if (method === 'GET' && path === '/labels') return json(this.labels);
+		if (method === 'GET' && path === '/labels') {
+			const feeds = new Set(this.feeds.map((feed) => feed.id));
+			const shown = this.articles.filter((a) => feeds.has(a.feed_id) && !a.hidden);
+			return json(
+				this.labels.map((label) => ({
+					...label,
+					articles: shown.filter((a) => a.labels.includes(label.id)).length
+				}))
+			);
+		}
 		if (method === 'POST' && path === '/labels') {
 			const title = String(data.title ?? '').trim();
 			if (!title || !/^#[0-9a-f]{6}$/i.test(String(data.color))) return refused(400, 'no label');

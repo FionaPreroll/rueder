@@ -680,9 +680,12 @@ describe('the tree', () => {
 		expect(reader.list).toHaveLength(2);
 		expect(reader.title()).toBe('Später lesen');
 		expect(reader.pending).toBe(0);
+		expect(reader.labelCount('label-later')).toBe(2);
+		expect(reader.labelCount('label-work')).toBe(1);
 		const [article] = reader.list;
 		reader.setLabel(article, 'label-later', false);
 		expect(reader.list).toHaveLength(1);
+		expect(reader.labelCount('label-later')).toBe(1);
 		reader.setLabel(article, 'label-gone', true);
 		expect(reader.labelsOf(article)).toEqual([]);
 
@@ -700,6 +703,10 @@ describe('the tree', () => {
 		reader.removeLabel('label-later');
 		expect(reader.labelsOf(article)).toEqual([added.id]);
 		expect(reader.stream).toEqual({ kind: 'all' });
+		// What a feed has that is gone counts no more.
+		expect(reader.labelCount('label-work')).toBe(1);
+		reader.unsubscribe('feed-tagesbote');
+		expect(reader.labelCount('label-work')).toBe(0);
 	});
 
 	it('renames a feed, and gives it its own name back', async () => {

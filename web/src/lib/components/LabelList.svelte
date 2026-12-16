@@ -1,10 +1,13 @@
 <script lang="ts">
-	// The labels in the sidebar: each a list of its articles, with a menu to rename
-	// it, give it another color or delete it, and a field to make a new one.
+	// The labels in the sidebar: each a list of its articles, with how many there
+	// are, read or not, as a quiet count, since what one labels is mostly read. A
+	// menu renames a label, gives it another color or deletes it, and a field makes
+	// a new one.
 	import { m } from '#lib/i18n/index.ts';
 	import { formatNumber } from '#lib/i18n/intl.ts';
 	import { labelColors, nextLabelColor, sameStream, type Label } from '#lib/model.ts';
 	import type { Reader } from '#lib/reader.ts';
+	import Counter from './Counter.svelte';
 	import Icon from './Icon.svelte';
 	import Menu from './Menu.svelte';
 
@@ -102,6 +105,7 @@
 	<ul>
 		{#each reader.labels as label (label.id)}
 			{@const chosen = sameStream(reader.stream, { kind: 'label', id: label.id })}
+			{@const count = reader.labelCount(label.id)}
 			<li class={['group flex items-center pe-1', chosen ? 'bg-chosen' : 'hover:bg-hover']}>
 				{#if renaming === label.id}
 					<form class="min-w-0 flex-1 px-3 py-0.5" onsubmit={(event) => rename(event, label)}>
@@ -117,13 +121,16 @@
 				{:else}
 					<button
 						type="button"
-						class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-3 py-1 text-start text-sm"
+						class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-1 ps-3 text-start text-sm"
 						aria-current={chosen ? 'page' : undefined}
 						onclick={() => pick(label)}
 					>
 						<span class="size-2.5 shrink-0 rounded-full" style:background-color={label.color}
 						></span>
 						<span class="truncate">{label.title}</span>
+						<span class="ms-auto ps-1">
+							<Counter {count} quiet title={m.articles(count)} />
+						</span>
 					</button>
 					<div class="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
 						<Menu class="plain size-6" align="end" label={m.labels.actions(label.title)}>

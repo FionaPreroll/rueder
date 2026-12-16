@@ -44,6 +44,9 @@ struct Label {
     title: String,
     color: String,
     position: f64,
+    /// How many articles carry it, read or not, as its list shows them: of feeds
+    /// the account subscribes to, without what the reader or the rules hid.
+    articles: i64,
 }
 
 /// A color as `#rrggbb`, which is all the interface makes.
@@ -66,7 +69,7 @@ fn taken(err: sqlx::Error) -> AppError {
     }
 }
 
-/// The account's labels, in their order.
+/// The account's labels, in their order, each with how many articles carry it.
 #[utoipa::path(
     get,
     path = "/labels",
@@ -80,8 +83,15 @@ async fn labels(
 ) -> Result<Json<Vec<Label>>, AppError> {
     let labels = sqlx::query_as!(
         Label,
-        "SELECT id, title, color, position FROM labels
-         WHERE account_id = $1 ORDER BY position, id",
+        r#"SELECT l.id, l.title, l.color, l.position,
+                  (SELECT count(*) FROM article_labels al
+                   JOIN subscriptions s ON s.account_id = $1 AND s.feed_id = al.feed_id
+                   JOIN feeds f ON f.id = al.feed_id AND f.blocked_at IS NULL
+                   LEFT JOIN article_states st
+                       ON st.account_id = $1 AND st.feed_id = al.feed_id AND st.seq = al.seq
+                   WHERE al.label_id = l.id AND NOT coalesce(st.hidden, false)) AS "articles!"
+           FROM labels l
+           WHERE l.account_id = $1 ORDER BY l.position, l.id"#,
         session.account_id
     )
     .fetch_all(&state.db)

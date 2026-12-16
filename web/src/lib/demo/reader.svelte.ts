@@ -163,7 +163,7 @@ export class DemoReader implements Reader {
 	private now: () => number;
 	private rng = random(42);
 	private folderCount = 0;
-	private labelCount = 0;
+	private labelsMade = 0;
 	private feedCount = 0;
 	/** The feeds subscribed to here, by their address. */
 	private addresses = new Map<string, string>();
@@ -721,6 +721,23 @@ export class DemoReader implements Reader {
 		return this.labels.filter((label) => on.has(label.id)).map((label) => label.id);
 	}
 
+	/** How many articles carry each label, as its list shows them. */
+	private labelCounts = $derived.by(() => {
+		const counts: Record<string, number> = {};
+		for (const [feedId, articles] of Object.entries(this.articles)) {
+			const upto = this.shownUpto[feedId] ?? 0;
+			for (const article of articles) {
+				if (article.seq > upto || isHidden(this.states[feedId], article.seq)) continue;
+				for (const id of this.articleLabels[article.id] ?? []) counts[id] = (counts[id] ?? 0) + 1;
+			}
+		}
+		return counts;
+	});
+
+	labelCount(id: string) {
+		return this.labelCounts[id] ?? 0;
+	}
+
 	setLabel(article: Article, labelId: string, on: boolean) {
 		if (!this.labels.some((label) => label.id === labelId)) return;
 		const before = this.articleLabels[article.id] ?? [];
@@ -730,7 +747,7 @@ export class DemoReader implements Reader {
 	}
 
 	addLabel(title: string, color: string, article?: Article) {
-		const id = `label-new-${++this.labelCount}`;
+		const id = `label-new-${++this.labelsMade}`;
 		this.labels = [...this.labels, { id, title, color }];
 		if (article) this.setLabel(article, id, true);
 	}
