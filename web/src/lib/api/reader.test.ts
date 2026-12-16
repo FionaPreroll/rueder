@@ -1828,6 +1828,49 @@ describe('live updates', () => {
 		expect(reader.pending).toBe(0);
 	});
 
+	it('leaves what arrived out of the list loaded anew, and out of marking all as read', async () => {
+		const reader = await started();
+		reader.show({ kind: 'folder', id: `folder-${news}` });
+		await settle();
+		const before = reader.visible.map((article) => article.id);
+		const newest = Number(before[0]);
+		server.addArticles(tech, 2);
+		server.emit({ event: 'articles', data: { feed_id: tech, last_seq: 5, new: 2 } });
+		// Something in the list changes, so it is loaded anew: what arrived still waits.
+		server.emit({ event: 'updated', data: { feed_id: tech, count: 1 } });
+		await settled();
+		expect(
+			server.requests.filter((r) => r.path.startsWith(`/folders/${news}/articles`))
+		).toHaveLength(2);
+		expect(reader.visible.map((article) => article.id)).toEqual(before);
+		expect(reader.pending).toBe(2);
+		reader.markAllRead();
+		await settle();
+		expect(server.requests.find((r) => r.path.endsWith('/read'))?.body).toEqual({
+			upto_id: newest
+		});
+		expect(server.unread(tech)).toBe(2);
+	});
+
+	it('leaves the oldest first list loaded anew where it ended, too', async () => {
+		const reader = await started();
+		reader.show({ kind: 'feed', id: `feed-${tech}` });
+		reader.newestFirst = false;
+		await settle();
+		const before = reader.visible.map((article) => article.id);
+		server.addArticles(tech, 1);
+		server.emit({ event: 'articles', data: { feed_id: tech, last_seq: 4, new: 1 } });
+		server.emit({ event: 'updated', data: { feed_id: tech, count: 1 } });
+		await settled();
+		expect(reader.visible.map((article) => article.id)).toEqual(before);
+		expect(reader.hasMore).toBe(false);
+		expect(reader.pending).toBe(1);
+		reader.showNew();
+		await settle();
+		expect(reader.visible).toHaveLength(before.length + 1);
+		expect(reader.pending).toBe(0);
+	});
+
 	it('loads the start page anew when articles arrive, and the list when they change', async () => {
 		const reader = await started();
 		server.addArticles(blog, 1, { title: 'Fresh' });
@@ -1971,6 +2014,25 @@ describe('live updates', () => {
 			expect(reader.connection).toEqual({ state: 'live' });
 			expect(unread(reader, lone)).toBe(3);
 			expect(session.expired).not.toHaveBeenCalled();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('counts what arrived while the connection was away, and leaves it out of the list', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			const reader = new ServerReader({ name: 'fiona', admin: true }, session);
+			reader.start();
+			reader.show({ kind: 'feed', id: `feed-${lone}` });
+			await vi.advanceTimersByTimeAsync(10);
+			const before = reader.visible.map((article) => article.id);
+			server.dropStreams();
+			server.addArticles(lone, 2);
+			await vi.advanceTimersByTimeAsync(2_500);
+			expect(reader.connection).toEqual({ state: 'live' });
+			expect(reader.visible.map((article) => article.id)).toEqual(before);
+			expect(reader.pending).toBe(2);
 		} finally {
 			vi.useRealTimers();
 		}

@@ -838,7 +838,9 @@ export class ServerReader implements Reader {
 	/**
 	 * Loads the list from its start, or with `more` its next page. With `again`
 	 * the list is loaded anew as long as it is, without saying it is on its way:
-	 * an event said that something in it changed.
+	 * an event said that something in it changed. It then ends at the newest
+	 * article it had: what arrived since waits for `showNew`, so that it does not
+	 * come in above where the reader is and get marked as read with the rest.
 	 */
 	private async loadList(more = false, again = false) {
 		const stream = this.stream;
@@ -858,26 +860,22 @@ export class ServerReader implements Reader {
 				this.homeStarred = this.take(starred, false);
 			} else {
 				const last = more ? this.items.at(-1) : undefined;
+				const upto = again ? this.newest : null;
 				const oldestFirst = this.oldestFirst;
 				const page = oldestFirst
 					? { after: last ? Number(last.id) : 0 }
-					: { before: last ? Number(last.id) : undefined };
+					: { before: last ? Number(last.id) : upto === null ? undefined : upto + 1 };
 				// A list that starts with the oldest does not say what the newest is.
-				const [rows, newest] = await Promise.all([
-					this.api.list(stream, {
-						...page,
-						limit: length,
-						unread:
-							stream.kind === 'unread' ||
-							(this.onlyUnread && stream.kind !== 'starred' && stream.kind !== 'hidden')
-					}),
-					oldestFirst && !more ? this.api.list(stream, { limit: 1 }) : null
+				const [all, newest] = await Promise.all([
+					this.api.list(stream, { ...page, limit: length, unread: this.leavesOutRead(stream) }),
+					oldestFirst && !more && upto === null ? this.api.list(stream, { limit: 1 }) : null
 				]);
 				if (run !== this.listRun) return;
+				const rows = upto === null ? all : all.filter((row) => row.id <= upto);
 				const articles = this.take(rows, stream.kind === 'hidden');
 				this.items = more ? [...this.items, ...articles] : this.keeping(articles, oldestFirst);
 				this.listHasMore = rows.length === length;
-				if (!more) {
+				if (!more && upto === null) {
 					this.newest = (newest ?? rows)[0]?.id ?? null;
 					// What arrived is in the list now.
 					this.pending = 0;
@@ -904,6 +902,14 @@ export class ServerReader implements Reader {
 		} finally {
 			if (run === this.listRun) this.listLoading = false;
 		}
+	}
+
+	/** Whether the list asked for of `stream` leaves out what was read. */
+	private leavesOutRead(stream: ListStream) {
+		return (
+			stream.kind === 'unread' ||
+			(this.onlyUnread && stream.kind !== 'starred' && stream.kind !== 'hidden')
+		);
 	}
 
 	/**
@@ -1984,6 +1990,25 @@ export class ServerReader implements Reader {
 		void this.loadRules();
 		this.resync();
 		this.relist();
+		void this.recount();
+	}
+
+	/** Counts what arrived since the list was loaded, as the events that said so were missed. */
+	private async recount() {
+		const stream = this.stream;
+		const upto = this.newest;
+		if (upto === null || stream.kind === 'home') return;
+		if (stream.kind === 'starred' || stream.kind === 'hidden') return;
+		try {
+			const rows = await this.api.list(stream, {
+				after: upto,
+				limit: MAX_PAGE,
+				unread: this.leavesOutRead(stream)
+			});
+			if (stream === this.stream && upto === this.newest) this.pending = rows.length;
+		} catch {
+			// The count of the events stays.
+		}
 	}
 
 	private async checkSession() {
