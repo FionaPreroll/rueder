@@ -356,7 +356,9 @@ pub(crate) async fn prove(
         }
         Proof::Password { password, code } => (password, code),
     };
-    let keys = [Key::name(&session.username)];
+    // Counted on the session, not on the name: a stolen session must not be a
+    // way to try passwords without end, nor to lock its owner's login.
+    let keys = [Key::session(headers)];
     let has_password = tried_password(state, session, &keys, password).await?;
     if is_on(&state.db, session.account_id).await? {
         let code = code.trim();
@@ -366,7 +368,7 @@ pub(crate) async fn prove(
             return Err(AppError::Status(StatusCode::FORBIDDEN, CODE_NEEDED.into()));
         }
         // A wrong code stays counted, like a wrong password.
-        if !take(&state.db, session.account_id, code).await? {
+        if !take_counted(state, session.account_id, code).await? {
             let message = "the code is wrong";
             return Err(AppError::Status(StatusCode::FORBIDDEN, message.into()));
         }
@@ -435,6 +437,27 @@ pub(crate) async fn off_if_nothing_left(
     .execute(&mut *conn)
     .await?;
     Ok(())
+}
+
+/// Takes a code as [`take`] does, counted on the account's codes
+/// ([`Key::Codes`]): wherever codes are tried, at login or in a proof, only
+/// so many wrong ones count in a while, and only a right one forgets them.
+/// Too many give 429.
+pub(crate) async fn take_counted(
+    state: &AppState,
+    account_id: i32,
+    code: &str,
+) -> Result<bool, AppError> {
+    let codes = [Key::Codes(account_id)];
+    if let Err(wait) = state.logins.attempt(&codes, Instant::now()) {
+        let message = "too many wrong codes, try again later";
+        return Err(AppError::TooMany(wait, message));
+    }
+    let right = take(&state.db, account_id, code).await?;
+    if right {
+        state.logins.succeeded(&codes);
+    }
+    Ok(right)
 }
 
 /// Takes a code at login, from the app or a recovery code. A code from the app
@@ -644,8 +667,8 @@ async fn confirm(
     headers: HeaderMap,
     Json(code): Json<Code>,
 ) -> Result<Json<RecoveryCodes>, AppError> {
-    // A wrong code counts like a wrong password.
-    let keys = [Key::name(&session.username)];
+    // A wrong code counts like a wrong password, on the session.
+    let keys = [Key::session(&headers)];
     if let Err(wait) = state.logins.attempt(&keys, Instant::now()) {
         let message = "too many wrong tries, try again later";
         return Err(AppError::TooMany(wait, message));

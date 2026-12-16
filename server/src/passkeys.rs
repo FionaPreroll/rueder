@@ -879,8 +879,8 @@ pub(crate) async fn check_proof(
     answer: &Answer,
 ) -> Result<(), AppError> {
     let keys = passkeys(state)?;
-    let names = [Key::name(&session.username)];
-    if let Err(wait) = state.logins.attempt(&names, Instant::now()) {
+    let tries = [Key::session(headers)];
+    if let Err(wait) = state.logins.attempt(&tries, Instant::now()) {
         let message = "too many wrong tries, try again later";
         return Err(AppError::TooMany(wait, message));
     }
@@ -913,7 +913,7 @@ pub(crate) async fn check_proof(
         return Err(wrong());
     };
     used(&state.db, id, passkey, &result).await?;
-    state.logins.succeeded(&names);
+    state.logins.succeeded(&tries);
     Ok(())
 }
 

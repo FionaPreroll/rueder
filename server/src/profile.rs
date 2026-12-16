@@ -251,8 +251,8 @@ async fn remove_account(
         return remove_proven(&state, &session).await;
     }
     // As for a new password: a stolen session must not be a way to try
-    // passwords without end.
-    let keys = [Key::name(&session.username)];
+    // passwords without end, nor to lock its owner's login.
+    let keys = [Key::session(&headers)];
     if let Err(wait) = state.logins.attempt(&keys, Instant::now()) {
         let message = "too many wrong tries, try again later";
         return Err(AppError::TooMany(wait, message));
@@ -281,7 +281,7 @@ async fn remove_account(
             return Err(AppError::Status(StatusCode::FORBIDDEN, CODE_NEEDED.into()));
         }
         // A wrong code stays counted, like a wrong password.
-        if !second_factor::take(&state.db, session.account_id, code).await? {
+        if !second_factor::take_counted(&state, session.account_id, code).await? {
             let message = "wrong code";
             return Err(AppError::Status(StatusCode::FORBIDDEN, message.into()));
         }
