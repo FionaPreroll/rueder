@@ -1397,6 +1397,11 @@ export type Label = {
 	title: string,
 	color: string,
 	position: number,
+	/**
+	 * How many articles carry it, read or not, as its list shows them: of feeds
+	 * the account subscribes to, without what the reader or the rules hid.
+	 */
+	articles: number,
 };
 
 /**

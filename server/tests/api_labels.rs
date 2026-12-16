@@ -39,6 +39,15 @@ async fn titles(state: &AppState, cookie: &str) -> Vec<String> {
         .collect()
 }
 
+/// How many articles carry each label, in the labels' order.
+async fn counts(state: &AppState, cookie: &str) -> Vec<i64> {
+    let (_, labels) = get(state, "/api/labels", cookie).await;
+    let labels = labels.as_array().unwrap().iter();
+    labels
+        .map(|label| label["articles"].as_i64().unwrap())
+        .collect()
+}
+
 fn seqs(list: &Value) -> Vec<i64> {
     let articles = list["articles"].as_array().unwrap().iter();
     articles
@@ -63,7 +72,7 @@ async fn labels_have_a_name_a_color_and_an_order(db: PgPool) {
     let (_, labels) = get(&state, "/api/labels", &cookie).await;
     assert_eq!(
         labels[0],
-        json!({ "id": later, "title": "Later", "color": "#1a2B3c", "position": 1.0 })
+        json!({ "id": later, "title": "Later", "color": "#1a2B3c", "position": 1.0, "articles": 0 })
     );
     assert_eq!(titles(&state, &cookie).await, ["Later", "Work", "Fun"]);
 
@@ -277,6 +286,10 @@ async fn articles_carry_labels_and_are_listed_by_them(db: PgPool) {
         StatusCode::NO_CONTENT
     );
 
+    // Each label counts its articles, read or not; grace's counts only hers.
+    assert_eq!(counts(&state, &cookie).await, [3, 1]);
+    assert_eq!(counts(&state, &grace_cookie).await, [1]);
+
     // The lists and the article show ada's labels, in the labels' order.
     let (_, list) = get(&state, &format!("/api/feeds/{news}/articles"), &cookie).await;
     let labels: Vec<_> = list["articles"]
@@ -325,6 +338,13 @@ async fn articles_carry_labels_and_are_listed_by_them(db: PgPool) {
     send(&state, Method::PUT, &read, &cookie, json!({ "read": true })).await;
     let (_, page) = get(&state, &format!("{path}?unread=true"), &cookie).await;
     assert_eq!(seqs(&page), [2, 1]);
+    assert_eq!(counts(&state, &cookie).await, [3, 1]);
+    // What is hidden is neither in the list nor in the count, as long as it is.
+    assert!(set_hidden(&db, ada, news, 1, true).await.unwrap());
+    assert_eq!(seqs(&get(&state, &path, &cookie).await.1), [2, 3]);
+    assert_eq!(counts(&state, &cookie).await, [2, 1]);
+    assert!(set_hidden(&db, ada, news, 1, false).await.unwrap());
+    assert_eq!(counts(&state, &cookie).await, [3, 1]);
 
     // Off again; what was not on, and what is not there.
     assert_eq!(
@@ -417,6 +437,7 @@ async fn articles_carry_labels_and_are_listed_by_them(db: PgPool) {
         StatusCode::NO_CONTENT
     );
     assert_eq!(seqs(&get(&state, &path, &cookie).await.1), [2]);
+    assert_eq!(counts(&state, &cookie).await, [1, 0]);
     let left: i64 =
         sqlx::query_scalar("SELECT count(*) FROM article_labels WHERE label_id = ANY($1)")
             .bind(vec![later, work])

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, title, color, position FROM labels\n         WHERE account_id = $1 ORDER BY position, id",
+  "query": "SELECT l.id, l.title, l.color, l.position,\n                  (SELECT count(*) FROM article_labels al\n                   JOIN subscriptions s ON s.account_id = $1 AND s.feed_id = al.feed_id\n                   JOIN feeds f ON f.id = al.feed_id AND f.blocked_at IS NULL\n                   LEFT JOIN article_states st\n                       ON st.account_id = $1 AND st.feed_id = al.feed_id AND st.seq = al.seq\n                   WHERE al.label_id = l.id AND NOT coalesce(st.hidden, false)) AS \"articles!\"\n           FROM labels l\n           WHERE l.account_id = $1 ORDER BY l.position, l.id",
   "describe": {
     "columns": [
       {
@@ -46,6 +46,12 @@
             "name": "position"
           }
         }
+      },
+      {
+        "ordinal": 4,
+        "name": "articles!",
+        "type_info": "Int8",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -57,8 +63,9 @@
       false,
       false,
       false,
-      false
+      false,
+      null
     ]
   },
-  "hash": "ec61c63a914bfd3c18e06cb104b8f8bd9b576feb202784f6cadea21db94780c7"
+  "hash": "9ba6468fd48a66fd030abbdbef7346255697359cd1cf96a5e84a85e92880d4e7"
 }

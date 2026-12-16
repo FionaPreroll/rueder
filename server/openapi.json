@@ -1813,7 +1813,7 @@
         "tags": [
           "Labels"
         ],
-        "summary": "The account's labels, in their order.",
+        "summary": "The account's labels, in their order, each with how many articles carry it.",
         "operationId": "labels",
         "responses": {
           "200": {
@@ -7575,7 +7575,8 @@
           "id",
           "title",
           "color",
-          "position"
+          "position",
+          "articles"
         ],
         "properties": {
           "id": {
@@ -7591,6 +7592,11 @@
           "position": {
             "type": "number",
             "format": "double"
+          },
+          "articles": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many articles carry it, read or not, as its list shows them: of feeds\nthe account subscribes to, without what the reader or the rules hid."
           }
         }
       },

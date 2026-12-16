@@ -402,6 +402,8 @@ export interface Reader {
 	readonly labels: Label[];
 	/** The labels an article has, by their ids, in the order of the labels. */
 	labelsOf(article: Article): string[];
+	/** How many articles carry the label, read or not, without the hidden ones. */
+	labelCount(id: string): number;
 	setLabel(article: Article, labelId: string, on: boolean): void;
 	/** Makes a label, and with `article` puts it on that article too. */
 	addLabel(title: string, color: string, article?: Article): void;

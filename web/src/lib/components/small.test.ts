@@ -73,6 +73,18 @@ describe('Counter', () => {
 		expect(screen.getByText('30')).toHaveAttribute('title', '30 unread');
 	});
 
+	it('is quiet where it counts no unread, as for a label', () => {
+		const { unmount } = render(Counter, { count: 3, quiet: true, title: '3 articles' });
+		expect(screen.getByText('(3)')).toHaveAttribute('title', '3 articles');
+		expect(screen.getByText('(3)')).toHaveClass('text-soft');
+		expect(screen.getByText('(3)')).not.toHaveClass('font-bold');
+		unmount();
+		settings.counters = 'badge';
+		render(Counter, { count: 3, quiet: true, title: '3 articles' });
+		expect(screen.getByText('3')).toHaveClass('bg-line', 'text-ink');
+		expect(screen.getByText('3')).not.toHaveClass('bg-accent');
+	});
+
 	it('stops counting at a thousand', () => {
 		const { rerender } = render(Counter, { count: 999 });
 		expect(screen.getByText('(999)')).toBeInTheDocument();

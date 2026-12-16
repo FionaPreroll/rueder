@@ -356,6 +356,8 @@ export class ServerReader implements Reader {
 	rules = $state.raw<FilterRule[]>([]);
 	/** The labels, in the order the server keeps them. */
 	labels = $state.raw<Label[]>([]);
+	/** How many articles carry each label, as the server counted and this tab changed them. */
+	private labelCounts = $state.raw<Record<string, number>>({});
 	/** The labels of each article as the lists said them, and as this tab changed them. */
 	private articleLabels = $state.raw<Record<string, string[]>>({});
 
@@ -1637,7 +1639,8 @@ export class ServerReader implements Reader {
 			'rules',
 			async () => {
 				await send();
-				await Promise.all([this.loadRules(), this.loadTree()]);
+				// What the rules hide counts for no label.
+				await Promise.all([this.loadRules(), this.loadTree(), this.loadLabels()]);
 				this.reload();
 				if (this.hitsAsked) this.countHits();
 			},
@@ -1703,7 +1706,11 @@ export class ServerReader implements Reader {
 
 	private async loadLabels() {
 		try {
-			this.labels = (await this.api.labels()).map(toLabel);
+			const labels = await this.api.labels();
+			this.labels = labels.map(toLabel);
+			this.labelCounts = Object.fromEntries(
+				labels.map((label) => [labelKey(label.id), label.articles])
+			);
 		} catch (error) {
 			this.failed(error, 'unreachable');
 		}
@@ -1714,11 +1721,20 @@ export class ServerReader implements Reader {
 		return this.labels.filter((label) => on.has(label.id)).map((label) => label.id);
 	}
 
+	labelCount(id: string) {
+		return this.labelCounts[id] ?? 0;
+	}
+
+	private countLabel(id: string, by: number) {
+		this.labelCounts = { ...this.labelCounts, [id]: Math.max(0, this.labelCount(id) + by) };
+	}
+
 	setLabel(article: Article, labelId: string, on: boolean) {
 		const before = this.articleLabels[article.id] ?? [];
 		if (before.includes(labelId) === on) return;
 		const after = on ? [...before, labelId] : before.filter((id) => id !== labelId);
 		this.articleLabels = { ...this.articleLabels, [article.id]: after };
+		this.countLabel(labelId, on ? 1 : -1);
 		this.write(
 			`${article.id}:labels`,
 			() => this.api.setLabel(serverId(article.feedId), article.seq, serverId(labelId), on),
@@ -1726,6 +1742,7 @@ export class ServerReader implements Reader {
 				const now = this.articleLabels[article.id] ?? [];
 				const back = on ? now.filter((id) => id !== labelId) : [...now, labelId];
 				this.articleLabels = { ...this.articleLabels, [article.id]: back };
+				this.countLabel(labelId, on ? -1 : 1);
 			},
 			true
 		);
@@ -2064,11 +2081,14 @@ export class ServerReader implements Reader {
 				return;
 			}
 			case 'tree':
-				if (!own) this.soon('tree', () => this.resync());
+				if (own) return;
+				void this.loadLabels();
+				this.soon('tree', () => this.resync());
 				return;
 			case 'rules':
 				if (own) return;
 				void this.loadRules();
+				void this.loadLabels();
 				this.soon('tree', () => this.resync());
 				this.relist();
 				return;
@@ -2196,6 +2216,8 @@ export class ServerReader implements Reader {
 		this.feeds = feeds;
 		this.changeTree(removeFeed(this.tree, id), async () => {
 			await this.api.unsubscribe(serverId(id));
+			// Its articles leave the labels' lists and counts.
+			void this.loadLabels();
 			if (this.stream.kind !== 'feed') this.reload();
 		});
 		if (this.stream.kind === 'feed' && this.stream.id === id) this.show({ kind: 'all' });

@@ -2314,6 +2314,9 @@ describe('labels', () => {
 		// In the order of the labels, whatever order the article has them in.
 		expect(reader.labelsOf(third)).toEqual([`label-${later}`, `label-${work}`]);
 		expect(reader.labelsOf(second)).toEqual([]);
+		// Each counts its articles, read or not, as the server says.
+		expect(reader.labelCount(`label-${later}`)).toBe(1);
+		expect(reader.labelCount('label-none')).toBe(0);
 
 		reader.show({ kind: 'label', id: `label-${work}` });
 		await settle();
@@ -2331,14 +2334,17 @@ describe('labels', () => {
 		reader.show({ kind: 'feed', id: `feed-${tech}` });
 		await settle();
 		const second = reader.visible[1];
+		expect(reader.labelCount(`label-${work}`)).toBe(1);
 		reader.setLabel(second, `label-${work}`, true);
 		expect(reader.labelsOf(second)).toEqual([`label-${work}`]);
+		expect(reader.labelCount(`label-${work}`)).toBe(2);
 		await settle();
 		expect(server.article(tech, 2)?.labels).toEqual([work]);
 		reader.setLabel(second, `label-${work}`, false);
 		reader.setLabel(second, `label-${work}`, false);
 		await settle();
 		expect(server.article(tech, 2)?.labels).toEqual([]);
+		expect(reader.labelCount(`label-${work}`)).toBe(1);
 		expect(server.writes).toEqual([
 			`PUT /feeds/${tech}/articles/2/labels/${work}`,
 			`DELETE /feeds/${tech}/articles/2/labels/${work}`
@@ -2347,9 +2353,28 @@ describe('labels', () => {
 		server.refuse('PUT', /\/labels\/\d+$/, 500);
 		reader.setLabel(second, `label-${later}`, true);
 		expect(reader.labelsOf(second)).toEqual([`label-${later}`]);
+		expect(reader.labelCount(`label-${later}`)).toBe(2);
 		await settle();
 		expect(reader.labelsOf(second)).toEqual([]);
+		expect(reader.labelCount(`label-${later}`)).toBe(1);
 		expect(reader.notice).toBe('notSaved');
+	});
+
+	it('are counted anew when the rules hide an article or a feed goes', async () => {
+		const reader = await started();
+		expect(reader.labelCount(`label-${work}`)).toBe(1);
+		server.article(tech, 3)!.hidden = true;
+		server.emit({ event: 'rules', data: { by: 'another-tab' } });
+		await settle();
+		expect(reader.labelCount(`label-${work}`)).toBe(0);
+
+		server.article(tech, 3)!.hidden = false;
+		server.emit({ event: 'tree', data: { by: 'another-tab' } });
+		await settle();
+		expect(reader.labelCount(`label-${work}`)).toBe(1);
+		reader.unsubscribe(`feed-${tech}`);
+		await settle();
+		expect(reader.labelCount(`label-${work}`)).toBe(0);
 	});
 
 	it('are made from an article, and go on it', async () => {
