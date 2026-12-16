@@ -55,6 +55,8 @@ const reports = [];
 // The requests the "other site" on :8080 got, with their User-Agent: one from
 // the app's WebView ("rueder-android") means another origin ended up inside it.
 const seen = [];
+// What the app asked of the update host since the last arming, for AN4.
+const updateAsks = [];
 // What AN4 should answer as version.json, set by the driver through /_arm.
 let updateScenario = 'none';
 // What the server page tries next (pages/server.html), set through /_arm too.
@@ -131,16 +133,19 @@ async function serve(request, response, secure) {
 	if (path === '/_collected') return send(200, 'application/json', JSON.stringify(reports));
 	if (path === '/_step') return send(200, 'text/plain', step);
 	if (path === '/_seen') return send(200, 'application/json', JSON.stringify(seen));
+	if (path === '/_updates') return send(200, 'application/json', JSON.stringify(updateAsks));
 	if (path === '/_arm') {
 		updateScenario = url.searchParams.get('update') ?? 'none';
 		step = url.searchParams.get('step') ?? 'none';
 		reports.length = 0;
 		seen.length = 0;
+		updateAsks.length = 0;
 		return send(200, 'text/plain', `armed ${updateScenario} ${step}`);
 	}
 
 	// AN4: the update host. The app always asks for rueder.apk; what it gets
 	// is the file the armed scenario names.
+	if (path.startsWith('/updates/')) updateAsks.push(path);
 	if (path === '/updates/version.json') {
 		const offered = release();
 		return offered

@@ -33,6 +33,31 @@ final class Links {
         return lower.startsWith("https://") || lower.startsWith("http://");
     }
 
+    /** What the WebView does with a page it is sent to. */
+    enum Way {
+        /** It loads there: the reader's rueder. */
+        STAY,
+        /** The browser opens it. */
+        BROWSER,
+        /** Capacitor's start page, or where Android sends it, such as mail or phone. */
+        ELSEWHERE,
+        /** Nothing: a page sent the reader away by itself, without a tap. */
+        REFUSED
+    }
+
+    /**
+     * Where a page goes: the reader's rueder stays in the WebView; anything else
+     * leaves rueder only after a tap, so that a page cannot open another app or
+     * the browser by itself.
+     */
+    static Way way(String url, String server, String local, boolean tapped) {
+        if (Address.onServer(url, server)) return Way.STAY;
+        // The start page is the app's own, which Capacitor loads.
+        if (url.startsWith(local + "/")) return Way.ELSEWHERE;
+        if (!tapped) return Way.REFUSED;
+        return web(url) ? Way.BROWSER : Way.ELSEWHERE;
+    }
+
     /** The browser saved on the start page while it is installed, else null for the default one. */
     static String chosen(String saved, Collection<String> installed) {
         return saved != null && installed.contains(saved) ? saved : null;

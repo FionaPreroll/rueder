@@ -169,7 +169,7 @@ done
 download() {
 	adb shell 'uiautomator dump /sdcard/ui.xml' >/dev/null 2>&1
 	local bounds
-	bounds="$(on_device 'cat /sdcard/ui.xml' | grep -o 'text="Download"[^>]*bounds="[^"]*"' | grep -o 'bounds="[^"]*"')"
+	bounds="$(on_device 'cat /sdcard/ui.xml' | grep -io 'text="Download"[^>]*bounds="[^"]*"' | grep -o 'bounds="[^"]*"')"
 	[ -n "$bounds" ] || return 1
 	read -r x1 y1 x2 y2 <<< "$(echo "$bounds" | grep -o '[0-9]*' | tr '\n' ' ')"
 	adb shell "input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))"
@@ -183,11 +183,18 @@ for scenario in same huge foreign-package wrong-build wrong-size genuine; do
 	if download; then offered=yes; sleep 25; else offered=no; fi
 	focus="$(front)"
 	case "$focus" in *packageinstaller*) installer=yes ;; *) installer=no ;; esac
-	note "AN4/$scenario: offered $offered, installer $installer ('$focus')"
+	note "AN4/$scenario: offered $offered, installer $installer ('$focus'); update host asked for $(curlp /_updates)"
+	adb shell 'uiautomator dump /sdcard/ui.xml' >/dev/null 2>&1
+	on_device 'cat /sdcard/ui.xml' > "$RESULTS/an4-$scenario-ui.xml"
 	adb logcat -d > "$RESULTS/an4-$scenario-logcat.txt" 2>/dev/null
 	case "$scenario" in
 		same | huge) [ "$offered" = no ] || bad "AN4/$scenario: offered" ;;
-		genuine) [ "$installer" = yes ] || bad "AN4/genuine: the control did not reach the installer, so the other cases prove nothing" ;;
+		genuine)
+			if [ "$installer" != yes ]; then
+				grep -iE 'ssl|certif|trust|download|install|AndroidRuntime' "$RESULTS/an4-$scenario-logcat.txt" | tail -15
+				bad "AN4/genuine: the control did not reach the installer, so the other cases prove nothing"
+			fi
+			;;
 		*) [ "$installer" = no ] || bad "AN4/$scenario: handed to the installer" ;;
 	esac
 	adb shell 'input keyevent KEYCODE_BACK'
