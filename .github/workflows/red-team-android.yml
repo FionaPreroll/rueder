@@ -1,0 +1,26 @@
+name: Red team (Android)
+
+# The Android app attacked in an emulator (work package 5.58). It runs only
+# when started by hand, never on a schedule or for a pull request. GitHub
+# starts a workflow by hand only if it is on main; once it is, a run can take
+# the workflow of any branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: red-team-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  attack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # The emulator, the build and the attacks follow with the work package.
+      - run: echo "Nothing to attack yet."
