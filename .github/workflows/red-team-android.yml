@@ -1,9 +1,10 @@
 name: Red team (Android)
 
 # The Android app attacked in an emulator (work package 5.58). It runs only
-# when started by hand, never on a schedule or for a pull request. GitHub
-# starts a workflow by hand only if it is on main; once it is, a run can take
-# the workflow of any branch.
+# when started by hand, never on a schedule or for a pull request. GitHub starts
+# a workflow by hand only if it is on main; once it is, a run can take the
+# workflow of any branch, so the attack is built out on its branch and started
+# there. The scenarios are AN1-AN6 in docs/red_team.md and app/redteam/README.md.
 on:
   workflow_dispatch:
 
@@ -15,12 +16,115 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  attack:
+  # The debug build of the "github" flavour, whose update check (Updates.java)
+  # is a target of AN4: it is pointed at the adversarial host instead of the
+  # GitHub release, and runs as build 1 so the host can offer a "newer" one.
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      # The emulator, the build and the attacks follow with the work package.
-      - run: echo "Nothing to attack yet."
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: app/package.json
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run sync
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            app/android/**/*.gradle*
+            app/android/**/gradle-wrapper.properties
+            app/pnpm-lock.yaml
+      # Build 1 is installed; build 2, signed with the same debug key on this
+      # runner, is the genuine update the host offers as AN4's control.
+      - name: Build the debug APK twice, update check aimed at the host
+        working-directory: app/android
+        env:
+          VERSION_NAME: "redteam"
+          RUEDER_UPDATES_URL: https://10.0.2.2:8443/updates/
+        run: |
+          mkdir -p ../out
+          for build in 2 1; do
+            VERSION_CODE=$build ./gradlew --no-daemon assembleGithubDebug
+            cp app/build/outputs/apk/github/debug/app-github-debug.apk ../out/rueder-$build.apk
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: redteam-apk
+          path: app/out/
+          if-no-files-found: error
+
+  attack:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # An old WebView (Android 9 ships one before version 86) and a current
+        # one. Both take the CA into the system store (attack.sh); Android 14+
+        # moved it into an APEX and is left for later.
+        api-level: [28, 33]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: redteam-apk
+          path: app/out
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      # The throwaway CA and the host's certificate, then the host in the
+      # background: the pages for AN1/AN2/X3, the update files for AN4, the
+      # legal answer. Its apk directory holds what it offers as updates.
+      - name: Start the adversarial host
+        run: |
+          mkdir -p app/redteam/apk app/redteam/out
+          cp app/out/rueder-1.apk app/redteam/apk/rueder.apk
+          cp app/out/rueder-2.apk app/redteam/apk/rueder-2.apk
+          bash app/redteam/make-ca.sh "$PWD/app/redteam/ca"
+          node app/redteam/site.mjs \
+            app/redteam/ca/server.pem app/redteam/ca/server-key.pem app/redteam/apk \
+            > app/redteam/out/site.log 2>&1 &
+          sleep 2
+          curl -s --cacert app/redteam/ca/ca.pem https://127.0.0.1:8443/_arm?update=none
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+        env:
+          APK: ${{ github.workspace }}/app/out/rueder-1.apk
+          APK_DIR: ${{ github.workspace }}/app/redteam/apk
+          CA_DIR: ${{ github.workspace }}/app/redteam/ca
+          RESULTS: ${{ github.workspace }}/app/redteam/out
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash app/redteam/attack.sh
+      - name: Host log
+        if: always()
+        run: cat app/redteam/out/site.log || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: redteam-results-api${{ matrix.api-level }}
+          path: app/redteam/out/
+          if-no-files-found: warn
