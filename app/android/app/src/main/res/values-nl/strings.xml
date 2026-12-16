@@ -8,4 +8,8 @@
     <string name="update_download">Downloaden</string>
     <string name="update_later">Later</string>
     <string name="back_again">Druk nog een keer op Terug om rueder te sluiten</string>
+    <string name="old_webview_title">Android System WebView is te oud</string>
+    <string name="old_webview_text">rueder heeft een nieuwere Android System WebView nodig, zodat pagina’s van internet niet bij de app kunnen. Werk hem bij in de Play Store en open rueder daarna opnieuw.</string>
+    <string name="old_webview_update">Bijwerken</string>
+    <string name="old_webview_close">Sluiten</string>
 </resources>

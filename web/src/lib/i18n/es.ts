@@ -192,6 +192,7 @@ const es: Messages = {
 		next: 'Próxima descarga',
 		blocked: 'Ninguna, quien administra bloqueó el feed',
 		articles: 'Artículos hasta ahora',
+		heldBack: 'Artículos nuevos omitidos (límite diario)',
 		never: 'Nunca',
 		fetchAs: 'Descargarlo como',
 		fetchAsHint:

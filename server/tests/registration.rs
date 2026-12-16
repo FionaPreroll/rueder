@@ -711,3 +711,43 @@ async fn the_server_takes_only_so_many_registrations_without_an_invitation(db: P
     let (status, _, _) = post_from(&state, "203.0.113.3", &body).await;
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
 }
+
+#[sqlx::test]
+async fn an_invitation_takes_the_owners_proof(db: PgPool) {
+    let state = AppState::new(db.clone());
+    let ada = accounts::create(&db, "ada", Some(PASSWORD), true)
+        .await
+        .unwrap()
+        .unwrap();
+    let session = common::session(&db, ada).await;
+
+    // A link brings accounts that outlast the session: the session alone, or
+    // a wrong password, makes none, not even for an admin.
+    for body in [
+        json!({ "uses": 5 }),
+        json!({ "uses": 5, "password": "battery staple" }),
+    ] {
+        let (status, made) = call(
+            &state,
+            Method::POST,
+            "/api/invites",
+            Some(&session),
+            Some(body),
+        )
+        .await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{made}");
+    }
+    let (_, list) = call(&state, Method::GET, "/api/invites", Some(&session), None).await;
+    assert_eq!(list["invites"], json!([]));
+
+    let body = json!({ "uses": 5, "password": PASSWORD });
+    let (status, made) = call(
+        &state,
+        Method::POST,
+        "/api/invites",
+        Some(&session),
+        Some(body),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED, "{made}");
+}

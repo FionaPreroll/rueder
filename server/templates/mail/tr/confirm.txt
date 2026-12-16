@@ -1,7 +1,7 @@
 rueder için adresinizi onaylayın
-Merhaba {name},
+Merhaba,
 
-biri, büyük olasılıkla siz, {site} üzerindeki "{name}" hesabı için bu adresi
+biri, büyük olasılıkla siz, {site} üzerindeki bir hesap için bu adresi
 verdi. Onaylamak için bu bağlantıyı {hours} saat içinde açın:
 
 {link}

@@ -229,6 +229,7 @@ const ar: Messages = {
 		next: 'الجلب التالي',
 		blocked: 'لا شيء، فقد حظر المشغّل الخلاصة',
 		articles: 'المقالات حتى الآن',
+		heldBack: 'مقالات جديدة تُركت (حدّ يومي)',
 		never: 'أبدًا',
 		fetchAs: 'الجلب بصفة',
 		fetchAsHint:

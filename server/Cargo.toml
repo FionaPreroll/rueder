@@ -20,6 +20,9 @@ futures-util = "0.3.34"
 getrandom = "0.4.3"
 # The client for everything that goes out to the internet, see src/http_client.rs.
 hardened-http = { path = "../hardened-http" }
+# Serves connections with time limits for slow clients, see src/serve.rs.
+hyper = { version = "1.12.0", features = ["http1", "server"] }
+hyper-util = { version = "0.1.21", features = ["server-graceful", "service", "tokio"] }
 hmac = "0.13.0"
 # The parser ammonia uses, and a document tree for it, for rueder's own rules.
 html5ever = "0.40.1"
@@ -46,7 +49,8 @@ sha2 = "0.11"
 sqlx = { version = "0.9.0", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate", "time", "uuid", "json"] }
 time = { version = "0.3.55", features = ["formatting", "macros", "parsing", "serde"] }
 tokio = { version = "1.53.2", features = ["full"] }
-tower-http = { version = "0.7.1", features = ["fs", "trace"] }
+tower = { version = "0.5.3", features = ["util"] }
+tower-http = { version = "0.7.1", features = ["fs", "timeout", "trace"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 # Writes the API's types in TypeScript for the frontend, see src/typescript.rs.
@@ -70,7 +74,6 @@ http-body-util = "0.1.5"
 # Signs as a passkey's device does, for tests/passkeys.rs.
 p256 = { version = "0.14.0", default-features = false, features = ["ecdsa"] }
 proptest = "1.12.0"
-tower = { version = "0.5.3", features = ["util"] }
 
 [lints.rust]
 unsafe_code = "forbid"

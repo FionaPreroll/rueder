@@ -8,4 +8,8 @@
     <string name="update_download">İndir</string>
     <string name="update_later">Sonra</string>
     <string name="back_again">rueder\'i kapatmak için yeniden Geri\'ye basın</string>
+    <string name="old_webview_title">Android System WebView çok eski</string>
+    <string name="old_webview_text">İnternetteki sayfaların uygulamaya erişmemesi için rueder daha yeni bir Android System WebView gerektirir. Play Store’dan güncelleyin, ardından rueder’i yeniden açın.</string>
+    <string name="old_webview_update">Güncelle</string>
+    <string name="old_webview_close">Kapat</string>
 </resources>

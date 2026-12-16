@@ -675,13 +675,18 @@ export type Invites = {
 };
 
 /**
- * What `POST /api/invites` reads. It answers with `MadeInvite`.
+ * What `POST /api/invites` reads: for how many accounts, and the owner's
+ * proof, the password and, where the second factor is on, a code; or a
+ * passkey instead of both. It answers with `MadeInvite`.
  */
 export type NewInvite = {
 	/**
 	 * For how many accounts the link is; one if left out.
 	 */
 	uses?: number,
+	password?: string,
+	code?: string,
+	passkey?: PasskeyAnswer,
 };
 
 /**
@@ -1284,6 +1289,15 @@ export type FeedInfo = {
 	 * The number of its newest article.
 	 */
 	last_seq: number,
+	/**
+	 * How many new articles the last fetch that brought more than a day takes
+	 * left out (`feeds::MAX_NEW_PER_DAY`); null if none ever did.
+	 */
+	held_back: number | null,
+	/**
+	 * When that fetch was.
+	 */
+	held_back_at: string | null,
 	/**
 	 * The operator blocked the feed: nobody sees its articles, and it is not
 	 * fetched.

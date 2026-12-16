@@ -1469,6 +1469,8 @@ describe('FeedInfoDialog', () => {
 		expect(line('At most every')).toHaveTextContent('No limit');
 		expect(line('Last error')).toHaveTextContent('the site answers with 404');
 		expect(line('Articles so far')).toHaveTextContent('3');
+		// Nothing was left out, so that line is not there.
+		expect(screen.queryByText('New articles left out (limit per day)')).toBeNull();
 		// Only an admin says as what it is fetched.
 		expect(screen.queryByRole('radio')).toBeNull();
 
@@ -1478,6 +1480,13 @@ describe('FeedInfoDialog', () => {
 		expect(copied).toMatch(/^Feed info\nNumber: \d+\nName: Tagesbote\n/);
 		expect(copied).toContain('Last error: 2026-11-10T14:00:00Z: the site answers with 404\n');
 		expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+	});
+
+	it('says how many new articles the limit per day left out', async () => {
+		const id = server.addFeed('Tagesbote', null, { heldBack: 1250 });
+		open(new ServerReader({ name: 'fiona', admin: false }, session), `feed-${id}`);
+		const label = await screen.findByText('New articles left out (limit per day)');
+		expect(label.nextElementSibling).toHaveTextContent(/^1,250 \(.+\)$/);
 	});
 
 	it('lets an admin say as what the feed is fetched, and says when that did not work', async () => {

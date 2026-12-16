@@ -8,4 +8,8 @@
     <string name="update_download">تنزيل</string>
     <string name="update_later">لاحقًا</string>
     <string name="back_again">الضغط على «رجوع» مرة أخرى يغلق rueder</string>
+    <string name="old_webview_title">Android System WebView قديم جدًا</string>
+    <string name="old_webview_text">يحتاج rueder إلى إصدار أحدث من Android System WebView، حتى لا تصل صفحات الإنترنت إلى التطبيق. حدّثه من متجر Play، ثم افتح rueder مرة أخرى.</string>
+    <string name="old_webview_update">تحديث</string>
+    <string name="old_webview_close">إغلاق</string>
 </resources>

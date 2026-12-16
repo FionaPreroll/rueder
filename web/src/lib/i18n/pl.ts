@@ -196,6 +196,7 @@ const pl: Messages = {
 		next: 'Następne pobieranie',
 		blocked: 'Brak, operator zablokował kanał',
 		articles: 'Artykuły do tej pory',
+		heldBack: 'Pominięte nowe artykuły (limit dzienny)',
 		never: 'Nigdy',
 		fetchAs: 'Pobieraj jako',
 		fetchAsHint:

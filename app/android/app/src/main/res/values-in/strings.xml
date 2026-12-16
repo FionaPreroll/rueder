@@ -8,4 +8,8 @@
     <string name="update_download">Unduh</string>
     <string name="update_later">Nanti</string>
     <string name="back_again">Tekan kembali sekali lagi untuk menutup rueder</string>
+    <string name="old_webview_title">Android System WebView terlalu lama</string>
+    <string name="old_webview_text">rueder memerlukan Android System WebView yang lebih baru agar halaman dari internet tidak dapat menjangkau aplikasi. Perbarui di Play Store, lalu buka rueder lagi.</string>
+    <string name="old_webview_update">Perbarui</string>
+    <string name="old_webview_close">Tutup</string>
 </resources>

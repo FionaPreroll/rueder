@@ -184,6 +184,7 @@ const de: Messages = {
 		next: 'Nächster Abruf',
 		blocked: 'Keiner, der Betreiber hat den Feed gesperrt',
 		articles: 'Artikel bisher',
+		heldBack: 'Neue Artikel ausgelassen (Grenze je Tag)',
 		never: 'Nie',
 		fetchAs: 'Abrufen als',
 		fetchAsHint:

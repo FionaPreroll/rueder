@@ -1,7 +1,7 @@
 Potwierdź swój adres w rueder
-Cześć {name},
+Cześć,
 
-ktoś, najpewniej ty, podał ten adres dla konta „{name}” w {site}. Aby go
+ktoś, najpewniej ty, podał ten adres dla konta w {site}. Aby go
 potwierdzić, otwórz ten link w ciągu {hours} godz.:
 
 {link}

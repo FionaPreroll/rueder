@@ -183,6 +183,7 @@ const zhHans: Messages = {
 		next: '下次获取',
 		blocked: '无，运营者已屏蔽此订阅源',
 		articles: '至今的文章',
+		heldBack: '未收入的新文章（每日上限）',
 		never: '从未',
 		fetchAs: '获取时的身份',
 		fetchAsHint: '对所有阅读此订阅源的人生效。对拒绝 rueder 的网站，请选“浏览器”。会立即重新获取。',

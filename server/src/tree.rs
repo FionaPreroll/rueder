@@ -614,6 +614,14 @@ pub struct FeedInfo {
     pub next_fetch_at: OffsetDateTime,
     /// The number of its newest article.
     pub last_seq: i32,
+    /// How many new articles the last fetch that brought more than a day takes
+    /// left out (`feeds::MAX_NEW_PER_DAY`); null if none ever did.
+    pub held_back: Option<i32>,
+    /// When that fetch was.
+    #[serde(with = "time::serde::rfc3339::option")]
+    #[ts(type = "string | null")]
+    #[schema(value_type = Option<String>)]
+    pub held_back_at: Option<OffsetDateTime>,
     /// The operator blocked the feed: nobody sees its articles, and it is not
     /// fetched.
     pub blocked: bool,
@@ -630,7 +638,7 @@ pub async fn feed_info(
         FeedInfo,
         r#"SELECT id, title, feed_url, site_url, fetch_agent, fetch_interval_s, min_interval_s,
                   fetched_at, last_success_at, last_error_at, error_message AS error, next_fetch_at,
-                  last_seq, blocked_at IS NOT NULL AS "blocked!"
+                  last_seq, held_back, held_back_at, blocked_at IS NOT NULL AS "blocked!"
            FROM feeds f
            WHERE id = $1 AND ($2::integer IS NULL OR EXISTS (
                SELECT 1 FROM subscriptions s WHERE s.feed_id = f.id AND s.account_id = $2))"#,

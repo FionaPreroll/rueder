@@ -1,8 +1,8 @@
 Confirme seu endereço para o rueder
-Olá, {name},
+Olá,
 
-alguém, muito provavelmente você, informou este endereço para a conta
-"{name}" em {site}. Para confirmá-lo, abra este link em até {hours} horas:
+alguém, muito provavelmente você, informou este endereço para uma conta
+em {site}. Para confirmá-lo, abra este link em até {hours} horas:
 
 {link}
 

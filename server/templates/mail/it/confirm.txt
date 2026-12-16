@@ -1,8 +1,8 @@
 Conferma il tuo indirizzo per rueder
-Ciao {name},
+Ciao,
 
-qualcuno, molto probabilmente tu, ha indicato questo indirizzo per l'account
-"{name}" su {site}. Per confermarlo, apri questo link entro {hours} ore:
+qualcuno, molto probabilmente tu, ha indicato questo indirizzo per un account
+su {site}. Per confermarlo, apri questo link entro {hours} ore:
 
 {link}
 

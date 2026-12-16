@@ -37,6 +37,10 @@ use crate::{
 
 /// How many articles one fetch takes from a feed, counted from its top.
 pub const MAX_ARTICLES: usize = 500;
+/// How many new articles a feed brings in a day. A feed that brings more fills
+/// the disk of everyone who runs the server; what is left out comes the next
+/// day, if the feed still lists it.
+pub const MAX_NEW_PER_DAY: i64 = 1000;
 /// The longest text of one article, in bytes. Longer ones are left out.
 pub const MAX_CONTENT: usize = 1024 * 1024;
 /// The longest teaser, in characters.
@@ -319,6 +323,9 @@ pub struct Stored {
     pub updated: usize,
     /// The number of the first new article.
     pub first_new: Option<i32>,
+    /// New articles left out, as the feed brought more than
+    /// [`MAX_NEW_PER_DAY`].
+    pub held_back: usize,
 }
 
 /// Puts the articles of one fetch into the store. Call it inside a
@@ -417,6 +424,20 @@ pub async fn store(
             }
             Some(_) => {}
         }
+    }
+    if !new.is_empty() {
+        let today = sqlx::query_scalar!(
+            r#"SELECT count(*) AS "count!" FROM article_versions
+               WHERE feed_id = $1 AND version = 1 AND fetched_at > $2"#,
+            feed_id,
+            new[0].fetched_at - time::Duration::DAY,
+        )
+        .fetch_one(&mut *conn)
+        .await?;
+        // The oldest go first, as they would have come first.
+        let room = usize::try_from(MAX_NEW_PER_DAY - today).unwrap_or(0);
+        stored.held_back = new.len().saturating_sub(room);
+        new.truncate(room);
     }
     if !new.is_empty() {
         stored.first_new = Some(articles::insert(conn, feed_id, &new).await?);

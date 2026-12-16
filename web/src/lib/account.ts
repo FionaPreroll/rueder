@@ -100,6 +100,9 @@ export type AppPasswordRefusal =
 	| 'tooMany'
 	| 'unreachable';
 
+/** Why no invitation was made: the reader's are used up, or as for an app password. */
+export type InviteRefusal = 'noneLeft' | Exclude<AppPasswordRefusal, 'tooManyApps'>;
+
 /** Why the account was not deleted. The page has the words. */
 export type RemoveRefusal =
 	/** The password, or the name for an account without one, or the code was not right. */
@@ -286,11 +289,17 @@ export interface AccountSettings extends AppPasswordKeeper {
 	/** The reader's invitations and how many more they can make; null if there was no answer. */
 	invites(): Promise<Invites | null>;
 	/**
-	 * Makes an invitation for so many accounts. The link is shown once: nobody
-	 * can ask for it again. `none-left` if the reader's invitations are used up,
-	 * null if there was no answer.
+	 * Makes an invitation for so many accounts, with the account's password and,
+	 * if it has one, a code; or with a passkey's proof instead of both: a link
+	 * brings accounts, which outlast the session. The link is shown once:
+	 * nobody can ask for it again.
 	 */
-	invite(uses: number): Promise<{ link: string } | 'none-left' | null>;
+	invite(
+		uses: number,
+		password: string,
+		code: string,
+		passkey?: PasskeyProof
+	): Promise<{ link: string } | InviteRefusal>;
 	/** Takes an invitation back; false if that did not work. */
 	revokeInvite(id: number): Promise<boolean>;
 

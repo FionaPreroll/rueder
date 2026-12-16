@@ -242,6 +242,20 @@ async fn whoever_is_asked_for_gets_the_same_answer(db: PgPool) {
 }
 
 #[sqlx::test]
+async fn an_address_goes_before_a_name_that_looks_like_it(db: PgPool) {
+    let (state, outbox) = server(&db, Mode::Optional).await;
+    account(&db, "ada", Some("ada@example.org")).await;
+    // Anybody can take somebody's address as a name.
+    account(&db, "ADA@example.org", Some("mallory@example.org")).await;
+    assert_eq!(
+        forgot(&state, "ada@example.org").await.0,
+        StatusCode::ACCEPTED
+    );
+    let sent = mails(&outbox, 1).await;
+    assert_eq!(sent[0].to, "ada@example.org");
+}
+
+#[sqlx::test]
 async fn a_new_password_ends_every_session_and_the_second_factor_stays(db: PgPool) {
     let (state, outbox) = server(&db, Mode::Required).await;
     let ada = account(&db, "ada", Some("ada@example.org")).await;

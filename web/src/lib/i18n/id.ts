@@ -186,6 +186,7 @@ const id: Messages = {
 		next: 'Pengambilan berikutnya',
 		blocked: 'Tidak ada, pengelola memblokir feed ini',
 		articles: 'Artikel sejauh ini',
+		heldBack: 'Artikel baru yang dilewati (batas per hari)',
 		never: 'Belum pernah',
 		fetchAs: 'Ambil sebagai',
 		fetchAsHint:

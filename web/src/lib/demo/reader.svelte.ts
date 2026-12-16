@@ -669,6 +669,8 @@ export class DemoReader implements Reader {
 			error: feed.error && `the site answers with ${feed.error.status}`,
 			next_fetch_at: at(fetched + every * 1000),
 			last_seq: feed.lastSeq,
+			held_back: null,
+			held_back_at: null,
 			blocked: feed.blocked ?? false
 		};
 	}

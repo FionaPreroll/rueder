@@ -83,7 +83,7 @@
 		{:else if open === 'apps' && apps}
 			<Apps {reader} {accountSettings} {apps} bind:busy />
 		{:else if open === 'invites' && accountSettings}
-			<Invitations {accountSettings} />
+			<Invitations {reader} {accountSettings} />
 		{:else if open === 'move'}
 			<MoveAccount {reader} />
 		{:else if open === 'privacy'}

@@ -1,7 +1,7 @@
 Bestätige deine Adresse für rueder
-Hallo {name},
+Hallo,
 
-jemand, vermutlich du, hat diese Adresse für das Konto „{name}“ auf {site}
+jemand, vermutlich du, hat diese Adresse für ein Konto auf {site}
 angegeben. Um sie zu bestätigen, öffne innerhalb von {hours} Stunden diesen
 Link:
 

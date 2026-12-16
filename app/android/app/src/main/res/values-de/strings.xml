@@ -8,4 +8,8 @@
     <string name="update_download">Herunterladen</string>
     <string name="update_later">Später</string>
     <string name="back_again">Noch einmal Zurück drücken, um rueder zu schließen</string>
+    <string name="old_webview_title">Android System WebView ist zu alt</string>
+    <string name="old_webview_text">rueder braucht eine neuere Android System WebView, damit Seiten aus dem Internet nicht an die App kommen. Aktualisiere sie im Play Store und öffne rueder dann wieder.</string>
+    <string name="old_webview_update">Aktualisieren</string>
+    <string name="old_webview_close">Schließen</string>
 </resources>

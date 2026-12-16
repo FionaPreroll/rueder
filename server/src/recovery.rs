@@ -123,7 +123,8 @@ async fn send_link(state: &AppState, who: &str) -> anyhow::Result<()> {
     let Some(mailer) = state.mail.as_ref() else {
         return Ok(());
     };
-    // A name before an address, where somebody's name is another's address.
+    // An address before a name, where somebody's name is another's address:
+    // the address was confirmed, the name anybody could choose.
     let Some(account) = sqlx::query!(
         r#"SELECT id, username, email AS "email!",
                   COALESCE(language, 'en') AS "language!: Language"
@@ -131,7 +132,7 @@ async fn send_link(state: &AppState, who: &str) -> anyhow::Result<()> {
            WHERE (lower(username) = lower($1) OR lower(email) = lower($1))
              AND email IS NOT NULL AND password_hash IS NOT NULL
              AND disabled_at IS NULL AND NOT awaiting_email
-           ORDER BY lower(username) = lower($1) DESC
+           ORDER BY lower(email) = lower($1) DESC
            LIMIT 1"#,
         who
     )

@@ -192,6 +192,7 @@ const ptBR: Messages = {
 		next: 'Próxima busca',
 		blocked: 'Nenhuma, quem administra bloqueou o feed',
 		articles: 'Artigos até agora',
+		heldBack: 'Artigos novos deixados de fora (limite por dia)',
 		never: 'Nunca',
 		fetchAs: 'Buscar como',
 		fetchAsHint:

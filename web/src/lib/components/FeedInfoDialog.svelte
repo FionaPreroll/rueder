@@ -75,7 +75,10 @@
 			[texts.succeeded, when(info.last_success_at)],
 			[texts.failed, info.error ? `${failed}: ${info.error}` : failed],
 			[texts.next, info.blocked ? texts.blocked : when(info.next_fetch_at)],
-			[texts.articles, formatNumber(info.last_seq)]
+			[texts.articles, formatNumber(info.last_seq)],
+			...(info.held_back === null || info.held_back_at === null
+				? []
+				: [[texts.heldBack, `${formatNumber(info.held_back)} (${time(info.held_back_at)})`]])
 		];
 	}
 

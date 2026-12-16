@@ -1,8 +1,8 @@
 Confirm your address for rueder
-Hello {name},
+Hello,
 
-somebody, most likely you, gave this address for the account "{name}" on
-{site}. To confirm it, open this link within {hours} hours:
+somebody, most likely you, gave this address for an account on {site}. To
+confirm it, open this link within {hours} hours:
 
 {link}
 

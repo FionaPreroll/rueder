@@ -194,6 +194,7 @@ const fr: Messages = {
 		next: 'Prochaine récupération',
 		blocked: 'Aucune, l’administrateur a bloqué le flux',
 		articles: 'Articles jusqu’ici',
+		heldBack: 'Nouveaux articles laissés de côté (limite par jour)',
 		never: 'Jamais',
 		fetchAs: 'Le récupérer en tant que',
 		fetchAsHint:

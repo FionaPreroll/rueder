@@ -1,8 +1,8 @@
 Bevestig je adres voor rueder
-Hallo {name},
+Hallo,
 
-iemand, waarschijnlijk jij, heeft dit adres opgegeven voor het account
-"{name}" op {site}. Open deze link binnen {hours} uur om het te bevestigen:
+iemand, waarschijnlijk jij, heeft dit adres opgegeven voor een account
+op {site}. Open deze link binnen {hours} uur om het te bevestigen:
 
 {link}
 

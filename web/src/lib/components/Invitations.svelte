@@ -1,24 +1,35 @@
 <script lang="ts">
 	// Inviting others: a link lets somebody make an account. A reader has as many
 	// invitations as whoever runs the server gave them, an admin can always
-	// invite. The link is shown once, right after it is made.
+	// invite. A link brings accounts, which outlast the session, so it takes the
+	// password and a code, or a passkey. It is shown once, right after it is made.
 	import { onMount } from 'svelte';
 	import { formatAgo, formatFull } from '#lib/format.ts';
 	import { m } from '#lib/i18n/index.ts';
-	import type { AccountSettings, Invites } from '#lib/account.ts';
+	import type {
+		AccountSettings,
+		InviteRefusal,
+		Invites,
+		PasskeyProof as PasskeyProofAnswer
+	} from '#lib/account.ts';
+	import type { Reader } from '#lib/reader.ts';
 	import Icon from './Icon.svelte';
+	import PasskeyProof from './PasskeyProof.svelte';
 
-	let { accountSettings }: { accountSettings: AccountSettings } = $props();
+	let { reader, accountSettings }: { reader: Reader; accountSettings: AccountSettings } = $props();
 
 	let list = $state.raw<Invites | null>(null);
 	/** Asked and no answer came. */
 	let failed = $state(false);
 	let uses = $state(1);
+	let password = $state('');
+	let code = $state('');
+	let needsCode = $state(false);
 	let busy = $state(false);
 	/** The link that was just made, until another one is. */
 	let link: string | null = $state(null);
 	let copied = $state(false);
-	let problem: 'none-left' | 'failed' | null = $state(null);
+	let problem: InviteRefusal | null = $state(null);
 	const now = Date.now();
 
 	/** The most accounts one link can be for. */
@@ -26,6 +37,12 @@
 	const left = $derived(list?.left);
 	const admin = $derived(list !== null && left === undefined);
 	const most = $derived(admin ? MAX_USES : Math.min(MAX_USES, left ?? 0));
+	const hasPassword = $derived(reader.account?.password !== false);
+	const said = $derived.by(() => {
+		if (problem === 'noneLeft') return m.invites.noneLeft;
+		if (problem === null || problem === 'unreachable') return m.invites.failed;
+		return m.settings.apps.refusals[problem];
+	});
 
 	async function load() {
 		const answer = await accountSettings.invites();
@@ -33,25 +50,38 @@
 		if (answer) list = answer;
 	}
 
-	onMount(() => void load());
+	onMount(() => {
+		void load();
+		void accountSettings.secondFactor().then((state) => (needsCode = state?.on ?? false));
+	});
 
 	async function make(event: SubmitEvent) {
 		event.preventDefault();
+		await makeWith();
+	}
+
+	/** Makes the link, with password and code, or with a passkey's proof. */
+	async function makeWith(passkey?: PasskeyProofAnswer) {
 		if (busy) return;
 		busy = true;
 		problem = null;
 		copied = false;
-		const made = await accountSettings.invite(uses);
+		const made = await accountSettings.invite(uses, password, code, passkey);
 		busy = false;
-		if (made === null) problem = 'failed';
-		else if (made === 'none-left') problem = 'none-left';
-		else link = made.link;
+		password = '';
+		code = '';
+		if (typeof made === 'string') {
+			problem = made;
+			if (made === 'codeNeeded') needsCode = true;
+		} else {
+			link = made.link;
+		}
 		await load();
 	}
 
 	async function revoke(id: number) {
 		if (await accountSettings.revokeInvite(id)) await load();
-		else problem = 'failed';
+		else problem = 'unreachable';
 	}
 
 	async function copy() {
@@ -89,16 +119,39 @@
 						bind:value={uses}
 					/>
 				</label>
+				{#if hasPassword}
+					<label class="block">
+						<span class="font-medium">{m.settings.apps.password}</span>
+						<input
+							class="mt-1 block w-56 rounded py-1 text-sm"
+							type="password"
+							autocomplete="current-password"
+							bind:value={password}
+						/>
+					</label>
+				{/if}
+				{#if needsCode}
+					<label class="block">
+						<span class="font-medium">{m.settings.apps.code}</span>
+						<input
+							class="mt-1 block w-40 rounded py-1 text-sm tracking-widest"
+							autocomplete="one-time-code"
+							maxlength="32"
+							bind:value={code}
+						/>
+					</label>
+				{/if}
 				<button type="submit" class="primary" disabled={busy}>
 					{m.invites.make}
 				</button>
 			</form>
+			<PasskeyProof {accountSettings} disabled={busy} onproof={makeWith} />
 		{/if}
 
 		{#if problem}
 			<p class="flex gap-2 rounded bg-panel px-3 py-2" role="alert">
 				<span class="mt-0.5 text-warn"><Icon name="warning" /></span>
-				<span>{problem === 'none-left' ? m.invites.noneLeft : m.invites.failed}</span>
+				<span>{said}</span>
 			</p>
 		{/if}
 

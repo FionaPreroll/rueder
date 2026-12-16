@@ -197,12 +197,14 @@ async fn where_it_is_optional_the_account_logs_in_at_once(db: PgPool) {
     let mails = sent(&outbox);
     assert_eq!(mails.len(), 1);
     assert_eq!(mails[0].to, "Ada@Example.org");
-    assert!(mails[0].body.contains("ada"), "{}", mails[0].body);
     assert!(mails[0].body.contains("https://reader.example/#confirm="));
     assert!(mails[0].body.contains("24"));
+    let token = token_for(&outbox, "Ada@Example.org");
+    // Whoever gives an address chooses the name, so the mail names none.
+    let body = mails[0].body.replace(&token, "");
+    assert!(!body.contains("ada"), "{body}");
 
     let cookie = common::cookie(&headers);
-    let token = token_for(&outbox, "Ada@Example.org");
     let (status, confirmed) = confirm(&state, &token).await;
     assert_eq!(status, StatusCode::OK, "{confirmed}");
     assert_eq!(
@@ -824,7 +826,7 @@ async fn the_mail_goes_to_the_relay(db: PgPool) {
         "{mail}"
     );
     let unfolded = quoted_printable(mail);
-    assert!(unfolded.contains("Hallo nina"), "{unfolded}");
+    assert!(unfolded.contains("Hallo,"), "{unfolded}");
     assert!(
         unfolded.contains("https://reader.example/#confirm="),
         "{unfolded}"

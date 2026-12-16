@@ -21,10 +21,11 @@ use rueder::{
     accounts,
     cleaning::Rules,
     events::Events,
-    feeds::Stored,
+    feeds::{MAX_ARTICLES, Stored},
     fetch::{self, MAX_INTERVAL, MIN_INTERVAL, Outcome},
     http_client::{self, Config, HttpClient},
     monitor::Monitor,
+    tree,
 };
 use sqlx::{PgPool, Row};
 use time::Duration;
@@ -156,7 +157,8 @@ async fn a_fetch_stores_the_articles_and_the_next_one_asks_whether_anything_chan
         Outcome::Fetched(Stored {
             new: 2,
             updated: 0,
-            first_new: Some(1)
+            first_new: Some(1),
+            held_back: 0
         })
     );
     let state = row(&db, feed).await;
@@ -199,7 +201,8 @@ async fn a_fetch_stores_the_articles_and_the_next_one_asks_whether_anything_chan
         Outcome::Fetched(Stored {
             new: 1,
             updated: 1,
-            first_new: Some(3)
+            first_new: Some(3),
+            held_back: 0
         })
     );
 }
@@ -826,4 +829,37 @@ async fn no_more_of_a_host_at_once_than_the_pace_says(db: PgPool) {
         assert_eq!(fetched.unwrap(), 7);
         assert_eq!(seen.lock().unwrap().most, per_host);
     }
+}
+
+/// A feed that brings more new articles than a day takes keeps the rest out,
+/// and its info says how many.
+#[sqlx::test]
+async fn the_info_says_what_the_limit_per_day_left_out(db: PgPool) {
+    let (url, site) = site(&[]).await;
+    let feed = feed_at(&db, "ada", &url).await;
+    let client = client();
+    let rounds = usize::try_from(rueder::feeds::MAX_NEW_PER_DAY).unwrap() / MAX_ARTICLES + 1;
+    for round in 0..rounds {
+        // Ids of another length each round, so the site's tag changes too.
+        let ids: Vec<String> = (0..MAX_ARTICLES)
+            .map(|n| format!("{}{n}", "x".repeat(round + 1)))
+            .collect();
+        let entries: Vec<_> = ids
+            .iter()
+            .map(|id| (id.as_str(), "Title", "Text"))
+            .collect();
+        site.lock().unwrap().body = rss(&entries);
+        let info = tree::feed_info(&db, feed, None).await.unwrap().unwrap();
+        assert_eq!(info.held_back, None);
+        fetch::fetch_feed(&db, &client, None, &rules(), feed)
+            .await
+            .unwrap();
+    }
+    let info = tree::feed_info(&db, feed, None).await.unwrap().unwrap();
+    assert_eq!(info.held_back, Some(i32::try_from(MAX_ARTICLES).unwrap()));
+    assert!(info.held_back_at.is_some());
+    assert_eq!(
+        info.last_seq,
+        i32::try_from(rueder::feeds::MAX_NEW_PER_DAY).unwrap()
+    );
 }

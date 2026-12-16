@@ -48,6 +48,7 @@ use crate::{
     legal,
     login::{Me, Sender},
     mail::{self, Language},
+    passkeys, second_factor,
     sessions::{self, Session},
 };
 
@@ -613,7 +614,7 @@ async fn register(
             }
             // Without its link the account could never log in: it goes again,
             // and the invitation gets its use back.
-            if let Err(err) = email::send_link(&state, id, name, language, &address).await {
+            if let Err(err) = email::send_link(&state, id, language, &address).await {
                 sqlx::query!(
                     "WITH gone AS (DELETE FROM accounts WHERE id = $1 RETURNING invite_id)
                      UPDATE invites SET uses = uses - 1 WHERE id IN (SELECT invite_id FROM gone)",
@@ -650,7 +651,7 @@ async fn register(
     // An address that is optional waits for its link; the account is there
     // without it. Whether the mail went is in what `me` says.
     if let Some(address) = &address
-        && email::send_link(&state, id, name, language, address)
+        && email::send_link(&state, id, language, address)
             .await
             .is_err()
     {
@@ -768,13 +769,26 @@ async fn invites(
     }))
 }
 
-/// What `POST /api/invites` reads. It answers with `MadeInvite`.
+/// What `POST /api/invites` reads: for how many accounts, and the owner's
+/// proof, the password and, where the second factor is on, a code; or a
+/// passkey instead of both. It answers with `MadeInvite`.
 #[derive(Deserialize, TS, ToSchema)]
 struct NewInvite {
     /// For how many accounts the link is; one if left out.
     #[serde(default)]
     #[ts(optional)]
     uses: Option<i32>,
+    #[serde(default)]
+    #[ts(as = "Option<String>", optional)]
+    #[schema(value_type = Option<String>)]
+    password: String,
+    #[serde(default)]
+    #[ts(as = "Option<String>", optional)]
+    #[schema(value_type = Option<String>)]
+    code: String,
+    #[serde(default)]
+    #[ts(optional)]
+    passkey: Option<passkeys::Answer>,
 }
 
 /// A new invitation, with its token, which is never shown again. The link is
@@ -789,7 +803,9 @@ struct MadeInvite {
     expires_at: OffsetDateTime,
 }
 
-/// Makes an invitation. An admin's is always made and counts in the admins'
+/// Makes an invitation, once the owner showed that they are there: a link
+/// brings new accounts, which outlast the session, so a stolen session must
+/// not be enough for it. An admin's is always made and counts in the admins'
 /// pool; a reader's takes from their quota.
 #[utoipa::path(
     post,
@@ -797,11 +813,12 @@ struct MadeInvite {
     tag = "Registration",
     request_body = NewInvite,
     security(("session" = [])),
-    responses((status = CREATED, description = "Made; the link is in the answer this once.", body = MadeInvite), crate::openapi::NeedsSession, (status = BAD_REQUEST, description = "More uses than allowed, or too many links."), (status = FORBIDDEN, description = "The reader has no invitations left.")),
+    responses((status = CREATED, description = "Made; the link is in the answer this once.", body = MadeInvite), crate::openapi::NeedsSession, (status = BAD_REQUEST, description = "More uses than allowed, or too many links."), (status = FORBIDDEN, description = "`no invitations left` for a reader; or the password, code or passkey of the account are wrong, `second factor needed`, or `log in again first` for an account without password and second factor in a session that is not young."), (status = TOO_MANY_REQUESTS, description = "Too many wrong tries; see `Retry-After`.")),
 )]
 async fn invite(
     State(state): State<AppState>,
     session: Session,
+    headers: HeaderMap,
     Json(new): Json<NewInvite>,
 ) -> Result<(StatusCode, Json<MadeInvite>), AppError> {
     let uses = new.uses.unwrap_or(1);
@@ -809,6 +826,8 @@ async fn invite(
         let message = format!("a link is for 1 to {MAX_USES} accounts");
         return Err(AppError::BadRequest(message));
     }
+    let proof = passkeys::proof(&new.password, &new.code, new.passkey.as_ref());
+    second_factor::prove(&state, &session, &headers, proof).await?;
     let mut tx = state.db.begin().await?;
     let settings = read_settings(&mut tx, false).await?;
     if !session.is_admin && left(&mut tx, session.account_id, &settings).await? < uses {

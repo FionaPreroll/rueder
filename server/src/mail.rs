@@ -148,8 +148,8 @@ macro_rules! in_every_language {
 /// The mails there are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Template {
-    /// The link that confirms an address: `{name}`, `{site}`, `{link}`,
-    /// `{hours}`.
+    /// The link that confirms an address: `{site}`, `{link}`, `{hours}`. It
+    /// names no account, as whoever gives an address chooses the name.
     Confirm,
     /// To the address an account had before: `{name}`, `{site}`, `{address}`
     /// (the new one, partly hidden).
@@ -192,7 +192,7 @@ impl Template {
     /// The places the mail fills in.
     pub fn places(self) -> &'static [&'static str] {
         match self {
-            Self::Confirm => &["name", "site", "link", "hours"],
+            Self::Confirm => &["site", "link", "hours"],
             Self::Changed => &["name", "site", "address"],
             Self::Reset => &["name", "site", "link", "minutes"],
             Self::PasswordChanged => &["name", "site"],

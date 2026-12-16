@@ -73,6 +73,7 @@ pub mod retention;
 pub mod rssifier;
 pub mod search;
 pub mod second_factor;
+pub mod serve;
 pub mod sessions;
 pub mod settings;
 pub mod sizes;
