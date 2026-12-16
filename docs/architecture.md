@@ -560,10 +560,11 @@ Der Server ruft Adressen ab, die User eingeben, und zeigt HTML an, das Fremde ge
 
 ### Restrisiken
 
-Was die Security-Reviews fanden, ist behoben (Pull Requests #40, #42, #101 und #103). Bewusst offen bleibt:
+Was die Security-Reviews und die [Red-Team-Tests](red_team.md) fanden, ist behoben. Bewusst offen bleibt:
 
 - **Geteilte Feeds verraten, was gelesen wird.** Wer eine Adresse abonniert, die schon jemand auf diesem Server liest, bekommt sofort eine Antwort und ihre Geschichte. So lässt sich erfahren, ob jemand eine Adresse liest, nicht wer.
 - **Viele Netze gegen den Login.** Wer Adressen in vielen Netzen hat, etwa ein Botnetz, kann mit falschen Passwörtern die Plätze für Hashes belegen und Logins aller langsam machen, einen Namen sperren, mit sehr vielen gesperrten Namen auch einen gesperrten anderen verdrängen, so dass er neue Versuche hat, und mit vielen Logins mit Passkey ältere verdrängen, die noch auf ihr Gerät warten; deren Ende sagt dann „neu beginnen“. Wer eine Sitzung hat, merkt davon nichts.
+- **Registrierung besetzen.** Wer Adressen in einem Dutzend Netzen hat, kann mit der offenen Registrierung den Anteil für alle aufbrauchen und `max_accounts` füllen. Der Betreiber sieht es an der Zahl der Konten im Status und schließt die Registrierung; das Captcha macht es nur teurer.
 - **Links zum neuen Passwort unter einer Flut.** „Passwort vergessen“ braucht keine Anmeldung; wer viele Namen mit Adresse kennt, kann den Anteil dieser Links am Tag aufbrauchen, und sie warten dann bis zum nächsten. Bestätigungen gehen weiter.
 - **Neue Feeds im Takt der Grenze.** Ein Konto kann den Server fremde Adressen abrufen lassen, aber nur so viele, wie `rate::NEW_FEEDS` erlaubt, und immer über den gehärteten Client.
 - **Ein Konto ohne Passwort löschen** braucht nur den getippten Namen; eine gestohlene Sitzung kann es löschen, aber nichts behalten.

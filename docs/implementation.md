@@ -45,7 +45,7 @@ Was es gibt:
 - `app/`: die Android-App mit Capacitor, in den Builds `github` und `play` ([app/README.md](../app/README.md)). CI-Jobs `app` und `app-release`.
 - `pages/`: die Seite auf GitHub Pages unter `https://fionapreroll.github.io/rueder/`, auf Englisch, gebaut aus dem, was die anderen Teile bauen ([pages/README.md](../pages/README.md)). Workflow `pages.yml`.
 - `Dockerfile` und `deploy/`: das Container-Image, die Compose-Datei mit PostgreSQL und RSSifier und die [Anleitung zur Installation](../deploy/README.md). CI-Job `image`.
-- `docs/`: Plan, Architektur, dieses Dokument und das [Review des Designs](design_review.md).
+- `docs/`: Plan, Architektur, dieses Dokument, das [Review des Designs](design_review.md) und die [Red-Team-Tests](red_team.md).
 - Das alte System (`backend/`, `frontend/`, `config/`) ist entfernt. Zum Lesen liegt es im Commit `0b36a96`, dem letzten, in dem es noch lief; wo darin was steht, sagt [Wissen über das Altsystem](#wissen-über-das-altsystem).
 
 ## Repository
@@ -70,9 +70,9 @@ Was es gibt:
 | `pages/` | Die Seite auf GitHub Pages: `build.js` setzt sie aus dem zusammen, was die anderen Teile bauen, und prüft ihre Links (`links.js`), `markdown.js` macht Seiten aus READMEs, `footer.js` schreibt Commit und Tag an jede Seite, `javadoc.gradle` gibt der App die Aufgabe `javadoc`, `src/` hält Übersicht, Vorlagen und Stylesheet. Beschrieben in [pages/README.md](../pages/README.md). |
 | `Dockerfile`, `.dockerignore` | Das Container-Image mit Server und gebautem Frontend. |
 | `deploy/` | Betrieb: `compose.yaml` startet rueder, PostgreSQL und RSSifier, `.env.example` nennt die Einstellungen, `README.md` ist die Anleitung zur Installation, `smoke-test.sh` baut und startet alles zur Probe. |
-| `docs/` | Diese Dokumente. `design_review.md` ist das Review des Designs: Maßstab, wie man es wiederholt, Messwerte und Funde. `user_data.md` gehört zum alten rueder: Es beschreibt die Daten des alten Frontends im Browser, die Vorlage für Paket 4.6, nicht die des neuen. Was das neue im Browser hält, steht unter [Frontend](architecture.md#frontend). |
+| `docs/` | Diese Dokumente. `design_review.md` ist das Review des Designs: Maßstab, wie man es wiederholt, Messwerte und Funde. `red_team.md` sind die Red-Team-Tests: Maßstab, wie man sie wiederholt, Funde und was dauerhaft geprüft wird. `user_data.md` gehört zum alten rueder: Es beschreibt die Daten des alten Frontends im Browser, die Vorlage für Paket 4.6, nicht die des neuen. Was das neue im Browser hält, steht unter [Frontend](architecture.md#frontend). |
 | `SECURITY.md` | Wie man eine Lücke meldet: privat über „Report a vulnerability“ auf GitHub, was dazugehört und dass nur der neueste Stand von `main` Korrekturen bekommt. Die Meldungen kommen nur an, wenn in den Einstellungen des Repositorys unter Security „Private vulnerability reporting“ eingeschaltet ist. |
-| `.github/workflows/ci.yml` | CI für den neuen Code, veröffentlicht das Image und das APK. Daneben `pages.yml` für die Seite auf GitHub Pages, `codeql-analysis.yml`, `gitleaks.yml`, `fuzz.yml`, `soak.yml` und `screenshots.yml` (siehe [CI](#ci)). |
+| `.github/workflows/ci.yml` | CI für den neuen Code, veröffentlicht das Image und das APK. Daneben `pages.yml` für die Seite auf GitHub Pages, `codeql-analysis.yml`, `gitleaks.yml`, `fuzz.yml`, `soak.yml`, `screenshots.yml` und `red-team-android.yml` (siehe [CI](#ci)). |
 | `.github/dependabot.yml` | Updates der Abhängigkeiten von `server/`, `server/fuzz/`, `hardened-http/`, `rssifier/`, `rssifier/fuzz/`, `web/`, `app/` (npm und Gradle), `pages/` und der Actions einmal im Monat, der Basis-Images jede Woche, jeweils erst eine Woche nach dem Erscheinen einer Version. |
 
 
@@ -226,6 +226,7 @@ Das alte System ist nicht mehr lauffähig: Seine Paket- und Compose-Dateien sind
 | `fuzz.yml` | Die Fuzz-Targets in `server/fuzz/` und `rssifier/fuzz/` mit Nightly-Rust: je drei Minuten bei einem Pull Request, der sie oder ihren Code berührt, je eine halbe Stunde jeden Montag, von Hand so lange wie angegeben (siehe [Fuzzing](architecture.md#fuzzing)). |
 | `soak.yml` | Der Soak-Test (`server/tests/soak.rs`) eine halbe Stunde lang jeden Montag oder von Hand so lange wie angegeben. |
 | `screenshots.yml` | Von Hand, für ein Review des Designs, und bei einem Pull Request, der ändert, wie die Bilder entstehen: Bildschirmfotos jeder Ansicht (Login, Listen und Ansichten, Menüs, Dialoge, Einstellungen, Konto, Status des Servers) auf dem Desktop und auf einem Handy, hell und dunkel, auf Englisch, Deutsch oder in beiden, als Artefakt `screenshots`. Wie `e2e` die gebaute Oberfläche in Chromium gegen den gebauten Server, hier mit den erfundenen Feeds der Demo (`src/lib/demo/data.ts`), die eine erfundene Website als RSS ausliefert (`web/screenshots/`). Ein Konto je Sprache, Gerät und Thema; alle sind Admins, damit auch der Status drauf ist. Eine Ansicht, die scheitert, lässt den Lauf scheitern, die übrigen Bilder hängen trotzdem am Lauf. Neben den Bildern misst der Rundgang die Touch-Ziele und die Länge der Zeilen im Artikel; `measure.md` im Artefakt zählt es zusammen ([Review des Designs](design_review.md#vorgehen)). |
+| `red-team-android.yml` | Nur von Hand: der Angriff auf die Android-App der [Red-Team-Tests](red_team.md#vorgehen), in Emulatoren mit Android 9 und 13 gegen einen feindlichen Server (`app/redteam/`). Ergebnisse als Artefakt. |
 
 
 Die Abdeckung geht an Codecov, getrennt nach den Flags `web` und `server` (`codecov.yml`). Der Upload braucht das Repository-Secret `CODECOV_TOKEN`. Die Status von Codecov sind informativ und blockieren keinen Merge.
@@ -401,6 +402,7 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.55 Links in der App im gewählten Browser oder als Custom Tab.** Siehe [Android-App](architecture.md#android-app).
 - [x] **5.56 Filterregel aus einem Artikel, Regeln nach Bereich.** Siehe [Filterregeln](architecture.md#filterregeln) und [Frontend](architecture.md#frontend).
 - [x] **5.57 Zahl der Artikel bei Labels.** Siehe [Frontend](architecture.md#frontend).
+- [x] **5.58 Red-Team-Tests.** Siehe [red_team.md](red_team.md).
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).
 
 ### RSSifier
