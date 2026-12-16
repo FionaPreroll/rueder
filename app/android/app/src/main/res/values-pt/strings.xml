@@ -10,4 +10,8 @@
     <string name="update_download">Baixar</string>
     <string name="update_later">Mais tarde</string>
     <string name="back_again">Pressione Voltar de novo para fechar o rueder</string>
+    <string name="old_webview_title">O Android System WebView está desatualizado</string>
+    <string name="old_webview_text">O rueder precisa de um Android System WebView mais novo, para que páginas da internet não alcancem o app. Atualize-o na Play Store e abra o rueder de novo.</string>
+    <string name="old_webview_update">Atualizar</string>
+    <string name="old_webview_close">Fechar</string>
 </resources>

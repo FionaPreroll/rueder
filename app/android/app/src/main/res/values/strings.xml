@@ -15,4 +15,8 @@
     <string name="update_download">Download</string>
     <string name="update_later">Later</string>
     <string name="back_again">Press back again to close rueder</string>
+    <string name="old_webview_title">Android System WebView is too old</string>
+    <string name="old_webview_text">rueder needs a newer Android System WebView, so that pages from the internet cannot reach the app. Update it in the Play Store, then open rueder again.</string>
+    <string name="old_webview_update">Update</string>
+    <string name="old_webview_close">Close</string>
 </resources>

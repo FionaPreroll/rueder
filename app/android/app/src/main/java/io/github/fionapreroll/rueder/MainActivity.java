@@ -25,6 +25,9 @@ import com.getcapacitor.BridgeActivity;
  * Android's Credential Manager as this app, and Android gives the app the
  * passkeys of the reader's rueder only if the server names the app in its
  * /.well-known/assetlinks.json. Where the WebView cannot, the page offers none.
+ *
+ * A WebView too old to keep Capacitor's bridge to the start page gets no server
+ * at all, only the advice to update it (OldWebView.java).
  */
 public class MainActivity extends BridgeActivity {
     /** The extra of the shortcut that asks for the start page. */
@@ -49,7 +52,9 @@ public class MainActivity extends BridgeActivity {
                 goBack();
             }
         });
-        if (savedInstanceState == null && Settings.checksUpdates(this)) {
+        if (!ServerClient.safe()) {
+            OldWebView.explain(this);
+        } else if (savedInstanceState == null && Settings.checksUpdates(this)) {
             Updates.look(this, (newer) -> {});
         }
     }

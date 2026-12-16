@@ -8,4 +8,8 @@
     <string name="update_download">下載</string>
     <string name="update_later">稍後</string>
     <string name="back_again">再按一次返回鍵即可關閉 rueder</string>
+    <string name="old_webview_title">Android System WebView 版本過舊</string>
+    <string name="old_webview_text">rueder 需要較新的 Android System WebView，這樣網路上的頁面才無法接觸到應用程式。請在 Play 商店中更新，然後重新開啟 rueder。</string>
+    <string name="old_webview_update">更新</string>
+    <string name="old_webview_close">關閉</string>
 </resources>

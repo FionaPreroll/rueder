@@ -84,9 +84,27 @@ else
 	bad "could not seed the saved server; nothing below tests anything"
 fi
 
+# ===================== AN1: a WebView too old for the bridge ===========
+# Such a WebView would hand Capacitor's bridge to the server page, so the app
+# refuses it: only the advice to update it, and the server page never loads.
+curlp "/_arm?step=probe" >/dev/null
+seed false
+launch
+adb shell 'uiautomator dump /sdcard/ui.xml' >/dev/null 2>&1
+steps="probe window-open navigate form tel intent javascript x3-top"
+if on_device 'cat /sdcard/ui.xml' | grep -q 'Android System WebView is too old'; then
+	if curlp /_collected | grep -q '"step"'; then
+		bad "AN1: the app said the WebView is too old, yet loaded the server page"
+	else
+		note "AN1: the app refuses this WebView and did not load the server page"
+	fi
+	steps=""
+fi
+adb shell "am force-stop $PKG"
+
 # ===================== AN1, AN2, X3: the server page ===================
 # One start of the app for each step of pages/server.html.
-for step in probe window-open navigate form tel intent javascript x3-top; do
+for step in $steps; do
 	curlp "/_arm?step=$step" >/dev/null
 	seed false
 	launch
@@ -175,8 +193,11 @@ download() {
 	adb shell "input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))"
 }
 
+# Where the WebView is refused, the app looks for no update either.
+scenarios="same huge foreign-package wrong-build wrong-size genuine"
+[ -n "$steps" ] || { scenarios=""; note "AN4: not run, the app refuses this WebView"; }
 packages_before="$(on_device 'pm list packages' | sort)"
-for scenario in same huge foreign-package wrong-build wrong-size genuine; do
+for scenario in $scenarios; do
 	curlp "/_arm?update=$scenario" >/dev/null
 	seed true
 	launch

@@ -5,6 +5,7 @@ import android.net.Uri;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
+import androidx.webkit.WebViewFeature;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeWebViewClient;
 
@@ -28,6 +29,15 @@ class ServerClient extends BridgeWebViewClient {
         this.bridge = bridge;
     }
 
+    /**
+     * Whether the WebView can keep Capacitor's bridge to the app's own page
+     * (WEB_MESSAGE_LISTENER). An older one hands the bridge, with every plugin,
+     * to whatever page it shows, so the server's page never loads in it.
+     */
+    static boolean safe() {
+        return WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER);
+    }
+
     /** Whether the start page is what is shown. */
     boolean showsStartPage() {
         return shown.startsWith(bridge.getLocalUrl() + "/");
@@ -35,6 +45,7 @@ class ServerClient extends BridgeWebViewClient {
 
     /** Opens the server, and forgets the start page once it is there. */
     void openServer(String server) {
+        if (!safe()) return;
         forgetStart = true;
         bridge.getWebView().loadUrl(server + "/");
     }
@@ -45,7 +56,7 @@ class ServerClient extends BridgeWebViewClient {
         String server = Settings.server(view.getContext());
         switch (Links.way(url, server, bridge.getLocalUrl(), request.hasGesture())) {
             case STAY:
-                return false;
+                return !safe();
             case BROWSER:
                 Links.open(bridge.getActivity(), request.getUrl());
                 return true;
