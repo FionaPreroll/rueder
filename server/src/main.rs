@@ -1,7 +1,6 @@
 use std::{
     env,
     io::{self, IsTerminal},
-    net::SocketAddr,
     path::PathBuf,
     sync::Arc,
     time::Duration,
@@ -1194,12 +1193,7 @@ async fn serve(db: PgPool, problems: Arc<Problems>, sizes: Sizes) -> anyhow::Res
     let app = router(state, &settings.static_dir);
     let listener = TcpListener::bind(&settings.listen_addr).await?;
     tracing::info!("listening on http://{}", settings.listen_addr);
-    axum::serve(
-        listener,
-        app.into_make_service_with_connect_info::<SocketAddr>(),
-    )
-    .with_graceful_shutdown(shutdown())
-    .await?;
+    rueder::serve::serve(listener, app, rueder::serve::HEAD_TIME, shutdown()).await;
     Ok(())
 }
 
