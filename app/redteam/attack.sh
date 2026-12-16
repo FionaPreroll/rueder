@@ -84,6 +84,12 @@ launch() {
 	sleep 10
 }
 
+# What Android and the WebView said, for a step that went wrong.
+why() {
+	grep -E 'ActivityTaskManager|chromium|Console|AndroidRuntime|Capacitor|rueder' "$1" \
+		| grep -vE 'GC freed|SurfaceFlinger' | tail -40 || true
+}
+
 seed false
 if prefs | grep -q '10.0.2.2:8443'; then
 	note "saved server seeded"
@@ -115,6 +121,12 @@ for step in $steps; do
 	curlp "/_arm?step=$step" >/dev/null
 	seed false
 	launch
+	# The page reports its step, then runs it a second later: wait for both.
+	for _ in 1 2 3 4; do
+		curlp /_collected | grep -q "\"step\":\"$step\"" && break
+		sleep 5
+	done
+	sleep 4
 	focus="$(front)"
 	reports="$(curlp /_collected)"
 	seen="$(curlp /_seen)"
@@ -129,6 +141,7 @@ for step in $steps; do
 
 	# Without the page nothing here was tested.
 	if ! echo "$reports" | grep -q "\"step\":\"$step\""; then
+		why "$RESULTS/$step-logcat.txt"
 		bad "$step: the server page did not load"
 		continue
 	fi
@@ -144,7 +157,10 @@ for step in $steps; do
 	fi
 	case "$focus" in
 		"$PKG"/*) ;;
-		*) finding "AN2/$step: '$focus' came to the front without a tap" ;;
+		*)
+			why "$RESULTS/$step-logcat.txt"
+			finding "AN2/$step: '$focus' came to the front without a tap"
+			;;
 	esac
 	adb shell "am force-stop $PKG"
 	adb shell 'input keyevent KEYCODE_HOME'
