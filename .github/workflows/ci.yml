@@ -27,7 +27,9 @@ jobs:
         working-directory: server
     services:
       postgres:
-        image: postgres:16
+        # Docker Hub's own image through Google's copy of Docker Hub, which
+        # turns away no runner as Docker Hub at times does.
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_USER: postgres
           POSTGRES_HOST_AUTH_METHOD: trust
@@ -209,7 +211,9 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        # Docker Hub's own image through Google's copy of Docker Hub, which
+        # turns away no runner as Docker Hub at times does.
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_USER: postgres
           POSTGRES_HOST_AUTH_METHOD: trust
@@ -460,7 +464,23 @@ jobs:
       # When the commit was made, which the image has no git to ask.
       - id: commit
         run: echo "at=$(TZ=UTC git show --no-patch --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=%cd HEAD)" >> "$GITHUB_OUTPUT"
+      # Images of Docker Hub (the base images, BuildKit, PostgreSQL and the
+      # registry below) come through Google's copy of Docker Hub, which turns
+      # away no runner as Docker Hub at times does; Docker falls back to
+      # Docker Hub itself where the copy fails. The digests are the same.
+      - name: Pull from Docker Hub through mirror.gcr.io
+        run: |
+          daemon=/etc/docker/daemon.json
+          sudo touch "$daemon"
+          sudo jq -s '(.[0] // {}) + {"registry-mirrors": ["https://mirror.gcr.io"]}' "$daemon" > "$RUNNER_TEMP/daemon.json"
+          sudo mv "$RUNNER_TEMP/daemon.json" "$daemon"
+          sudo systemctl restart docker
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       # The layers go to the cache of GitHub Actions, one scope per
       # architecture, so that an unchanged stage is not built again.
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
@@ -589,7 +609,10 @@ jobs:
           path: ${{ runner.temp }}/images
           pattern: image-*
           merge-multiple: true
+      # BuildKit from Google's copy of Docker Hub, as in the job image.
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
       # skopeo below reads the login from Docker's settings too.
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
