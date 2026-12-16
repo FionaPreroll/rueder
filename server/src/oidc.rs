@@ -20,8 +20,10 @@
 //! (see `hardening`), so `?link` checks for itself: a page of another site
 //! could otherwise send a logged-in reader there, and tie to their account
 //! whoever their browser is logged in as at the provider, which may be the
-//! one who sent them. The flow keeps the account it was started for, and the
-//! identity is tied to that one only.
+//! one who sent them. The server keeps the account a flow was started for, by
+//! the flow's `state`, and the identity is tied to that one only: the cookie
+//! says only that the flow is one to link, as the browser could change what
+//! it says.
 //!
 //! The ID token comes straight from the provider over TLS and is not passed
 //! through the browser, so its signature is not checked a second time (OpenID
@@ -90,6 +92,14 @@ pub(crate) fn types(types: &mut crate::typescript::Types) {
 struct Ticket {
     account_id: i32,
     session: Vec<u8>,
+    until: Instant,
+}
+
+/// A flow started to link an identity: for which account, until when. Kept
+/// here by the flow's `state`, not in the browser, which could name any
+/// account.
+struct Linking {
+    account_id: i32,
     until: Instant,
 }
 
@@ -178,6 +188,7 @@ pub struct Oidc {
     client: HttpClient,
     provider: Mutex<Option<(Instant, Arc<Provider>)>>,
     tickets: StdMutex<HashMap<String, Ticket>>,
+    links: StdMutex<HashMap<String, Linking>>,
 }
 
 fn random() -> anyhow::Result<String> {
@@ -195,6 +206,7 @@ impl Oidc {
             client,
             provider: Mutex::new(None),
             tickets: StdMutex::default(),
+            links: StdMutex::default(),
         };
         oidc.endpoint(&oidc.config.issuer)
             .context("OIDC_ISSUER is no address of a provider")?;
@@ -318,8 +330,16 @@ impl Oidc {
             .append_pair("code_challenge", &challenge)
             .append_pair("code_challenge_method", "S256");
         let link = match link {
-            Some(account_id) => format!("link-{account_id}"),
-            None => "login".into(),
+            Some(account_id) => {
+                let now = Instant::now();
+                let mut links = self.links.lock().unwrap_or_else(PoisonError::into_inner);
+                links.retain(|_, linking| linking.until > now);
+                ensure!(links.len() < MAX_TICKETS, "too many flows to link at once");
+                let until = now + Duration::from_secs(FLOW_AGE);
+                links.insert(state.clone(), Linking { account_id, until });
+                "link"
+            }
+            None => "login",
         };
         Ok((to, format!("{state}.{nonce}.{verifier}.{link}")))
     }
@@ -379,10 +399,17 @@ impl Oidc {
         let subject = self.subject(&answer.id_token, nonce, OffsetDateTime::now_utc())?;
         let link = match link {
             "login" => None,
-            link => {
-                let account_id = link.strip_prefix("link-").and_then(|id| id.parse().ok());
-                Some(account_id.context("the browser kept something else")?)
+            "link" => {
+                let mut links = self.links.lock().unwrap_or_else(PoisonError::into_inner);
+                let linking = links.remove(kept_state);
+                let linking = linking.filter(|linking| linking.until > Instant::now());
+                Some(
+                    linking
+                        .context("no linking was started for this login")?
+                        .account_id,
+                )
             }
+            _ => bail!("the browser kept something else"),
         };
         Ok(Identity { subject, link })
     }

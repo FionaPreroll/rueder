@@ -927,3 +927,31 @@ async fn a_disabled_account_is_told_so_and_not_logged_in(db: PgPool) {
     let me: Value = serde_json::from_str(&body).unwrap();
     assert_eq!(me["id"].as_i64(), Some(i64::from(ada)));
 }
+
+#[sqlx::test]
+async fn only_the_server_knows_which_account_a_flow_links_to(db: PgPool) {
+    let (state, provider, issuer) = setup(&db).await;
+    let password = uuid::Uuid::new_v4().to_string();
+    let ada = rueder::accounts::create(&db, "ada", Some(&password), false)
+        .await
+        .unwrap()
+        .unwrap();
+    let session = common::session(&db, ada).await;
+
+    // A flow started as a login stays one, whatever the browser's cookie
+    // says about it on the way back, even with a session of the account.
+    for changed in [".link".to_owned(), format!(".link-{ada}")] {
+        let flow = start(&state, "/api/oidc/start").await;
+        let cookie = flow.cookie.replacen(".login", &changed, 1);
+        assert_ne!(cookie, flow.cookie);
+        answer_with(&provider, &claims(&issuer, "someone", &flow.nonce));
+        let path = format!("/api/oidc/callback?code=the-code&state={}", flow.state);
+        let (status, headers, _) = send(&state, &path, &[&cookie, &session]).await;
+        assert_eq!(
+            (status, location(&headers)),
+            (StatusCode::SEE_OTHER, "/?oidc=failed"),
+            "{changed}"
+        );
+    }
+    assert_eq!(count(&db, "account_identities").await, 0);
+}

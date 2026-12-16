@@ -401,11 +401,9 @@ async fn wrong_codes_while_setting_it_up_count_like_wrong_passwords(db: PgPool) 
         .await
         .unwrap();
     assert!(!on);
-    // The login with the name is held up as well.
-    assert_eq!(
-        log_in(&state, "ada", None).await.0,
-        StatusCode::TOO_MANY_REQUESTS
-    );
+    // What the session tried counts on the session: the login with the name
+    // is not held up, so that a stolen session cannot lock its owner out.
+    assert_eq!(log_in(&state, "ada", None).await.0, StatusCode::OK);
 }
 
 #[sqlx::test]
@@ -701,4 +699,99 @@ async fn without_password_or_second_factor_only_a_young_session_proves(db: PgPoo
     assert_eq!(status, StatusCode::NO_CONTENT, "{text}");
     let (status, _, _) = log_in_with(&state, "oidc", &first, None).await;
     assert_eq!(status, StatusCode::OK);
+}
+
+#[sqlx::test]
+async fn wrong_codes_count_on_the_account_until_a_right_one(db: PgPool) {
+    let ada = accounts::create(&db, "ada", Some(PASSWORD), false)
+        .await
+        .unwrap()
+        .unwrap();
+    let state = AppState::new(db.clone());
+    let cookie = common::cookie(&log_in(&state, "ada", None).await.1);
+    set_up(&state, ada, &cookie).await;
+    let right = app_code(&db, ada, false, 1).await;
+    let wrong = format!(
+        "{:06}",
+        (right.parse::<u32>().unwrap() + 500_000) % 1_000_000
+    );
+
+    // Wrong codes at the login and in a proof count together, and the right
+    // password without a code forgets none of them.
+    let off = |code: &str| json!({ "password": PASSWORD, "code": code });
+    for _ in 0..5 {
+        assert_eq!(
+            log_in(&state, "ada", Some(&wrong)).await.0,
+            StatusCode::UNAUTHORIZED
+        );
+    }
+    assert_eq!(log_in(&state, "ada", None).await.2, "second factor needed");
+    for _ in 0..5 {
+        let answer = said(
+            &state,
+            Method::DELETE,
+            "/api/second-factor",
+            &cookie,
+            off(&wrong),
+        )
+        .await;
+        assert_eq!(answer.0, StatusCode::FORBIDDEN, "{}", answer.1);
+    }
+    // Without a code the password alone is right, and here said to be wrong.
+    let answer = said(
+        &state,
+        Method::DELETE,
+        "/api/second-factor",
+        &cookie,
+        off(""),
+    )
+    .await;
+    assert_eq!(answer, (StatusCode::FORBIDDEN, "the code is wrong".into()));
+
+    // Ten in a while: now not even the right code gets through, at the login
+    // or in a proof.
+    assert_eq!(
+        log_in(&state, "ada", Some(&right)).await.0,
+        StatusCode::TOO_MANY_REQUESTS
+    );
+    let answer = said(
+        &state,
+        Method::DELETE,
+        "/api/second-factor",
+        &cookie,
+        off(&right),
+    )
+    .await;
+    assert_eq!(answer.0, StatusCode::TOO_MANY_REQUESTS, "{}", answer.1);
+}
+
+#[sqlx::test]
+async fn wrong_proofs_of_a_session_do_not_lock_the_login(db: PgPool) {
+    let ada = accounts::create(&db, "ada", Some(PASSWORD), false)
+        .await
+        .unwrap()
+        .unwrap();
+    let state = AppState::new(db.clone());
+    let stolen = common::session(&db, ada).await;
+    let fresh = uuid::Uuid::new_v4().to_string();
+    let guess = json!({ "current": "battery staple", "new": fresh });
+
+    // Whoever has only the session runs out of tries in it...
+    for _ in 0..10 {
+        let answer = said(&state, Method::PUT, "/api/password", &stolen, guess.clone()).await;
+        assert_eq!(answer.0, StatusCode::FORBIDDEN, "{}", answer.1);
+    }
+    let answer = said(&state, Method::PUT, "/api/password", &stolen, guess).await;
+    assert_eq!(answer.0, StatusCode::TOO_MANY_REQUESTS, "{}", answer.1);
+
+    // ...but the owner still logs in, and with a new session proves and sets
+    // a new password, which ends the stolen one.
+    let (status, headers, _) = log_in(&state, "ada", None).await;
+    assert_eq!(status, StatusCode::OK);
+    let own = common::cookie(&headers);
+    let new = json!({ "current": PASSWORD, "new": fresh });
+    let answer = said(&state, Method::PUT, "/api/password", &own, new).await;
+    assert_eq!(answer.0, StatusCode::NO_CONTENT, "{}", answer.1);
+    let (status, _) = call(&state, Method::GET, "/api/me", Some(&stolen), None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
 }

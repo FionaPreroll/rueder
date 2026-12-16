@@ -906,7 +906,8 @@ async fn a_wrong_passkey_proves_nothing_and_counts_like_a_wrong_password(db: PgP
     let (status, _) = app_password(&state, &cookie, shown).await;
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
     assert_eq!(app_passwords(&state, &cookie).await, 0);
-    // The login with the name is held up as well, as after wrong passwords.
+    // What the session tried counts on the session, as wrong passwords do:
+    // its owner still gets to the second step of the login.
     let (status, _) = call(
         &state,
         Method::POST,
@@ -915,7 +916,7 @@ async fn a_wrong_passkey_proves_nothing_and_counts_like_a_wrong_password(db: PgP
         Some(json!({ "username": "ada", "password": PASSWORD })),
     )
     .await;
-    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
 }
 
 #[sqlx::test]

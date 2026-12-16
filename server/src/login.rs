@@ -35,6 +35,9 @@ pub const WINDOW: Duration = Duration::from_secs(15 * 60);
 /// address has more: several readers may share one.
 pub const PER_NAME: u32 = 10;
 pub const PER_ADDRESS: u32 = 30;
+/// How many wrong codes of its second factor an account has within
+/// [`WINDOW`], wherever they are tried.
+pub const PER_CODES: u32 = 10;
 /// How many wrong tries a whole network has within [`WINDOW`], whichever of its
 /// addresses they come from: an IPv4 /24, or an IPv6 /48, which is what one
 /// site gets and holds 65,536 networks of a /64 each.
@@ -50,6 +53,13 @@ pub enum Key {
     Name(String),
     Address(IpAddr),
     Network(IpAddr),
+    /// A session whose owner shows that they are there, by the hash of its
+    /// token: what it tries wrong counts on itself, not on the name, so that a
+    /// stolen session cannot lock its owner's login.
+    Session(Vec<u8>),
+    /// The codes of an account's second factor, at login and in a proof alike.
+    /// Only a right code forgets the wrong ones; a right password does not.
+    Codes(i32),
 }
 
 impl Key {
@@ -71,6 +81,15 @@ impl Key {
         Self::Network(wide(ip))
     }
 
+    /// The session a request comes with, for what it tries in a proof.
+    pub fn session(headers: &HeaderMap) -> Self {
+        Self::Session(
+            sessions::token(headers)
+                .map(sessions::token_hash)
+                .unwrap_or_default(),
+        )
+    }
+
     /// What a try from this sender for this name counts for.
     pub fn of(name: &str, ip: IpAddr) -> [Self; 3] {
         [Self::name(name), Self::address(ip), Self::network(ip)]
@@ -78,9 +97,10 @@ impl Key {
 
     fn limit(&self) -> u32 {
         match self {
-            Self::Name(_) => PER_NAME,
+            Self::Name(_) | Self::Session(_) => PER_NAME,
             Self::Address(_) => PER_ADDRESS,
             Self::Network(_) => PER_NETWORK,
+            Self::Codes(_) => PER_CODES,
         }
     }
 }
@@ -157,14 +177,14 @@ impl Limiter {
         Ok(())
     }
 
-    /// After a try of [`Limiter::attempt`] that was right: the name's wrong
-    /// tries are forgotten, and the address and its network get back the one
-    /// they were charged.
+    /// After a try of [`Limiter::attempt`] that was right: the wrong tries of
+    /// the name, the session or the codes are forgotten, and the address and
+    /// its network get back the one they were charged.
     pub fn succeeded(&self, keys: &[Key]) {
         let mut tries = self.tries.lock().unwrap_or_else(PoisonError::into_inner);
         for key in keys {
             match key {
-                Key::Name(_) => {
+                Key::Name(_) | Key::Session(_) | Key::Codes(_) => {
                     tries.remove(key);
                 }
                 Key::Address(_) | Key::Network(_) => {
@@ -477,8 +497,9 @@ pub async fn login(
                 CODE_NEEDED.into(),
             ));
         };
-        // A wrong code stays counted, like a wrong password.
-        if !second_factor::take(&state.db, account.id, code).await? {
+        // A wrong code stays counted, like a wrong password, and on the
+        // account's codes, which the right password above does not forget.
+        if !second_factor::take_counted(&state, account.id, code).await? {
             let message = "wrong code";
             return Err(AppError::Status(StatusCode::UNAUTHORIZED, message.into()));
         }
