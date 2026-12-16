@@ -67,6 +67,7 @@ const article = (feed, n, text) => ({ n, title: `${feed} news ${n}`, text });
  */
 function freshFeeds() {
 	return {
+		hostile: hostile(),
 		// Twelve articles: more than the ten a new subscription starts with as unread.
 		harbour: {
 			title: 'Harbour Herald',
@@ -133,6 +134,48 @@ function freshFeeds() {
 	};
 }
 
+/**
+ * What a hostile site puts in its feed (hostile.spec.ts): scripts, handlers,
+ * markup that parses differently the second time, and everything that would
+ * load from elsewhere. Each text begins with its number, for the test to know
+ * it is shown.
+ */
+const attacks = [
+	'<script>alert(1)</script>',
+	'<img src="x" onerror="alert(2)">',
+	'<svg onload="alert(3)"><script>alert(3)</script><animate onbegin="alert(3)"/></svg>',
+	'<math><mtext><table><mglyph><style><img src="x" onerror="alert(4)"></style></mglyph></table></mtext></math>',
+	'<noscript><p title="</noscript><img src=x onerror=alert(5)>"></p></noscript>',
+	`<base href="${SITE}/"><a href="relative">relative</a>`,
+	`<meta http-equiv="refresh" content="0;url=${SITE}/away">`,
+	`<form action="${SITE}/steal"><input name="q" autofocus onfocus="alert(8)"><button>Go</button></form>`,
+	`<iframe srcdoc="<script>alert(9)</script>"></iframe><iframe src="${SITE}/frame"></iframe>`,
+	'<a href="javascript:alert(10)">a</a><a href="data:text/html,<script>alert(10)</script>">b</a><a href=" jav&#x09;ascript:alert(10)">c</a>',
+	`<img src="/pic.png" srcset="${SITE}/big.png 2x"><picture><source srcset="${SITE}/source.png"></picture>`,
+	`<p style="background:url(${SITE}/style.png)">styled</p><style>body{background:url(${SITE}/sheet.png)}</style><link rel="stylesheet" href="${SITE}/link.css">`,
+	`<object data="${SITE}/object"></object><embed src="${SITE}/embed">`,
+	`<video src="${SITE}/video.mp4" autoplay poster="${SITE}/poster.png"></video><audio src="${SITE}/audio.mp3" autoplay></audio>`,
+	'<details open ontoggle="alert(15)"><summary>more</summary>hidden</details>',
+	'<img id="reader" name="settings" src="/pic.png"><form id="config"><input name="server"></form>',
+	`<a href="//${SITE.replace('http://', '')}/protocol-relative">protocol-relative</a>`,
+	'<template><img src="x" onerror="alert(18)"></template><xmp><img src=x onerror=alert(18)></xmp>',
+	'<svg><foreignObject><img src="x" onerror="alert(19)"></foreignObject><a xlink:href="javascript:alert(19)"><text>t</text></a></svg>',
+	'<table><td background="x" onclick="alert(20)">cell</td></table><marquee onstart="alert(20)">m</marquee>'
+];
+
+const hostile = () => ({
+	title: `Hostile Gazette <img src=x onerror=alert('feed')>`,
+	name: 'Hostile',
+	articles: attacks.map((attack, i) => ({
+		n: i + 1,
+		title: `Hostile ${i + 1} <img src=x onerror=alert('title')>`,
+		author: `"><script>alert('author')</script>`,
+		tags: [`<svg onload=alert('tag')>`],
+		enclosure: { url: `${SITE}/enclosure-${i + 1}.mp3`, type: 'audio/mpeg' },
+		text: `Case ${i + 1}.</p>${attack}<p>`
+	}))
+});
+
 let feeds = freshFeeds();
 
 const escape = (text) =>
@@ -142,12 +185,13 @@ function rss(path, feed) {
 	const items = [...feed.articles]
 		.reverse()
 		.map(
-			({ n, title, text, picture, tags = [path] }) => `<item>
+			({ n, title, text, picture, tags = [path], author, enclosure }) => `<item>
 <title>${escape(title)}</title>
 <link>${SITE}/${path}/${n}</link>
 <guid>${path}-${n}</guid>
 <pubDate>${new Date(START + n * 3_600_000).toUTCString()}</pubDate>
-<author>desk@example.org (Ada Desk)</author>
+<author>${escape(author ?? 'desk@example.org (Ada Desk)')}</author>
+${enclosure ? `<enclosure url="${enclosure.url}" type="${enclosure.type}" length="1"/>` : ''}
 ${tags.map((tag) => `<category>${escape(tag)}</category>`).join('\n')}
 <description>${escape(`<p>${text}</p>${extras(n, picture)}`)}</description>
 </item>`
@@ -155,7 +199,7 @@ ${tags.map((tag) => `<category>${escape(tag)}</category>`).join('\n')}
 		.join('\n');
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-<title>${feed.title}</title>
+<title>${escape(feed.title)}</title>
 <link>${SITE}/${path}/</link>
 <description>A made-up feed for tests</description>
 ${items}

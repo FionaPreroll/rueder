@@ -51,6 +51,7 @@ export function database() {
 export const PASSWORD = 'correct horse battery';
 export const ACCOUNTS = [
 	'login',
+	'hostile',
 	'reading',
 	'tree',
 	'rules',
