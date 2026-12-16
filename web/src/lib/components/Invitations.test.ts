@@ -26,14 +26,26 @@ afterEach(() => {
 
 const session = { signOut() {}, expired() {} };
 const reader = () => new ServerReader({ name: 'fiona', admin: server.admin }, session);
-const accountSettings = () => new ServerAccount(reader(), session);
+const show = () => {
+	const shown = reader();
+	render(Invitations, { reader: shown, accountSettings: new ServerAccount(shown, session) });
+};
 const makeLink = () => screen.getByRole('button', { name: 'Make a link' });
+/** Makes a link with the account's password, as the owner does. */
+async function make(
+	user: Pick<typeof userEvent, 'type' | 'click'> = userEvent,
+	label = 'Your password',
+	button = 'Make a link'
+) {
+	await user.type(await screen.findByLabelText(label), 'correct horse');
+	await user.click(screen.getByRole('button', { name: button }));
+}
 
 describe('Invitations', () => {
 	it('says how many a reader can give, and makes a link that is shown once', async () => {
 		server.inviteQuota = 3;
 		server.inviteDays = 14;
-		render(Invitations, { accountSettings: accountSettings() });
+		show();
 		expect(await screen.findByText(/You can invite 3 more people\./)).toBeInTheDocument();
 		expect(screen.getByText('A link is good for 14 days.')).toBeInTheDocument();
 		expect(screen.getByText('You have made no links yet.')).toBeInTheDocument();
@@ -41,7 +53,7 @@ describe('Invitations', () => {
 
 		await userEvent.clear(screen.getByLabelText('For how many accounts'));
 		await userEvent.type(screen.getByLabelText('For how many accounts'), '2');
-		await userEvent.click(makeLink());
+		await make();
 		const link = await screen.findByLabelText('The link, to pass on now');
 		expect(link).toHaveValue(`${location.origin}/#invite=${server.invites[0].token}`);
 		expect(link).toHaveAttribute('readonly');
@@ -56,8 +68,8 @@ describe('Invitations', () => {
 		server.inviteQuota = 1;
 		// The clipboard of the tests' browser.
 		const user = userEvent.setup();
-		render(Invitations, { accountSettings: accountSettings() });
-		await user.click(await screen.findByRole('button', { name: 'Make a link' }));
+		show();
+		await make(user);
 		await user.click(await screen.findByRole('button', { name: 'Copy' }));
 		expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
 		expect(await navigator.clipboard.readText()).toBe(
@@ -67,8 +79,8 @@ describe('Invitations', () => {
 
 	it('takes a link back, which gives its place back', async () => {
 		server.inviteQuota = 1;
-		render(Invitations, { accountSettings: accountSettings() });
-		await userEvent.click(await screen.findByRole('button', { name: 'Make a link' }));
+		show();
+		await make();
 		expect(await screen.findByText('You have no invitations to give.')).toBeInTheDocument();
 		// Nothing left: nothing to make.
 		expect(screen.queryByRole('button', { name: 'Make a link' })).toBeNull();
@@ -88,7 +100,7 @@ describe('Invitations', () => {
 			{ ...link, id: 1, max_uses: 2, uses: 2, expires_at: at(4) },
 			{ ...link, id: 2, max_uses: 3, uses: 1, expires_at: at(-1) }
 		];
-		render(Invitations, { accountSettings: accountSettings() });
+		show();
 		const rows = await screen.findAllByRole('listitem');
 		expect(rows[0]).toHaveTextContent('2 of 2 used');
 		expect(rows[0]).toHaveTextContent('used up');
@@ -100,20 +112,20 @@ describe('Invitations', () => {
 
 	it('lets an admin always invite', async () => {
 		server.admin = true;
-		render(Invitations, { accountSettings: accountSettings() });
+		show();
 		expect(await screen.findByText(/As an admin you can always invite\./)).toBeInTheDocument();
 		expect(screen.getByLabelText('For how many accounts')).toHaveAttribute('max', '1000');
-		await userEvent.click(makeLink());
+		await make();
 		expect(await screen.findByText('0 of 1 used')).toBeInTheDocument();
 	});
 
 	it('says when the invitations ran out in the meantime', async () => {
 		server.inviteQuota = 2;
-		render(Invitations, { accountSettings: accountSettings() });
+		show();
 		await screen.findByText(/You can invite 2 more people\./);
 		// Another tab used them up.
 		server.inviteQuota = 0;
-		await userEvent.click(makeLink());
+		await make();
 		expect(await screen.findByRole('alert')).toHaveTextContent(
 			'You have no invitations left for that many.'
 		);
@@ -121,26 +133,36 @@ describe('Invitations', () => {
 
 	it('says when making a link did not work', async () => {
 		server.inviteQuota = 2;
-		render(Invitations, { accountSettings: accountSettings() });
+		show();
 		await screen.findByText(/You can invite 2 more people\./);
 		server.refuse('POST', /^\/invites$/, 500);
-		await userEvent.click(makeLink());
+		await make();
 		expect(await screen.findByRole('alert')).toHaveTextContent('That did not work.');
 		expect(screen.queryByLabelText('The link, to pass on now')).toBeNull();
 	});
 
+	it('takes the password, as a link brings accounts', async () => {
+		server.inviteQuota = 2;
+		show();
+		await userEvent.type(await screen.findByLabelText('Your password'), 'battery staple');
+		await userEvent.click(makeLink());
+		expect(await screen.findByRole('alert')).toHaveTextContent('The password is not right.');
+		expect(server.invites).toEqual([]);
+		expect(screen.getByLabelText('Your password')).toHaveValue('');
+	});
+
 	it('says when the list did not come', async () => {
 		server.down = true;
-		render(Invitations, { accountSettings: accountSettings() });
+		show();
 		expect(await screen.findByRole('alert')).toHaveTextContent('That did not work.');
 	});
 
 	it('speaks German', async () => {
 		useLanguage('de');
 		server.inviteQuota = 1;
-		render(Invitations, { accountSettings: accountSettings() });
+		show();
 		expect(await screen.findByText(/Du kannst noch 1 Person einladen\./)).toBeInTheDocument();
-		await userEvent.click(screen.getByRole('button', { name: 'Link erzeugen' }));
+		await make(userEvent, 'Dein Passwort', 'Link erzeugen');
 		expect(await screen.findByText('0 von 1 benutzt')).toBeInTheDocument();
 	});
 });

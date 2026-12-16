@@ -289,19 +289,18 @@ async fn a_deleted_account_leaves_nothing_and_the_others_keep_everything(db: PgP
     let ada = make(&db, "ada", true).await;
     let ada_cookie = common::session(&db, ada).await;
     common::session(&db, ada).await;
-    let ada_own = fill(&db, ada, "ada", shared).await;
-
-    // Grace came in by an invitation of Ada's, reads the same feed and has
-    // the same kinds of things.
+    // Grace came in by an invitation of Ada's, made before Ada had a second
+    // factor, reads the same feed and has the same kinds of things.
     let (status, made) = call(
         &state,
         Method::POST,
         "/api/invites",
         Some(&ada_cookie),
-        Some(json!({ "uses": 2 })),
+        Some(json!({ "uses": 2, "password": PASSWORD })),
     )
     .await;
-    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(status, StatusCode::CREATED, "{made}");
+    let ada_own = fill(&db, ada, "ada", shared).await;
     let token = made["token"].as_str().unwrap();
     let body = json!({ "username": "grace", "password": PASSWORD, "invite": token }).to_string();
     let body = ("application/json", body.into_bytes());
@@ -523,7 +522,7 @@ async fn a_disabled_account_cannot_log_in_and_is_told_so(db: PgPool) {
         Method::POST,
         "/api/invites",
         Some(&laptop),
-        Some(json!({})),
+        Some(json!({ "password": PASSWORD })),
     )
     .await;
     assert_eq!(status, StatusCode::CREATED);

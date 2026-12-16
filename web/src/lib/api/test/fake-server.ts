@@ -869,6 +869,8 @@ export class FakeServer {
 		if (method === 'POST' && path === '/invites') {
 			const uses = typeof data.uses === 'number' ? data.uses : 1;
 			if (uses < 1 || uses > 1000) return refused(400, 'a link is for 1 to 1000 accounts');
+			const refusal = this.proven(data);
+			if (refusal) return refusal;
 			if (!this.admin && this.invitesLeft() < uses) return refused(403, 'no invitations left');
 			const id = this.nextId++;
 			const made = {

@@ -11,6 +11,7 @@ import type {
 	AppPasswordRefusal,
 	AppPasswords,
 	EmailRefusal,
+	InviteRefusal,
 	NewAppPassword,
 	PasskeyItem,
 	PasskeyList,
@@ -120,18 +121,23 @@ export class ServerAccount implements AccountSettings {
 			});
 			return { ...appPassword(made), secret: made.secret };
 		} catch (error) {
-			if (!(error instanceof ApiError)) return 'unreachable';
-			if (error.signedOut) this.session.expired();
-			const said = error.message.trim();
-			if (error.status === 429) return 'tooMany';
-			if (error.status === 400) return 'tooManyApps';
-			if (error.status === 403 && said === 'second factor needed') return 'codeNeeded';
-			if (error.status === 403 && said === 'log in again first') return 'loginAgain';
-			if (error.status === 403 && said === 'the code is wrong') return 'wrongCode';
-			if (error.status === 403 && said === 'the passkey is wrong') return 'wrongCode';
-			if (error.status === 403) return 'wrongPassword';
-			return 'unreachable';
+			if (error instanceof ApiError && error.status === 400) return 'tooManyApps';
+			return this.proofRefused(error);
 		}
+	}
+
+	/** Why a change that takes the owner's proof was refused. */
+	private proofRefused(error: unknown): Exclude<AppPasswordRefusal, 'tooManyApps'> {
+		if (!(error instanceof ApiError)) return 'unreachable';
+		if (error.signedOut) this.session.expired();
+		const said = error.message.trim();
+		if (error.status === 429) return 'tooMany';
+		if (error.status === 403 && said === 'second factor needed') return 'codeNeeded';
+		if (error.status === 403 && said === 'log in again first') return 'loginAgain';
+		if (error.status === 403 && said === 'the code is wrong') return 'wrongCode';
+		if (error.status === 403 && said === 'the passkey is wrong') return 'wrongCode';
+		if (error.status === 403) return 'wrongPassword';
+		return 'unreachable';
 	}
 
 	async revokeAppPassword(id: number): Promise<boolean> {
@@ -403,15 +409,21 @@ export class ServerAccount implements AccountSettings {
 		return { problem: 'unreachable' };
 	}
 
-	async invite(uses: number) {
+	async invite(
+		uses: number,
+		password: string,
+		code: string,
+		passkey?: PasskeyProof
+	): Promise<{ link: string } | InviteRefusal> {
 		try {
-			const made = await this.api.invite(uses);
+			const made = await this.api.invite({ uses, password, code: code.trim(), passkey });
 			// The link leads to this rueder's page, which reads the token from it.
 			return { link: `${location.origin}/#invite=${made.token}` };
 		} catch (error) {
-			if (error instanceof ApiError && error.status === 403) return 'none-left' as const;
-			this.signedOut(error);
-			return null;
+			if (error instanceof ApiError && error.message.trim() === 'no invitations left') {
+				return 'noneLeft';
+			}
+			return this.proofRefused(error);
 		}
 	}
 

@@ -365,7 +365,7 @@ export const api = {
 		call<Pending>('POST', '/email/resend', { username, password } satisfies Resend),
 
 	invites: () => call<Invites>('GET', '/invites'),
-	invite: (uses: number) => call<MadeInvite>('POST', '/invites', { uses } satisfies NewInvite),
+	invite: (body: NewInvite) => call<MadeInvite>('POST', '/invites', body),
 	revokeInvite: (id: number) => call<void>('DELETE', `/invites/${id}`),
 
 	tree: () => call<ApiTree>('GET', '/tree'),

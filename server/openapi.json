@@ -3588,7 +3588,7 @@
         "tags": [
           "Registration"
         ],
-        "summary": "Makes an invitation. An admin's is always made and counts in the admins' pool; a reader's takes from their quota.",
+        "summary": "Makes an invitation, once the owner showed that they are there: a link brings new accounts, which outlast the session, so a stolen session must not be enough for it. An admin's is always made and counts in the admins' pool; a reader's takes from their quota.",
         "operationId": "invite",
         "requestBody": {
           "content": {
@@ -3618,7 +3618,10 @@
             "description": "No valid session: log in first."
           },
           "403": {
-            "description": "The reader has no invitations left."
+            "description": "`no invitations left` for a reader; or the password, code or passkey of the account are wrong, `second factor needed`, or `log in again first` for an account without password and second factor in a session that is not young."
+          },
+          "429": {
+            "description": "Too many wrong tries; see `Retry-After`."
           }
         },
         "security": [
@@ -8034,7 +8037,7 @@
       },
       "NewInvite": {
         "type": "object",
-        "description": "What `POST /api/invites` reads. It answers with `MadeInvite`.",
+        "description": "What `POST /api/invites` reads: for how many accounts, and the owner's\nproof, the password and, where the second factor is on, a code; or a\npasskey instead of both. It answers with `MadeInvite`.",
         "properties": {
           "uses": {
             "type": [
@@ -8043,6 +8046,28 @@
             ],
             "format": "int32",
             "description": "For how many accounts the link is; one if left out."
+          },
+          "password": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "passkey": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PasskeyAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },

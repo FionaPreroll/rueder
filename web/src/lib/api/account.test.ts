@@ -32,20 +32,24 @@ describe('invitations', () => {
 		const { settings } = opened({ name: 'fiona', admin: true });
 		expect(await settings.invites()).toEqual({ invites: [], left: 3, days: 7 });
 
+		// Only with the owner's proof: a link brings accounts.
+		expect(await settings.invite(2, 'battery staple', '')).toBe('wrongPassword');
+		expect(server.invites).toEqual([]);
+
 		// The link leads to this rueder and is shown this once.
-		const made = await settings.invite(2);
+		const made = await settings.invite(2, 'correct horse', ' ');
 		expect(made).toEqual({ link: `${location.origin}/#invite=${server.invites[0].token}` });
 		expect(server.requests.at(-1)).toMatchObject({
 			method: 'POST',
 			path: '/invites',
-			body: { uses: 2 }
+			body: { uses: 2, password: 'correct horse', code: '' }
 		});
 		const list = await settings.invites();
 		expect(list).toMatchObject({ left: 1, invites: [{ max_uses: 2, uses: 0, usable: true }] });
 		expect(JSON.stringify(list)).not.toContain(server.invites[0].token);
 
 		// More than are left cannot be made, and taking one back gives its places back.
-		expect(await settings.invite(2)).toBe('none-left');
+		expect(await settings.invite(2, 'correct horse', '')).toBe('noneLeft');
 		expect(await settings.revokeInvite(list!.invites[0].id)).toBe(true);
 		expect(await settings.invites()).toMatchObject({ left: 3, invites: [{ usable: false }] });
 		expect(await settings.revokeInvite(4711)).toBe(false);
@@ -53,7 +57,9 @@ describe('invitations', () => {
 
 	it('have no quota for an admin', async () => {
 		const { settings } = opened({ name: 'fiona', admin: true });
-		expect(await settings.invite(50)).toMatchObject({ link: expect.stringContaining('#invite=') });
+		expect(await settings.invite(50, 'correct horse', '')).toMatchObject({
+			link: expect.stringContaining('#invite=')
+		});
 		const list = await settings.invites();
 		expect(list?.left).toBeUndefined();
 	});
@@ -62,7 +68,7 @@ describe('invitations', () => {
 		const { settings } = opened({ name: 'fiona', admin: true });
 		server.down = true;
 		expect(await settings.invites()).toBeNull();
-		expect(await settings.invite(1)).toBeNull();
+		expect(await settings.invite(1, 'correct horse', '')).toBe('unreachable');
 		expect(await settings.revokeInvite(1)).toBe(false);
 	});
 });

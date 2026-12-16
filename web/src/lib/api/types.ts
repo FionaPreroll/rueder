@@ -675,13 +675,18 @@ export type Invites = {
 };
 
 /**
- * What `POST /api/invites` reads. It answers with `MadeInvite`.
+ * What `POST /api/invites` reads: for how many accounts, and the owner's
+ * proof, the password and, where the second factor is on, a code; or a
+ * passkey instead of both. It answers with `MadeInvite`.
  */
 export type NewInvite = {
 	/**
 	 * For how many accounts the link is; one if left out.
 	 */
 	uses?: number,
+	password?: string,
+	code?: string,
+	passkey?: PasskeyAnswer,
 };
 
 /**

@@ -29,6 +29,7 @@ const stranger = async (browser: Browser) => {
 /** Makes a link in the settings and returns it. */
 async function makeLink(page: Page) {
 	const dialog = await accountSettings(page, 'Invitations');
+	await dialog.getByLabel('Your password').fill(PASSWORD);
 	await dialog.getByRole('button', { name: 'Make a link' }).click();
 	const link = await dialog.getByLabel('The link, to pass on now').inputValue();
 	expect(link).toMatch(/^http:\/\/localhost:3210\/#invite=[\w-]{43}$/);
