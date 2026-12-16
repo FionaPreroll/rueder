@@ -466,15 +466,16 @@ jobs:
         run: echo "at=$(TZ=UTC git show --no-patch --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=%cd HEAD)" >> "$GITHUB_OUTPUT"
       # Images of Docker Hub (the base images, BuildKit, PostgreSQL and the
       # registry below) come through Google's copy of Docker Hub, which turns
-      # away no runner as Docker Hub at times does; Docker falls back to
-      # Docker Hub itself where the copy fails. The digests are the same.
+      # away no runner as Docker Hub at times does. The digests are the same.
+      # PostgreSQL and the registry are pulled from there and named as
+      # compose.yaml and the rehearsal below name them, so that Docker finds
+      # them and asks Docker Hub for nothing.
       - name: Pull from Docker Hub through mirror.gcr.io
         run: |
-          daemon=/etc/docker/daemon.json
-          sudo touch "$daemon"
-          sudo jq -s '(.[0] // {}) + {"registry-mirrors": ["https://mirror.gcr.io"]}' "$daemon" > "$RUNNER_TEMP/daemon.json"
-          sudo mv "$RUNNER_TEMP/daemon.json" "$daemon"
-          sudo systemctl restart docker
+          for image in postgres:16 registry:3; do
+            docker pull "mirror.gcr.io/library/$image"
+            docker tag "mirror.gcr.io/library/$image" "$image"
+          done
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
         with:
           driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
