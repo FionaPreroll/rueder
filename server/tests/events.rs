@@ -811,6 +811,7 @@ fn a_fetch_tells_what_it_found() {
             new,
             updated,
             first_new,
+            held_back: 0,
         })
     };
     let works = ServerEvent::Feed {

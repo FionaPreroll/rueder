@@ -307,6 +307,13 @@ pub async fn fetch_feed(
 
     let mut tx = db.begin().await?;
     let stored = feeds::store(&mut tx, feed_id, &parsed.articles).await?;
+    if stored.held_back > 0 {
+        tracing::info!(
+            feed_id,
+            held_back = stored.held_back,
+            "a feed brought more new articles than a day takes"
+        );
+    }
     // The readers' filter rules see new articles before the readers do.
     if let Some(first) = stored.first_new {
         filters::apply_new(&mut tx, feed_id, first).await?;

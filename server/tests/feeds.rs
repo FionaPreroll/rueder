@@ -9,7 +9,7 @@ use rueder::{
     feeds::{self, MAX_AMPERSANDS, MAX_ARTICLES, MAX_CONTENT, MAX_ELEMENTS, Stored},
 };
 use sqlx::PgPool;
-use time::{OffsetDateTime, macros::datetime};
+use time::{Duration, OffsetDateTime, macros::datetime};
 
 const NOW: OffsetDateTime = datetime!(2026-11-10 12:00 UTC);
 
@@ -425,7 +425,8 @@ async fn a_fetch_adds_what_is_new_and_nothing_twice(db: PgPool) {
         Stored {
             new: 2,
             updated: 0,
-            first_new: Some(1)
+            first_new: Some(1),
+            held_back: 0
         }
     );
 
@@ -450,7 +451,8 @@ async fn a_fetch_adds_what_is_new_and_nothing_twice(db: PgPool) {
         Stored {
             new: 1,
             updated: 0,
-            first_new: Some(3)
+            first_new: Some(3),
+            held_back: 0
         }
     );
 
@@ -466,6 +468,46 @@ async fn a_fetch_adds_what_is_new_and_nothing_twice(db: PgPool) {
         .map(|item| (item.seq, item.title.as_str(), item.version))
         .collect();
     assert_eq!(titles, [(3, "Third", 1), (2, "Second", 1), (1, "First", 1)]);
+}
+
+#[sqlx::test]
+async fn a_feed_brings_only_so_many_new_articles_a_day(db: PgPool) {
+    let (_, feed) = common::reader(&db, "ada", 0).await;
+    let store = async |from: usize, at: OffsetDateTime| {
+        let ids: Vec<String> = (from..from + feeds::MAX_ARTICLES)
+            .map(|n| n.to_string())
+            .collect();
+        let entries: Vec<_> = ids
+            .iter()
+            .map(|id| (id.as_str(), "Title", "Text"))
+            .collect();
+        let parsed = feeds::parse(
+            &rss(&entries),
+            "https://example.org/feed.xml",
+            at,
+            &Rules::built_in().unwrap(),
+        )
+        .unwrap();
+        let mut tx = db.begin().await.unwrap();
+        let stored = feeds::store(&mut tx, feed, &parsed.articles).await.unwrap();
+        tx.commit().await.unwrap();
+        stored
+    };
+    let per_day = usize::try_from(feeds::MAX_NEW_PER_DAY).unwrap();
+    let mut taken = 0;
+    for round in 0..per_day / feeds::MAX_ARTICLES {
+        let stored = store(round * feeds::MAX_ARTICLES, NOW).await;
+        assert_eq!((stored.new, stored.held_back), (feeds::MAX_ARTICLES, 0));
+        taken += stored.new;
+    }
+    assert_eq!(taken, per_day);
+    // The day is full.
+    let stored = store(per_day, NOW + Duration::hours(23)).await;
+    assert_eq!((stored.new, stored.held_back), (0, feeds::MAX_ARTICLES));
+    // A day later what the feed still lists comes after all, in its order.
+    let stored = store(per_day, NOW + Duration::hours(24) + Duration::seconds(1)).await;
+    assert_eq!((stored.new, stored.held_back), (feeds::MAX_ARTICLES, 0));
+    assert_eq!(stored.first_new, Some(i32::try_from(per_day).unwrap() + 1));
 }
 
 #[sqlx::test]
@@ -491,7 +533,8 @@ async fn a_changed_text_is_a_new_version_and_a_reflowed_one_is_not(db: PgPool) {
         Stored {
             new: 0,
             updated: 1,
-            first_new: None
+            first_new: None,
+            held_back: 0
         }
     );
     let opened = articles::open(&db, account, feed, 1)

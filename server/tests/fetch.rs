@@ -156,7 +156,8 @@ async fn a_fetch_stores_the_articles_and_the_next_one_asks_whether_anything_chan
         Outcome::Fetched(Stored {
             new: 2,
             updated: 0,
-            first_new: Some(1)
+            first_new: Some(1),
+            held_back: 0
         })
     );
     let state = row(&db, feed).await;
@@ -199,7 +200,8 @@ async fn a_fetch_stores_the_articles_and_the_next_one_asks_whether_anything_chan
         Outcome::Fetched(Stored {
             new: 1,
             updated: 1,
-            first_new: Some(3)
+            first_new: Some(3),
+            held_back: 0
         })
     );
 }
