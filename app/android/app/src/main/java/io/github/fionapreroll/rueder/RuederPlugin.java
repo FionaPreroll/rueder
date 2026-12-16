@@ -28,9 +28,14 @@ public class RuederPlugin extends Plugin {
     /** The most of its answer that is read. */
     static final int MAX_WAYS = 16 * 1024;
 
+    /**
+     * Whether the start page asks. The WebView itself gives Capacitor's bridge to
+     * the start page's origin alone (WEB_MESSAGE_LISTENER), and the app runs in
+     * no WebView without that (ServerClient.safe). Asking which page is shown
+     * instead would race with the WebView's report of a new page.
+     */
     private boolean fromStartPage(PluginCall call) {
-        MainActivity activity = (MainActivity) getActivity();
-        if (activity.client() != null && activity.client().showsStartPage()) return true;
+        if (ServerClient.safe()) return true;
         call.reject("only the app's start page may ask this");
         return false;
     }

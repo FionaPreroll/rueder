@@ -118,21 +118,26 @@ adb shell "am force-stop $PKG"
 # ===================== AN1, AN2, X3: the server page ===================
 # One start of the app for each step of pages/server.html.
 for step in $steps; do
-	curlp "/_arm?step=$step" >/dev/null
-	seed false
-	launch
-	# The page reports its step, then runs it a second later: wait for both.
-	for _ in 1 2 3 4; do
-		curlp /_collected | grep -q "\"step\":\"$step\"" && break
-		sleep 5
+	for attempt in 1 2; do
+		curlp "/_arm?step=$step" >/dev/null
+		seed false
+		launch
+		# The page reports its step, then runs it a second later: wait for both.
+		for _ in 1 2 3 4; do
+			curlp /_collected | grep -q "\"step\":\"$step\"" && break
+			sleep 5
+		done
+		sleep 4
+		focus="$(front)"
+		reports="$(curlp /_collected)"
+		seen="$(curlp /_seen)"
+		echo "$reports" > "$RESULTS/$step-reports.json"
+		echo "$seen" > "$RESULTS/$step-seen.json"
+		adb logcat -d > "$RESULTS/$step-logcat.txt" 2>/dev/null
+		# The emulator's Play services sometimes die and take the app with them.
+		grep -q "Killing .*$PKG.*dying proc" "$RESULTS/$step-logcat.txt" || break
+		note "$step: Android killed the app with a dying process of its own; once more"
 	done
-	sleep 4
-	focus="$(front)"
-	reports="$(curlp /_collected)"
-	seen="$(curlp /_seen)"
-	echo "$reports" > "$RESULTS/$step-reports.json"
-	echo "$seen" > "$RESULTS/$step-seen.json"
-	adb logcat -d > "$RESULTS/$step-logcat.txt" 2>/dev/null
 	note "$step: in front '$focus'; other site got $(echo "$seen" | grep -o '"path"' | wc -l) requests"
 	if grep -q 'FATAL EXCEPTION' "$RESULTS/$step-logcat.txt"; then
 		grep -A25 'FATAL EXCEPTION' "$RESULTS/$step-logcat.txt" | head -40

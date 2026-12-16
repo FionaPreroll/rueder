@@ -1,6 +1,5 @@
 package io.github.fionapreroll.rueder;
 
-import android.graphics.Bitmap;
 import android.net.Uri;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -19,8 +18,6 @@ import com.getcapacitor.BridgeWebViewClient;
  */
 class ServerClient extends BridgeWebViewClient {
     private final Bridge bridge;
-    /** The page shown now, for the plugin to tell its own page from the server's. */
-    private volatile String shown = "";
     /** The start page in the back history goes once the server's page is there. */
     private boolean forgetStart;
 
@@ -36,11 +33,6 @@ class ServerClient extends BridgeWebViewClient {
      */
     static boolean safe() {
         return WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER);
-    }
-
-    /** Whether the start page is what is shown. */
-    boolean showsStartPage() {
-        return shown.startsWith(bridge.getLocalUrl() + "/");
     }
 
     /** Opens the server, and forgets the start page once it is there. */
@@ -66,12 +58,6 @@ class ServerClient extends BridgeWebViewClient {
                 // The start page stays; mail, phone and the like go where Android sends them.
                 return super.shouldOverrideUrlLoading(view, request);
         }
-    }
-
-    @Override
-    public void onPageStarted(WebView view, String url, Bitmap favicon) {
-        shown = url == null ? "" : url;
-        super.onPageStarted(view, url, favicon);
     }
 
     @Override
