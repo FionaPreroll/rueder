@@ -469,12 +469,19 @@ jobs:
       # away no runner as Docker Hub at times does. The digests are the same.
       # PostgreSQL and the registry are pulled from there and named as
       # compose.yaml and the rehearsal below name them, so that Docker finds
-      # them and asks Docker Hub for nothing.
+      # them and asks Docker Hub for nothing. The copy, too, does not always
+      # answer at once: three tries, then Docker Hub itself.
       - name: Pull from Docker Hub through mirror.gcr.io
         run: |
           for image in postgres:16 registry:3; do
-            docker pull "mirror.gcr.io/library/$image"
-            docker tag "mirror.gcr.io/library/$image" "$image"
+            for try in 1 2 3; do
+              if docker pull "mirror.gcr.io/library/$image"; then
+                docker tag "mirror.gcr.io/library/$image" "$image"
+                continue 2
+              fi
+              sleep $((try * 10))
+            done
+            docker pull "$image"
           done
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
         with:
