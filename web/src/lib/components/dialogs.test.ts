@@ -1808,7 +1808,13 @@ describe('Apps in the account settings', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Done' }));
 		expect(await screen.findByText('Read You')).toBeInTheDocument();
 		expect(screen.getByText(/^last used/)).toBeInTheDocument();
+		// Revoking asks first, as it logs the app out for good.
 		await userEvent.click(screen.getByRole('button', { name: 'Revoke the app password Read You' }));
+		expect(screen.getByRole('alert')).toHaveTextContent('Revoke the app password “Read You”?');
+		await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+		expect(server.appPasswords.map((app) => app.name)).toEqual(['Read You']);
+		await userEvent.click(screen.getByRole('button', { name: 'Revoke the app password Read You' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Revoke' }));
 		expect(await screen.findByText('No app is set up yet.')).toBeInTheDocument();
 		expect(server.appPasswords).toEqual([]);
 	});

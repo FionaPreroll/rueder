@@ -573,6 +573,9 @@ const ptBR: Messages = {
 			unused: 'ainda não usado',
 			revoke: 'Revogar',
 			revokeName: (name) => `Revogar a senha de app ${name}`,
+			revokeTitle: 'Revogar a senha de app?',
+			revokeText: (name) =>
+				`Revogar a senha de app “${name}”? O app não poderá mais entrar com ela.`,
 			add: 'Configurar um app',
 			full: (max) =>
 				`Uma conta tem no máximo ${n(max)} senhas de app. Revogue uma para configurar outro app.`,
@@ -826,6 +829,9 @@ const ptBR: Messages = {
 		color: 'Cor',
 		colors: ['Vermelho', 'Laranja', 'Amarelo', 'Verde', 'Turquesa', 'Azul', 'Roxo', 'Cinza'],
 		remove: 'Excluir o marcador',
+		toRemove: 'Excluir o marcador …',
+		removeTitle: 'Excluir o marcador?',
+		removeText: (title) => `Excluir o marcador “${title}”? Ele some de todos os artigos que o têm.`,
 		show: 'Mostrar os marcadores',
 		hide: 'Ocultar os marcadores',
 		forArticle: 'Marcadores',

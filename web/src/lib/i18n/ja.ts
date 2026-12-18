@@ -563,6 +563,9 @@ const ja: Messages = {
 			unused: 'まだ使われていません',
 			revoke: '取り消す',
 			revokeName: (name) => `アプリパスワード「${name}」を取り消す`,
+			revokeTitle: 'アプリパスワードを取り消しますか？',
+			revokeText: (name) =>
+				`アプリパスワード「${name}」を取り消しますか？このアプリはこのパスワードでログインできなくなります。`,
 			add: 'アプリを設定',
 			full: (max) =>
 				`アプリパスワードは 1 アカウントにつき最大 ${n(max)} 個です。別のアプリを設定するには、1 つ取り消してください。`,
@@ -811,6 +814,10 @@ const ja: Messages = {
 		color: '色',
 		colors: ['赤', 'オレンジ', '黄', '緑', '青緑', '青', '紫', 'グレー'],
 		remove: 'ラベルを削除',
+		toRemove: 'ラベルを削除…',
+		removeTitle: 'ラベルを削除しますか？',
+		removeText: (title) =>
+			`ラベル「${title}」を削除しますか？このラベルが付いたすべての記事から外れます。`,
 		show: 'ラベルを表示',
 		hide: 'ラベルを隠す',
 		forArticle: 'ラベル',

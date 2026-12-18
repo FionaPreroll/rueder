@@ -565,6 +565,9 @@ const tr: Messages = {
 			unused: 'henüz kullanılmadı',
 			revoke: 'İptal et',
 			revokeName: (name) => `Uygulama parolasını iptal et: ${name}`,
+			revokeTitle: 'Uygulama parolası iptal edilsin mi?',
+			revokeText: (name) =>
+				`“${name}” uygulama parolası iptal edilsin mi? Uygulama artık bu parolayla oturum açamaz.`,
 			add: 'Uygulama kur',
 			full: (max) =>
 				`Bir hesabın en fazla ${n(max)} uygulama parolası olabilir. Başka bir uygulama kurmak için birini iptal edin.`,
@@ -815,6 +818,10 @@ const tr: Messages = {
 		color: 'Renk',
 		colors: ['Kırmızı', 'Turuncu', 'Sarı', 'Yeşil', 'Turkuaz', 'Mavi', 'Mor', 'Gri'],
 		remove: 'Etiketi sil',
+		toRemove: 'Etiketi sil …',
+		removeTitle: 'Etiket silinsin mi?',
+		removeText: (title) =>
+			`“${title}” etiketi silinsin mi? Bu etiketi taşıyan tüm makalelerden kalkar.`,
 		show: 'Etiketleri göster',
 		hide: 'Etiketleri gizle',
 		forArticle: 'Etiketler',

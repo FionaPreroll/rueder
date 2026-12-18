@@ -572,6 +572,9 @@ const es: Messages = {
 			unused: 'aún sin usar',
 			revoke: 'Revocar',
 			revokeName: (name) => `Revocar la contraseña de app ${name}`,
+			revokeTitle: '¿Revocar la contraseña de app?',
+			revokeText: (name) =>
+				`¿Revocar la contraseña de app “${name}”? La app ya no podrá iniciar sesión con ella.`,
 			add: 'Configurar una app',
 			full: (max) =>
 				`Una cuenta tiene como máximo ${n(max)} contraseñas de app. Revoca una para configurar otra app.`,
@@ -826,6 +829,10 @@ const es: Messages = {
 		color: 'Color',
 		colors: ['Rojo', 'Naranja', 'Amarillo', 'Verde', 'Turquesa', 'Azul', 'Morado', 'Gris'],
 		remove: 'Eliminar la etiqueta',
+		toRemove: 'Eliminar la etiqueta …',
+		removeTitle: '¿Eliminar la etiqueta?',
+		removeText: (title) =>
+			`¿Eliminar la etiqueta “${title}”? Desaparece de todos los artículos que la llevan.`,
 		show: 'Mostrar las etiquetas',
 		hide: 'Ocultar las etiquetas',
 		forArticle: 'Etiquetas',

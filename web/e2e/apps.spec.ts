@@ -79,6 +79,7 @@ test('an app is set up in the settings, syncs, and stops when revoked', async ({
 	// Revoked: the app is out, and so are its images.
 	await dialog.getByRole('button', { name: 'Done' }).click();
 	await dialog.getByRole('button', { name: 'Revoke the app password NetNewsWire' }).click();
+	await dialog.getByRole('button', { name: 'Revoke', exact: true }).click();
 	await expect(dialog.getByText('No app is set up yet.')).toBeVisible();
 	expect((await fetch(`${api}/user-info`, { headers })).status).toBe(401);
 	expect((await fetch(image)).status).toBe(404);

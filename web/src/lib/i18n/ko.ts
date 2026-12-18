@@ -552,6 +552,9 @@ const ko: Messages = {
 			unused: '아직 사용하지 않음',
 			revoke: '취소',
 			revokeName: (name) => `‘${name}’ 앱 비밀번호 취소`,
+			revokeTitle: '앱 비밀번호를 취소할까요?',
+			revokeText: (name) =>
+				`‘${name}’ 앱 비밀번호를 취소할까요? 앱이 이 비밀번호로 더 이상 로그인할 수 없습니다.`,
 			add: '앱 설정',
 			full: (max) =>
 				`계정마다 앱 비밀번호는 최대 ${n(max)}개입니다. 다른 앱을 설정하려면 하나를 취소하세요.`,
@@ -799,6 +802,9 @@ const ko: Messages = {
 		color: '색',
 		colors: ['빨강', '주황', '노랑', '초록', '청록', '파랑', '보라', '회색'],
 		remove: '라벨 삭제',
+		toRemove: '라벨 삭제 …',
+		removeTitle: '라벨을 삭제할까요?',
+		removeText: (title) => `‘${title}’ 라벨을 삭제할까요? 이 라벨이 붙은 모든 글에서 사라집니다.`,
 		show: '라벨 보이기',
 		hide: '라벨 숨기기',
 		forArticle: '라벨',
