@@ -885,8 +885,13 @@ impl Reader {
             .await
             .unwrap();
         assert_eq!(open.status(), StatusCode::OK);
-        let hello = open.chunk().await.unwrap().unwrap();
-        assert!(String::from_utf8_lossy(&hello).contains("hello"));
+        // Read until the greeting: what comes before it, such as `retry`, may
+        // come in a piece of its own.
+        let mut read = String::new();
+        while !read.contains("hello") {
+            let chunk = open.chunk().await.unwrap().expect("a greeting");
+            read.push_str(&String::from_utf8_lossy(&chunk));
+        }
         open
     }
 
