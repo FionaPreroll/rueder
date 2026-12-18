@@ -35,6 +35,7 @@ const de: Messages = {
 		feedNameHint: 'Leer für den eigenen Namen des Feeds',
 		renameFeed: 'Umbenennen',
 		unsubscribe: 'Abbestellen',
+		toUnsubscribe: 'Abbestellen …',
 		reportFeed: 'Feed melden …',
 		feedInfo: 'Feed-Infos …',
 		feedActions: (title) => `Aktionen für den Feed ${title}`,

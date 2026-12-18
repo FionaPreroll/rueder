@@ -42,6 +42,7 @@ const it: Messages = {
 		feedNameHint: 'Vuoto per il nome proprio del feed',
 		renameFeed: 'Rinomina',
 		unsubscribe: 'Annulla iscrizione',
+		toUnsubscribe: 'Annulla iscrizione …',
 		reportFeed: 'Segnala il feed …',
 		feedInfo: 'Informazioni sul feed …',
 		feedActions: (title) => `Azioni per il feed ${title}`,

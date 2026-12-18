@@ -309,7 +309,7 @@
 		</div>
 		<div class="flex shrink-0 items-center gap-x-4">
 			<Menu
-				class="inline-flex cursor-pointer items-center hover:text-ink"
+				class="inline-flex size-6 cursor-pointer items-center justify-center rounded hover:bg-hover hover:text-ink"
 				align="end"
 				label={m.list.articleActions}
 			>

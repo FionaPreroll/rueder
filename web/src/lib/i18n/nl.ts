@@ -41,6 +41,7 @@ const nl: Messages = {
 		feedNameHint: 'Leeg voor de eigen naam van de feed',
 		renameFeed: 'Naam wijzigen',
 		unsubscribe: 'Abonnement opzeggen',
+		toUnsubscribe: 'Abonnement opzeggen …',
 		reportFeed: 'Feed melden …',
 		feedInfo: 'Feedinformatie …',
 		feedActions: (title) => `Acties voor de feed ${title}`,

@@ -41,6 +41,7 @@ const ja: Messages = {
 		feedNameHint: '空欄にするとフィード自身の名前になります',
 		renameFeed: '名前を変更',
 		unsubscribe: '購読を解除',
+		toUnsubscribe: '購読を解除…',
 		reportFeed: 'フィードを報告…',
 		feedInfo: 'フィードの情報…',
 		feedActions: (title) => `フィード「${title}」の操作`,

@@ -42,6 +42,7 @@ const es: Messages = {
 		feedNameHint: 'Vacío para usar el nombre propio del feed',
 		renameFeed: 'Cambiar nombre',
 		unsubscribe: 'Cancelar la suscripción',
+		toUnsubscribe: 'Cancelar la suscripción …',
 		reportFeed: 'Denunciar el feed …',
 		feedInfo: 'Información del feed …',
 		feedActions: (title) => `Acciones del feed ${title}`,

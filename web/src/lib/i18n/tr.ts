@@ -41,6 +41,7 @@ const tr: Messages = {
 		feedNameHint: 'Akışın kendi adı için boş bırakın',
 		renameFeed: 'Yeniden adlandır',
 		unsubscribe: 'Abonelikten çık',
+		toUnsubscribe: 'Abonelikten çık …',
 		reportFeed: 'Akışı bildir …',
 		feedInfo: 'Akış bilgileri …',
 		feedActions: (title) => `Akış işlemleri: ${title}`,

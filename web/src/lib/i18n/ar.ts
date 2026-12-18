@@ -82,6 +82,7 @@ const ar: Messages = {
 		feedNameHint: 'إن بقي فارغًا، يُستخدم اسم الخلاصة نفسها',
 		renameFeed: 'إعادة التسمية',
 		unsubscribe: 'إلغاء الاشتراك',
+		toUnsubscribe: 'إلغاء الاشتراك…',
 		reportFeed: 'الإبلاغ عن الخلاصة…',
 		feedInfo: 'معلومات الخلاصة…',
 		feedActions: (title) => `إجراءات الخلاصة ${iso(title)}`,

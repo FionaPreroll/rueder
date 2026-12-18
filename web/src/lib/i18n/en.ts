@@ -38,6 +38,7 @@ const en = {
 		feedNameHint: 'Empty for the feed’s own name',
 		renameFeed: 'Rename',
 		unsubscribe: 'Unsubscribe',
+		toUnsubscribe: 'Unsubscribe …',
 		reportFeed: 'Report the feed …',
 		feedInfo: 'Feed info …',
 		feedActions: (title: string) => `Actions for the feed ${title}`,
