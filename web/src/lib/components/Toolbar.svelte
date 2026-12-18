@@ -34,8 +34,16 @@
 		{#if reader.stream.kind !== 'unread'}
 			<hr class="my-1 border-line" />
 		{/if}
-		{@render option(m.toolbar.newestFirst, reader.newestFirst, () => (reader.newestFirst = true))}
-		{@render option(m.toolbar.oldestFirst, !reader.newestFirst, () => (reader.newestFirst = false))}
+		{@render option(
+			m.toolbar.newestFirst,
+			settings.newestFirst,
+			() => (settings.newestFirst = true)
+		)}
+		{@render option(
+			m.toolbar.oldestFirst,
+			!settings.newestFirst,
+			() => (settings.newestFirst = false)
+		)}
 	{/if}
 {/snippet}
 
@@ -109,7 +117,7 @@
 			{#snippet button()}
 				{shown}
 				<!-- The order shows only when it is not the usual one. -->
-				{#if !reader.newestFirst}
+				{#if !settings.newestFirst}
 					<span aria-hidden="true">·</span>
 					{m.toolbar.oldestFirst}
 				{/if}

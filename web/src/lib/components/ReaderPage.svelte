@@ -111,15 +111,22 @@
 	// The page is made anew for another reader, so the first one is the one.
 	const kept = untrack(() => {
 		const view = openView(reader.account?.name ?? '');
-		if (view && view.stream.kind !== 'home') reader.resume({ ...view, wanted: view.list.ids });
+		if (view && view.stream.kind !== 'home') {
+			reader.resume({ ...view, newestFirst: settings.newestFirst, wanted: view.list.ids });
+		}
 		return view;
+	});
+
+	// The order of the lists is a setting, kept with the account.
+	$effect(() => {
+		const newest = settings.newestFirst;
+		untrack(() => (reader.newestFirst = newest));
 	});
 
 	$effect(() => {
 		const now = {
 			stream: reader.stream,
 			unreadOnly: reader.unreadOnly,
-			newestFirst: reader.newestFirst,
 			cursor: reader.cursor,
 			open: reader.open
 		};

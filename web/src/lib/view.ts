@@ -36,7 +36,6 @@ export interface ListSpot {
 export interface View {
 	stream: Stream;
 	unreadOnly: boolean;
-	newestFirst: boolean;
 	cursor: string | null;
 	open: string | null;
 	/** How far the sidebar was scrolled, in pixels. */
@@ -49,7 +48,6 @@ export interface View {
 const blank = (): View => ({
 	stream: { kind: 'home' },
 	unreadOnly: false,
-	newestFirst: true,
 	cursor: null,
 	open: null,
 	sidebar: 0,
@@ -113,7 +111,6 @@ export function parseView(stored: string | null, account: string): View | null {
 	return {
 		stream,
 		unreadOnly: kept.unreadOnly === true,
-		newestFirst: kept.newestFirst !== false,
 		cursor: isId(kept.cursor) ? kept.cursor : null,
 		open: isId(kept.open) ? kept.open : null,
 		sidebar: pixels(kept.sidebar),

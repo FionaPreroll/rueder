@@ -56,6 +56,8 @@ export interface Settings {
 	sidebarWidth: number;
 	/** How wide the list is beside an article, in pixels (see `widths`). */
 	listWidth: number;
+	/** The newest articles at the top of a list, or the oldest. */
+	newestFirst: boolean;
 	markOnScroll: boolean;
 	teasers: boolean;
 	/** Keep the screen on while the page is in sight (see wakelock.ts). */
@@ -73,6 +75,7 @@ export const defaults: Settings = {
 	counters: 'parens',
 	language: 'auto',
 	view: 'list',
+	newestFirst: true,
 	sidebarSide: 'start',
 	sidebarWidth: widths.sidebar.default,
 	listWidth: widths.list.default,
@@ -97,10 +100,10 @@ export const perDevice = [
 
 /**
  * The settings an open tab keeps when another tab or device changes them: one tab
- * may show three panes while another shows the magazine. They go to the account
- * all the same, and a tab that opens starts with the account's.
+ * may show three panes while another shows the magazine, or the oldest first. They
+ * go to the account all the same, and a tab that opens starts with the account's.
  */
-export const perTab = ['view'] as const satisfies readonly (keyof Settings)[];
+export const perTab = ['view', 'newestFirst'] as const satisfies readonly (keyof Settings)[];
 
 /** The settings as the account keeps them: without those of the device. */
 export function forAccount(settings: Settings): Partial<Settings> {
