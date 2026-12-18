@@ -1225,13 +1225,15 @@ async fn serve(db: PgPool, problems: Arc<Problems>, sizes: Sizes) -> anyhow::Res
 const HOUR: Duration = Duration::from_secs(60 * 60);
 
 /// Runs `task` with a copy of `with` every `period` for as long as the
-/// server runs, the first time at once or after the first period. Each task
-/// says in the log what went wrong; the next time runs all the same.
+/// server runs, the first time at once or after the first period. Each run is
+/// a task of its own, and the next waits for it: a run that panics costs only
+/// that run, and two never overlap. Each task says in the log what went wrong;
+/// the next time runs all the same.
 fn periodically<T, F, Fut>(period: Duration, at_once: bool, with: T, task: F)
 where
     T: Clone + Send + 'static,
     F: Fn(T) -> Fut + Send + 'static,
-    Fut: std::future::Future<Output = ()> + Send,
+    Fut: std::future::Future<Output = ()> + Send + 'static,
 {
     tokio::spawn(async move {
         let mut every = tokio::time::interval(period);
@@ -1240,7 +1242,9 @@ where
         }
         loop {
             every.tick().await;
-            task(with.clone()).await;
+            if let Err(err) = tokio::spawn(task(with.clone())).await {
+                tracing::error!("a task that runs every {period:?}: {err}");
+            }
         }
     });
 }
@@ -1251,5 +1255,80 @@ async fn shutdown() {
     tokio::select! {
         _ = tokio::signal::ctrl_c() => {}
         _ = terminate.recv() => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, AtomicUsize, Ordering},
+    };
+
+    use super::*;
+
+    /// Long enough that a busy machine keeps to it.
+    const PERIOD: Duration = Duration::from_millis(300);
+
+    #[derive(Clone, Default)]
+    struct Runs {
+        started: Arc<AtomicUsize>,
+        running: Arc<AtomicUsize>,
+        overlapped: Arc<AtomicBool>,
+    }
+
+    impl Runs {
+        fn started(&self) -> usize {
+            self.started.load(Ordering::SeqCst)
+        }
+    }
+
+    /// Runs that take `takes`, of which the first panics if `first_fails`.
+    fn start(at_once: bool, takes: Duration, first_fails: bool) -> Runs {
+        let runs = Runs::default();
+        periodically(
+            PERIOD,
+            at_once,
+            runs.clone(),
+            move |runs: Runs| async move {
+                let run = runs.started.fetch_add(1, Ordering::SeqCst) + 1;
+                if runs.running.fetch_add(1, Ordering::SeqCst) > 0 {
+                    runs.overlapped.store(true, Ordering::SeqCst);
+                }
+                tokio::time::sleep(takes).await;
+                runs.running.fetch_sub(1, Ordering::SeqCst);
+                assert!(!first_fails || run != 1, "the first run fails");
+            },
+        );
+        runs
+    }
+
+    #[tokio::test]
+    async fn a_run_that_panics_costs_only_that_run() {
+        let runs = start(true, Duration::ZERO, true);
+        tokio::time::sleep(PERIOD / 2).await;
+        assert_eq!(runs.started(), 1, "the first run is at once");
+        // The next one comes on time, after the first panicked.
+        tokio::time::sleep(PERIOD).await;
+        assert_eq!(runs.started(), 2);
+        tokio::time::sleep(PERIOD).await;
+        assert_eq!(runs.started(), 3);
+    }
+
+    #[tokio::test]
+    async fn the_first_run_can_wait_for_the_first_period() {
+        let runs = start(false, Duration::ZERO, false);
+        tokio::time::sleep(PERIOD / 2).await;
+        assert_eq!(runs.started(), 0);
+        tokio::time::sleep(PERIOD).await;
+        assert_eq!(runs.started(), 1);
+    }
+
+    #[tokio::test]
+    async fn runs_that_take_longer_than_the_period_do_not_overlap() {
+        let runs = start(true, PERIOD * 2, false);
+        tokio::time::sleep(PERIOD * 6).await;
+        assert!(runs.started() >= 2, "{}", runs.started());
+        assert!(!runs.overlapped.load(Ordering::SeqCst));
     }
 }
