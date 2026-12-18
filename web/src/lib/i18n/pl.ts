@@ -49,6 +49,8 @@ const pl: Messages = {
 		renameFeed: 'Zmień nazwę',
 		unsubscribe: 'Anuluj subskrypcję',
 		toUnsubscribe: 'Anuluj subskrypcję …',
+		toMove: 'Przenieś …',
+		moveTitle: (title) => `Przenieś „${title}” do`,
 		reportFeed: 'Zgłoś kanał …',
 		feedInfo: 'Informacje o kanale …',
 		feedActions: (title) => `Działania dla kanału ${title}`,

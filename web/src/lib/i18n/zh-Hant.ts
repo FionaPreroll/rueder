@@ -43,6 +43,8 @@ const zhHant: Messages = {
 		renameFeed: '重新命名',
 		unsubscribe: '取消訂閱',
 		toUnsubscribe: '取消訂閱⋯',
+		toMove: '移動⋯',
+		moveTitle: (title) => `將「${title}」移動到`,
 		reportFeed: '檢舉訂閱源⋯',
 		feedInfo: '訂閱源資訊⋯',
 		feedActions: (title) => `訂閱源「${title}」的動作`,

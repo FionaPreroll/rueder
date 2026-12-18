@@ -240,6 +240,30 @@ describe('Sidebar', () => {
 		expect(row('feed-tagesbote')).toBeNull();
 	});
 
+	it('moves a feed into a folder and out of all of them through its menu', async () => {
+		const { reader } = setup();
+		const open = async () => {
+			await userEvent.click(screen.getByRole('button', { name: 'Actions for the feed Tagesbote' }));
+			await userEvent.click(screen.getByRole('menuitem', { name: 'Move …' }));
+			return screen.getByRole('dialog', { name: 'Move “Tagesbote” to' });
+		};
+		const folder = () => ancestorIds(reader.tree, 'feed-tagesbote').at(-1);
+		let dialog = await open();
+		// The folder it is in cannot be picked.
+		expect(within(dialog).getByRole('button', { name: 'Nachrichten' })).toBeDisabled();
+		await userEvent.click(within(dialog).getByRole('button', { name: 'Wissenschaft' }));
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(folder()).toBe('folder-science');
+
+		dialog = await open();
+		await userEvent.click(within(dialog).getByRole('button', { name: 'No folder' }));
+		expect(folder()).toBeUndefined();
+		expect(reader.tree.at(-1)?.id).toBe('feed-tagesbote');
+		// At the top already, there is no way further out.
+		dialog = await open();
+		expect(within(dialog).getByRole('button', { name: 'No folder' })).toBeDisabled();
+	});
+
 	it('shows what is known of a feed, for a message to the operator', async () => {
 		setup();
 		await userEvent.click(screen.getByRole('button', { name: 'Actions for the feed Tagesbote' }));

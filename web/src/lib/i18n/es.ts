@@ -43,6 +43,8 @@ const es: Messages = {
 		renameFeed: 'Cambiar nombre',
 		unsubscribe: 'Cancelar la suscripción',
 		toUnsubscribe: 'Cancelar la suscripción …',
+		toMove: 'Mover …',
+		moveTitle: (title) => `Mover “${title}” a`,
 		reportFeed: 'Denunciar el feed …',
 		feedInfo: 'Información del feed …',
 		feedActions: (title) => `Acciones del feed ${title}`,

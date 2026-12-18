@@ -83,6 +83,8 @@ const ar: Messages = {
 		renameFeed: 'إعادة التسمية',
 		unsubscribe: 'إلغاء الاشتراك',
 		toUnsubscribe: 'إلغاء الاشتراك…',
+		toMove: 'نقل…',
+		moveTitle: (title) => `نقل «${iso(title)}» إلى`,
 		reportFeed: 'الإبلاغ عن الخلاصة…',
 		feedInfo: 'معلومات الخلاصة…',
 		feedActions: (title) => `إجراءات الخلاصة ${iso(title)}`,

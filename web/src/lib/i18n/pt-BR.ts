@@ -43,6 +43,8 @@ const ptBR: Messages = {
 		renameFeed: 'Renomear',
 		unsubscribe: 'Cancelar assinatura',
 		toUnsubscribe: 'Cancelar assinatura …',
+		toMove: 'Mover …',
+		moveTitle: (title) => `Mover “${title}” para`,
 		reportFeed: 'Denunciar o feed …',
 		feedInfo: 'Informações do feed …',
 		feedActions: (title) => `Ações do feed ${title}`,

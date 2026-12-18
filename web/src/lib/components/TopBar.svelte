@@ -4,6 +4,7 @@
 	// is logged in. The menu of the account holds the account's own settings and
 	// logging out. With made-up data there are the demo's own switches instead of
 	// an account, and they lead to what a reader with an account finds in its menu.
+	import { MediaQuery } from 'svelte/reactivity';
 	import { tabsOf, type AccountSettings, type AppPasswordKeeper } from '#lib/account.ts';
 	import { APP_SETTINGS, inAndroidApp } from '#lib/app.ts';
 	import { install } from '#lib/install.svelte.ts';
@@ -42,6 +43,8 @@
 	const hasAccountSettings = $derived(tabsOf(reader, accountSettings, apps).length > 0);
 
 	let field = $state<HTMLInputElement>();
+	/** A phone's search field has room for one word of a hint only. */
+	const wide = new MediaQuery('(min-width: 40rem)', true);
 
 	/** Empties the search and leaves the reader in the field, to type anew. */
 	function clear() {
@@ -150,7 +153,7 @@
 				bind:this={field}
 				type="search"
 				class="h-8 w-full rounded border-line py-0 ps-8 pe-8 text-sm"
-				placeholder={m.nav.searchPlaceholder}
+				placeholder={wide.current ? m.nav.searchPlaceholder : m.nav.search}
 				value={reader.query}
 				oninput={(event) => search(event.currentTarget.value)}
 				onkeydown={(event) => event.key === 'Escape' && event.currentTarget.blur()}

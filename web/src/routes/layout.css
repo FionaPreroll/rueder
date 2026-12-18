@@ -299,6 +299,23 @@
 		@apply flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-start text-sm text-ink hover:bg-hover;
 	}
 
+	/* A row that scrolls sideways says at each edge whether more of it follows: a
+	   shade stays at the edge, and a patch of the ground, which scrolls with the
+	   row, covers it once the row is at its end. The same on both sides, so it
+	   holds for a page written from right to left. */
+	.more-sideways {
+		--shade: color-mix(in srgb, var(--color-ink) 20%, transparent);
+		background:
+			linear-gradient(to right, var(--color-paper) 50%, transparent) left / 2rem 100% no-repeat
+				local,
+			linear-gradient(to left, var(--color-paper) 50%, transparent) right / 2rem 100% no-repeat
+				local,
+			linear-gradient(to right, var(--shade), transparent) left 1px top 1px / 0.75rem
+				calc(100% - 2px) no-repeat scroll,
+			linear-gradient(to left, var(--shade), transparent) right 1px top 1px / 0.75rem
+				calc(100% - 2px) no-repeat scroll;
+	}
+
 	/* The text of an article: what the server's cleaner lets through, set for reading. */
 	.article-body {
 		font-family: var(--reader-font);

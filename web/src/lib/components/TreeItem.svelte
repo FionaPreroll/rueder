@@ -19,12 +19,15 @@
 	// A folder or a feed in the sidebar, with the folders and feeds inside it. Rows are
 	// sorted by dragging them (before, after or into a folder), or with Alt and the
 	// arrow keys. A feed dropped on the middle of another makes a new folder of both.
+	// The menu of a row moves it into a folder too, for where neither is at hand, as
+	// on a phone, where the menu's button is always in sight, as nothing hovers there.
 	// The drag state belongs to the sidebar and is bound through every row.
 	import { tick } from 'svelte';
 	import type { Reader } from '#lib/reader.ts';
 	import { m } from '#lib/i18n/index.ts';
 	import { failureText } from '#lib/failure-text.ts';
 	import type { TreeNode } from '#lib/model.ts';
+	import { ancestorIds, folderList } from '#lib/tree.ts';
 	import Counter from './Counter.svelte';
 	import Dialog from './Dialog.svelte';
 	import FeedIcon from './FeedIcon.svelte';
@@ -62,6 +65,17 @@
 	let unsubscribing = $state(false);
 	let reporting = $state(false);
 	let informing = $state(false);
+	let moving = $state(false);
+	/** The folder the row is in; undefined at the top. */
+	const parent = $derived(ancestorIds(reader.tree, node.id).at(-1));
+
+	/** Moves the row to the end of a folder, or to the end of the top without one. */
+	function moveTo(folder: string | null) {
+		moving = false;
+		const last = reader.tree.at(-1);
+		if (folder) reader.move(node.id, folder, 'inside');
+		else if (last) reader.move(node.id, last.id, 'after');
+	}
 
 	function pick() {
 		reader.show({ kind: node.kind, id: node.id });
@@ -246,7 +260,9 @@
 		{/if}
 
 		{#if node.kind === 'folder' && !renaming}
-			<div class="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+			<div
+				class="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
+			>
 				<Menu class="plain size-6" align="end" label={m.nav.folderActions(node.title)}>
 					{#snippet button()}
 						<Icon name="more" />
@@ -262,6 +278,9 @@
 					>
 						{m.nav.renameFolder}
 					</button>
+					<button type="button" role="menuitem" class="menu-item" onclick={() => (moving = true)}>
+						{m.nav.toMove}
+					</button>
 					<button
 						type="button"
 						role="menuitem"
@@ -273,7 +292,9 @@
 				</Menu>
 			</div>
 		{:else if node.kind === 'feed' && feed && !renaming}
-			<div class="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+			<div
+				class="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
+			>
 				<Menu class="plain size-6" align="end" label={m.nav.feedActions(feed.title)}>
 					{#snippet button()}
 						<Icon name="more" />
@@ -288,6 +309,9 @@
 						}}
 					>
 						{m.nav.renameFeed}
+					</button>
+					<button type="button" role="menuitem" class="menu-item" onclick={() => (moving = true)}>
+						{m.nav.toMove}
 					</button>
 					<button
 						type="button"
@@ -319,6 +343,37 @@
 			</div>
 		{/if}
 	</div>
+
+	{#if moving}
+		<Dialog title={m.nav.moveTitle(label)} onclose={() => (moving = false)}>
+			<ul class="text-sm">
+				<li>
+					<button
+						type="button"
+						class="menu-item disabled:cursor-default disabled:opacity-50"
+						disabled={parent === undefined}
+						onclick={() => moveTo(null)}
+					>
+						{m.subscribe.topLevel}
+					</button>
+				</li>
+				{#each folderList(reader.tree) as folder (folder.id)}
+					<li>
+						<button
+							type="button"
+							class="menu-item disabled:cursor-default disabled:opacity-50"
+							style:padding-inline-start="{0.75 + folder.depth * 1.25}rem"
+							disabled={folder.id === parent || !reader.canMove(node.id, folder.id, 'inside')}
+							onclick={() => moveTo(folder.id)}
+						>
+							<Icon name="folder" class="size-4 text-soft" />
+							<bdi class="truncate">{folder.title}</bdi>
+						</button>
+					</li>
+				{/each}
+			</ul>
+		</Dialog>
+	{/if}
 
 	{#if unsubscribing && feed}
 		<Dialog title={m.nav.unsubscribeTitle} onclose={() => (unsubscribing = false)}>

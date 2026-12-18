@@ -43,6 +43,8 @@ const zhHans: Messages = {
 		renameFeed: '重命名',
 		unsubscribe: '取消订阅',
 		toUnsubscribe: '取消订阅…',
+		toMove: '移动…',
+		moveTitle: (title) => `将“${title}”移动到`,
 		reportFeed: '举报订阅源…',
 		feedInfo: '订阅源信息…',
 		feedActions: (title) => `订阅源“${title}”的操作`,

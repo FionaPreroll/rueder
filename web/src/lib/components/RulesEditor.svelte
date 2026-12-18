@@ -146,7 +146,8 @@
 	<ul class="mt-1 divide-y divide-line rounded-md border border-line">
 		{#each group.rules as rule (rule.id)}
 			{@const hits = book.hitsOf(rule)}
-			<li class="flex items-center gap-3 px-3 py-2 text-sm">
+			<!-- On a phone the rule has the line to itself and wraps; what is done with it stands below. -->
+			<li class="flex flex-wrap items-center gap-x-3 px-3 py-2 text-sm">
 				<label class="flex cursor-pointer items-center gap-1.5" title={m.rules.on}>
 					<input
 						type="checkbox"
@@ -156,26 +157,33 @@
 					/>
 					<span class="sr-only">{m.rules.on}: {ruleText(rule)}</span>
 				</label>
-				<div class={['min-w-0 flex-1', !rule.enabled && 'text-soft']}>
-					<p class="truncate">{ruleText(rule)}</p>
+				<div
+					class={[
+						'min-w-0 flex-1 basis-[calc(100%-4.5rem)] sm:basis-0',
+						!rule.enabled && 'text-soft'
+					]}
+				>
+					<p class="wrap-anywhere sm:truncate">{ruleText(rule)}</p>
 					{#if hits !== null}<p class="text-xs text-soft">{m.rules.hits(hits)}</p>{/if}
 				</div>
-				<button
-					type="button"
-					class="plain px-2 py-1"
-					onclick={() => edit({ ...rule, scope: { ...rule.scope } })}
-				>
-					{m.common.edit}
-				</button>
-				<button
-					type="button"
-					class="plain size-7"
-					aria-label="{m.common.delete}: {ruleText(rule)}"
-					title={m.common.delete}
-					onclick={() => book.deleteRule(rule.id)}
-				>
-					<Icon name="close" />
-				</button>
+				<div class="ms-auto flex items-center gap-3">
+					<button
+						type="button"
+						class="plain px-2 py-1"
+						onclick={() => edit({ ...rule, scope: { ...rule.scope } })}
+					>
+						{m.common.edit}
+					</button>
+					<button
+						type="button"
+						class="plain size-7"
+						aria-label="{m.common.delete}: {ruleText(rule)}"
+						title={m.common.delete}
+						onclick={() => book.deleteRule(rule.id)}
+					>
+						<Icon name="close" />
+					</button>
+				</div>
 			</li>
 		{/each}
 	</ul>
