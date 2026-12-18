@@ -33,7 +33,7 @@ Fachliche Entscheidungen trifft Fiona. Die [Detailfragen](plan.md#detailfragen) 
 | 2 Backend | Fertig |
 | 3 Frontend | Fertig |
 | 4 Umstieg | Der neue rueder läuft in der Produktion, mit neuen Konten und Feeds; der alte Code ist entfernt. Offen: 4.5 (Import in der Produktion), 4.6 (Lesestand und Labels aus dem Browser) |
-| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz) |
+| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.64 bis 5.66 und 5.68 bis 5.71 (Befunde des Architektur-Reviews vom 2026-12-18) |
 | RSSifier | Fertig: R1 (Programm, Tokens, JSON-LD und Microformats), R2 (Rezepte, Heuristik, `robots.txt`, gesperrte Hosts, Fuzzing), R3 (Einbindung in rueder), R4 (OPML und Umzug, Container und CI) |
 
 Was es gibt:
@@ -408,6 +408,14 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.61 Nachfragen.** Fund R4 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **5.62 Handy.** Funde R5 bis R7, R16, R18 und R19 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **5.63 Feinschliff.** Funde R8 bis R11, R13 und R15 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
+- [ ] **5.64 Sauberes Ende auf `SIGTERM`.** Siehe [Betrieb](architecture.md#betrieb).
+- [ ] **5.65 Ein Lauf je Aufgabe.** Eine Panic kostet eine stündliche Aufgabe nur den einen Lauf.
+- [ ] **5.66 Gestreute Rückkehr nach einem Neustart.** Siehe [Live-Updates](architecture.md#live-updates) und [Frontend](architecture.md#frontend).
+- [x] **5.67 Regel für alte Seite und neuen Server.** Siehe [API](architecture.md#api).
+- [ ] **5.68 Auslieferung: komprimiert, mit `Cache-Control`, 404 unter `/_app/`.** Siehe [Betrieb](architecture.md#betrieb).
+- [ ] **5.69 Health ohne Zählung.** Siehe [Restrisiken](architecture.md#restrisiken).
+- [ ] **5.70 Jede Farbe für Labels.** Siehe [Frontend](architecture.md#frontend).
+- [ ] **5.71 Erlaubte Tags und Stil des Artikeltexts in einem Test.** Siehe [Bereinigung](architecture.md#bereinigung) und [Frontend](architecture.md#frontend).
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).
 
 ### RSSifier
@@ -457,7 +465,7 @@ Von Fiona notiert, noch keinem Schritt zugeordnet:
 
 - **Mehrere Prozesse (horizontal).** Von Fiona am 2026-11-15 zurückgestellt: Erst trägt eine Maschine 100.000 Konten (5.30 bis 5.36). Laufen später mehrere Prozesse desselben Programms hinter einem Load Balancer, braucht es:
   1. Ereignisse zwischen den Prozessen über `LISTEN/NOTIFY` von PostgreSQL, aufbauend auf 5.31; hinüber geht nur die Nummer von Konto oder Feed, weil eine Nachricht höchstens 8 KB hat.
-  2. Die Login-Grenzen, die Zeremonien der Passkeys, die Aufgaben des Captchas und die Drossel der Registrierung gemeinsam in PostgreSQL; im Speicher jedes Prozesses vervielfachten sie die erlaubten Versuche.
+  2. Die Login-Grenzen, die Zeremonien der Passkeys, die Aufgaben des Captchas, die Drossel der Registrierung und die Limits aus `rate.rs`, darunter das Tagesbudget der Mails, gemeinsam in PostgreSQL; im Speicher jedes Prozesses vervielfachten sie, was erlaubt ist.
   3. Die stündlichen Aufgaben (Aufbewahrung, Aufräumen) nur in einem Prozess, über eine Sperre in PostgreSQL (Advisory Lock).
   4. Einen Prozess nur für den Abruf und `FETCH=off` auf den übrigen; die Feeds teilt `FOR UPDATE SKIP LOCKED` schon heute.
   5. Einen gemeinsamen Cache der Bilder oder ein CDN, mit demselben `IMAGE_PROXY_KEY` auf allen.

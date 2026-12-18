@@ -75,7 +75,7 @@ Zwei Regeln prägen den Aufbau:
 | Datenbank | PostgreSQL 16 mit `sqlx` | Die Daten liegen schon dort. Partitionierung und Volltextsuche sind vorhanden, Abfragen werden beim Kompilieren gegen das Schema geprüft. |
 | Feed-Abruf | `reqwest` mit `rustls`, Parser `feed-rs` | RSS, Atom und JSON Feed. Bedingte Abrufe mit ETag schonen die Quellen. |
 | Bereinigung | `ammonia` plus eigene Regeln für Links und Bilder | Allowlist statt Sperrliste. |
-| Live-Updates | SSE, intern ein Broadcast-Kanal | Ersetzt RabbitMQ. Bei mehreren Prozessen übernimmt `LISTEN/NOTIFY` von PostgreSQL. |
+| Live-Updates | SSE, intern ein Broadcast-Kanal | Ersetzt RabbitMQ. Mehrere Prozesse bräuchten dazu `LISTEN/NOTIFY` von PostgreSQL; gebaut ist das nicht, siehe [Live-Updates](#live-updates). |
 | Bilder | Eigener Proxy mit dem `image`-Crate | Ersetzt imgproxy, der Schlüssel für die Signatur bleibt auf dem Server. |
 | Login | Lokale Konten mit Argon2id, OpenID Connect als Option, zweiter Faktor mit TOTP, Passkeys mit `webauthn-rs` | Siehe [Passkeys](#passkeys). |
 | E-Mail | `lettre` mit rustls, SMTP an ein Relais des Betreibers | Nur wenn der Betreiber es einschaltet, siehe [E-Mail am Konto](#e-mail-am-konto). |
@@ -549,7 +549,7 @@ Der Server ruft Adressen ab, die User eingeben, und zeigt HTML an, das Fremde ge
 | Zugriff auf Daten | Jede Abfrage ist an die Konto-ID gebunden. Feeds und Artikel sind nur für Abonnenten lesbar, kein Endpunkt listet fremde Feeds. |
 | Abruf fremder Adressen (SSRF) | Ein [gehärteter HTTP-Client](#gehärteter-http-client) für alles, was hinausgeht. |
 | Artikel-HTML (XSS) | [Bereinigung](#bereinigung) auf dem Server, als letzter Schritt `ammonia` nach fester Allowlist. Zweite Linie ist eine Content-Security-Policy ohne Inline-Skripte, Bilder nur vom eigenen Proxy. |
-| Bild-Proxy | Signierte Adressen; nur echte Bildformate, SVG nur gerastert; Grenzen vor dem Dekodieren; zur Quelle keine Cookies und kein Referrer, siehe [Bild-Proxy](#bild-proxy). |
+| Bild-Proxy | Signierte Adressen; nur echte Bildformate, SVG wird abgelehnt; Grenzen vor dem Dekodieren; zur Quelle keine Cookies und kein Referrer, siehe [Bild-Proxy](#bild-proxy). |
 | Privacy beim Lesen | Der Browser spricht nur mit dem eigenen Server. Audio und Video kommen von der Quelle und laden erst nach Klick. `Referrer-Policy: no-referrer`. |
 | Filterregeln der User | Reguläre Ausdrücke mit dem `regex`-Crate in garantiert linearer Zeit, Grenzen für Länge und Anzahl. |
 | Fremde Formate | Grenzen für Größe und Anzahl in jedem Parser, keine externen XML-Entitäten, fremdes HTML nur in `cleaning.rs`, mit Grenzen für den Baum. |
@@ -675,6 +675,7 @@ Was für alle gilt:
 - **Alle als gelesen** nennt, bis wohin (`upto` oder `upto_id`); was danach eintrifft, bleibt ungelesen. Mit `older_than` gilt es nur für Älteres, nach der Uhr des Servers; ein alter Artikel, der zwischen jüngeren eintraf, wird eine Ausnahme über der Lesemarke.
 - **Welche Regel ausblendet,** rechnet der Server beim Öffnen eines Artikels nach (`hidden_by`), statt es zu speichern. Die Treffer je Regel lesen jeden Artikel einmal, wie viele Regeln es auch sind.
 - **Alte Versionen** eines Artikels sind gespeichert, wie sie kamen, und werden beim Ausliefern bereinigt, mit denselben Regeln wie der aktuelle Text. Das kostet beim seltenen Blick in die Versionen etwas Zeit und spart einen zweiten Bestand.
+- **Eine offene Seite übersteht jeden Deploy.** Der Service Worker hält die Seite auf ihrer Fassung, bis der Leser „Neu laden“ wählt ([Frontend](#frontend)); so lange spricht die alte Seite mit dem neuen Server. Darum wächst die API nur: Routen, Felder und Ereignisse kommen dazu, und ein neues Feld einer Anfrage ist freiwillig. Was die Seite liest, behält Namen, Typ und Bedeutung, und die Sätze und Wörter, an denen sie eine Ablehnung erkennt, bleiben, wie sie sind; `web/src/lib/api/server-words.test.ts` nennt sie und prüft, dass der Server sie noch sagt. Weg kann nur, was keine offene Seite mehr liest: Erst hört die Seite auf, es zu lesen, in einem späteren Pull Request lässt der Server es weg, und dazwischen liegt mindestens ein Deploy. Unbekannte Felder und Ereignisse übergeht die Seite.
 
 ### Typen für das Frontend
 
