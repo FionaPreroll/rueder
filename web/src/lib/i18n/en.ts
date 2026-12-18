@@ -826,6 +826,8 @@ const en = {
 		rename: 'Rename',
 		color: 'Color',
 		colors: ['Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', 'Purple', 'Gray'],
+		otherColor: 'Another color …',
+		colorOf: (title: string) => `Color of the label “${title}”`,
 		remove: 'Delete the label',
 		toRemove: 'Delete the label …',
 		removeTitle: 'Delete the label?',

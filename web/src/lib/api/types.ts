@@ -1409,6 +1409,9 @@ export type OpmlImported = {
 export type Label = {
 	id: number,
 	title: string,
+	/**
+	 * As `#rrggbb`, any color.
+	 */
 	color: string,
 	position: number,
 	/**

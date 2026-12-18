@@ -1,15 +1,17 @@
 <script lang="ts">
 	// The labels in the sidebar: each a list of its articles, with how many there
 	// are, read or not, as a quiet count, since what one labels is mostly read. A
-	// menu renames a label, gives it another color or deletes it, and a field makes
-	// a new one.
+	// menu renames a label, gives it one of the colors offered or any other, or
+	// deletes it, and a field makes a new one.
 	import { m } from '#lib/i18n/index.ts';
 	import { formatNumber } from '#lib/i18n/intl.ts';
-	import { labelColors, labelPaint, nextLabelColor, sameStream, type Label } from '#lib/model.ts';
+	import { labelColors, nextLabelColor, sameStream, type Label } from '#lib/model.ts';
 	import type { Reader } from '#lib/reader.ts';
+	import Badge from './Badge.svelte';
 	import Counter from './Counter.svelte';
 	import Dialog from './Dialog.svelte';
 	import Icon from './Icon.svelte';
+	import LabelDot from './LabelDot.svelte';
 	import Menu from './Menu.svelte';
 
 	let { reader, onpick }: { reader: Reader; onpick?: () => void } = $props();
@@ -28,6 +30,9 @@
 	let newTitle = $state('');
 	/** The label that is deleted once that is confirmed, as it goes from all its articles. */
 	let removing = $state<Label | null>(null);
+	/** The label that gets a color of the reader's own, and that color. */
+	let recoloring = $state<Label | null>(null);
+	let picked = $state('');
 
 	function create(event: SubmitEvent) {
 		event.preventDefault();
@@ -42,6 +47,12 @@
 		const title = newTitle.trim();
 		if (title && title !== label.title) reader.changeLabel(label.id, { title });
 		renaming = null;
+	}
+
+	function recolor(event: SubmitEvent, label: Label) {
+		event.preventDefault();
+		reader.changeLabel(label.id, { color: picked });
+		recoloring = null;
 	}
 
 	function pick(label: Label) {
@@ -128,7 +139,7 @@
 						aria-current={chosen ? 'page' : undefined}
 						onclick={() => pick(label)}
 					>
-						<span class={['size-2.5 shrink-0 rounded-full', labelPaint(label.color)]}></span>
+						<LabelDot color={label.color} class="size-2.5" />
 						<span class="truncate">{label.title}</span>
 						<span class="ms-auto ps-1">
 							<Counter {count} quiet title={m.articles(count)} />
@@ -152,8 +163,10 @@
 							>
 								{m.labels.rename}
 							</button>
+							{@const current = label.color.toLowerCase()}
+							{@const offered = labelColors.some((color) => color === current)}
 							<div
-								class="grid grid-cols-[repeat(8,1.25rem)] gap-1.5 px-3 py-1.5 pointer-coarse:grid-cols-[repeat(4,2.75rem)]"
+								class="grid grid-cols-[repeat(9,1.25rem)] gap-1.5 px-3 py-1.5 pointer-coarse:grid-cols-[repeat(5,2.75rem)]"
 								role="group"
 								aria-label={m.labels.color}
 							>
@@ -161,17 +174,33 @@
 									<button
 										type="button"
 										role="menuitemradio"
-										aria-checked={label.color === color}
+										aria-checked={current === color}
 										aria-label={m.labels.colors[index]}
 										title={m.labels.colors[index]}
 										class={[
-											'size-5 cursor-pointer rounded-full',
-											labelPaint(color),
-											label.color === color && 'ring-2 ring-ink ring-offset-1 ring-offset-paper'
+											'flex size-5 cursor-pointer rounded-full',
+											current === color && 'ring-2 ring-ink ring-offset-1 ring-offset-paper'
 										]}
 										onclick={() => reader.changeLabel(label.id, { color })}
-									></button>
+									>
+										<LabelDot {color} class="flex-1" />
+									</button>
 								{/each}
+								<button
+									type="button"
+									role="menuitemradio"
+									aria-checked={!offered}
+									aria-label={m.labels.otherColor}
+									title={m.labels.otherColor}
+									class={[
+										'any-color size-5 cursor-pointer rounded-full',
+										!offered && 'ring-2 ring-ink ring-offset-1 ring-offset-paper'
+									]}
+									onclick={() => {
+										picked = current;
+										recoloring = label;
+									}}
+								></button>
 							</div>
 							<button
 								type="button"
@@ -187,6 +216,29 @@
 			</li>
 		{/each}
 	</ul>
+{/if}
+
+{#if recoloring}
+	{@const label = recoloring}
+	<Dialog title={m.labels.colorOf(label.title)} onclose={() => (recoloring = null)}>
+		<form onsubmit={(event) => recolor(event, label)}>
+			<div class="flex flex-wrap items-center gap-3">
+				<input
+					type="color"
+					class="h-11 w-16 cursor-pointer rounded border border-field bg-paper p-1"
+					aria-label={m.labels.color}
+					bind:value={picked}
+				/>
+				<Badge kind="label" color={picked}>{label.title}</Badge>
+			</div>
+			<div class="mt-4 flex gap-2">
+				<button type="submit" class="primary">{m.common.save}</button>
+				<button type="button" class="tool" onclick={() => (recoloring = null)}>
+					{m.common.cancel}
+				</button>
+			</div>
+		</form>
+	</Dialog>
 {/if}
 
 {#if removing}

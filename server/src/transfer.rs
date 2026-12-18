@@ -827,7 +827,7 @@ fn plan(file: Export, rules: &Rules) -> Result<Plan, AppError> {
     let mut labels = Vec::new();
     for label in file.labels {
         match (tree::title(&label.title), labels::color(&label.color)) {
-            (Ok(title), Ok(color)) => labels.push((title.to_owned(), color.to_owned())),
+            (Ok(title), Ok(color)) => labels.push((title.to_owned(), color)),
             _ => skipped += 1,
         }
     }

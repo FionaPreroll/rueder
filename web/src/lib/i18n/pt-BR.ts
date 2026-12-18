@@ -826,6 +826,8 @@ const ptBR: Messages = {
 		rename: 'Renomear',
 		color: 'Cor',
 		colors: ['Vermelho', 'Laranja', 'Amarelo', 'Verde', 'Turquesa', 'Azul', 'Roxo', 'Cinza'],
+		otherColor: 'Outra cor …',
+		colorOf: (title) => `Cor do marcador “${title}”`,
 		remove: 'Excluir o marcador',
 		toRemove: 'Excluir o marcador …',
 		removeTitle: 'Excluir o marcador?',
