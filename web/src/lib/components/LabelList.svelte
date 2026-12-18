@@ -8,6 +8,7 @@
 	import { labelColors, labelPaint, nextLabelColor, sameStream, type Label } from '#lib/model.ts';
 	import type { Reader } from '#lib/reader.ts';
 	import Counter from './Counter.svelte';
+	import Dialog from './Dialog.svelte';
 	import Icon from './Icon.svelte';
 	import Menu from './Menu.svelte';
 
@@ -25,6 +26,8 @@
 	/** The label being renamed. */
 	let renaming = $state<string | null>(null);
 	let newTitle = $state('');
+	/** The label that is deleted once that is confirmed, as it goes from all its articles. */
+	let removing = $state<Label | null>(null);
 
 	function create(event: SubmitEvent) {
 		event.preventDefault();
@@ -172,9 +175,9 @@
 								type="button"
 								role="menuitem"
 								class="menu-item"
-								onclick={() => reader.removeLabel(label.id)}
+								onclick={() => (removing = label)}
 							>
-								{m.labels.remove}
+								{m.labels.toRemove}
 							</button>
 						</Menu>
 					</div>
@@ -182,4 +185,26 @@
 			</li>
 		{/each}
 	</ul>
+{/if}
+
+{#if removing}
+	{@const label = removing}
+	<Dialog title={m.labels.removeTitle} onclose={() => (removing = null)}>
+		<p class="text-sm">{m.labels.removeText(label.title)}</p>
+		<div class="mt-4 flex gap-2">
+			<button
+				type="button"
+				class="danger"
+				onclick={() => {
+					reader.removeLabel(label.id);
+					removing = null;
+				}}
+			>
+				{m.labels.remove}
+			</button>
+			<button type="button" class="tool" onclick={() => (removing = null)}>
+				{m.common.cancel}
+			</button>
+		</div>
+	</Dialog>
 {/if}

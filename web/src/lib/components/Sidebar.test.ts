@@ -313,8 +313,18 @@ describe('Sidebar', () => {
 		await userEvent.click(screen.getByRole('menuitemradio', { name: 'Purple' }));
 		expect(reader.labels.at(-1)?.color).toBe('#9334e6');
 
-		await userEvent.click(screen.getByRole('button', { name: 'Actions for the label Cooking' }));
-		await userEvent.click(screen.getByRole('menuitem', { name: 'Delete the label' }));
+		// Deleting asks first, as the label goes from all its articles.
+		const asked = async () => {
+			await userEvent.click(screen.getByRole('button', { name: 'Actions for the label Cooking' }));
+			await userEvent.click(screen.getByRole('menuitem', { name: 'Delete the label …' }));
+			return screen.getByRole('dialog', { name: 'Delete the label?' });
+		};
+		let dialog = await asked();
+		expect(dialog).toHaveTextContent('Delete the label “Cooking”?');
+		await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+		expect(reader.labels.at(-1)?.title).toBe('Cooking');
+		dialog = await asked();
+		await userEvent.click(within(dialog).getByRole('button', { name: 'Delete the label' }));
 		expect(reader.labels.map((label) => label.title)).toEqual(['Später lesen', 'Arbeit']);
 	});
 

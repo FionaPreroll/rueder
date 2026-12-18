@@ -48,6 +48,8 @@
 	let sending = $state(false);
 	let made = $state.raw<NewAppPassword | null>(null);
 	let copied = $state<'server' | 'user' | 'secret' | null>(null);
+	/** The app password that is revoked once that is confirmed, as its app is logged out for good. */
+	let revoking = $state<number | null>(null);
 
 	// The time "ago" counts from: when the list was loaded last.
 	const now = $derived.by(() => {
@@ -133,6 +135,7 @@
 	}
 
 	async function revoke(id: number) {
+		revoking = null;
 		if (await keeper.revokeAppPassword(id)) await load();
 	}
 
@@ -170,14 +173,24 @@
 							<span class="text-xs text-soft">
 								{app.usedAt === null ? texts.unused : texts.used(formatAgo(app.usedAt, now))}
 							</span>
-							<button
-								type="button"
-								class="tool ms-auto"
-								aria-label={texts.revokeName(app.name)}
-								onclick={() => revoke(app.id)}
-							>
-								{texts.revoke}
-							</button>
+							{#if revoking === app.id}
+								<p class="w-full" role="alert">{texts.revokeText(app.name)}</p>
+								<button type="button" class="danger" onclick={() => revoke(app.id)}>
+									{texts.revoke}
+								</button>
+								<button type="button" class="tool" onclick={() => (revoking = null)}>
+									{m.common.cancel}
+								</button>
+							{:else}
+								<button
+									type="button"
+									class="tool ms-auto"
+									aria-label={texts.revokeName(app.name)}
+									onclick={() => (revoking = app.id)}
+								>
+									{texts.revoke}
+								</button>
+							{/if}
 						</li>
 					{/each}
 				</ul>

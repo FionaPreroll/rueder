@@ -434,7 +434,9 @@ test('every view', async ({ page, isMobile }, info) => {
 		await page.keyboard.press('Escape');
 		await sidebar.getByRole('button', { name: m.labels.actions('Projekt') }).click();
 		await picture('menu-label');
-		await page.keyboard.press('Escape');
+		await menuItem(m.labels.toRemove).click();
+		await picture('delete-label');
+		await button(m.common.cancel).click();
 		await button(m.nav.newFolder, sidebar).click();
 		await picture('new-folder');
 	});
@@ -535,6 +537,10 @@ test('every view', async ({ page, isMobile }, info) => {
 		await button(m.settings.apps.create, open).click();
 		await expect(open.getByText(m.settings.apps.once)).toBeVisible();
 		await picture('app-created', backdrop(open));
+		await button(m.settings.apps.done, open).click();
+		await button(m.settings.apps.revokeName('NetNewsWire'), open).click();
+		await picture('app-revoke', backdrop(open));
+		await button(m.common.cancel, open).click();
 	});
 
 	await view('an invitation', async () => {

@@ -573,6 +573,9 @@ const pl: Messages = {
 			unused: 'jeszcze nieużywana',
 			revoke: 'Unieważnij',
 			revokeName: (name) => `Unieważnij hasło aplikacji ${name}`,
+			revokeTitle: 'Unieważnić hasło aplikacji?',
+			revokeText: (name) =>
+				`Unieważnić hasło aplikacji „${name}”? Aplikacja nie będzie mogła się już nim logować.`,
 			add: 'Skonfiguruj aplikację',
 			full: (max) =>
 				`Konto może mieć najwyżej ${n(max)} haseł aplikacji. Unieważnij jedno, aby skonfigurować kolejną aplikację.`,
@@ -833,6 +836,10 @@ const pl: Messages = {
 			'Szary'
 		],
 		remove: 'Usuń etykietę',
+		toRemove: 'Usuń etykietę …',
+		removeTitle: 'Usunąć etykietę?',
+		removeText: (title) =>
+			`Usunąć etykietę „${title}”? Zniknie ze wszystkich artykułów, które ją mają.`,
 		show: 'Pokaż etykiety',
 		hide: 'Ukryj etykiety',
 		forArticle: 'Etykiety',

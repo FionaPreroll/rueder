@@ -580,6 +580,9 @@ const fr: Messages = {
 			unused: 'pas encore utilisée',
 			revoke: 'Révoquer',
 			revokeName: (name) => `Révoquer le mot de passe d’app ${name}`,
+			revokeTitle: 'Révoquer le mot de passe d’app ?',
+			revokeText: (name) =>
+				`Révoquer le mot de passe d’app « ${name} » ? L’app ne pourra plus se connecter avec lui.`,
 			add: 'Configurer une app',
 			full: (max) =>
 				`Un compte a au plus ${n(max)} mots de passe d’app. Révoquez-en un pour configurer une autre app.`,
@@ -834,6 +837,10 @@ const fr: Messages = {
 		color: 'Couleur',
 		colors: ['Rouge', 'Orange', 'Jaune', 'Vert', 'Turquoise', 'Bleu', 'Violet', 'Gris'],
 		remove: 'Supprimer le libellé',
+		toRemove: 'Supprimer le libellé …',
+		removeTitle: 'Supprimer le libellé ?',
+		removeText: (title) =>
+			`Supprimer le libellé « ${title} » ? Il disparaît de tous les articles qui le portent.`,
 		show: 'Afficher les libellés',
 		hide: 'Masquer les libellés',
 		forArticle: 'Libellés',

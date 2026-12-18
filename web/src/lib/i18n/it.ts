@@ -576,6 +576,9 @@ const it: Messages = {
 			unused: 'non ancora usata',
 			revoke: 'Revoca',
 			revokeName: (name) => `Revoca la password per app ${name}`,
+			revokeTitle: 'Revocare la password per app?',
+			revokeText: (name) =>
+				`Revocare la password per app “${name}”? L’app non potrà più accedere con questa password.`,
 			add: 'Configura un’app',
 			full: (max) =>
 				`Un account ha al massimo ${n(max)} password per app. Revocane una per configurare un’altra app.`,
@@ -831,6 +834,10 @@ const it: Messages = {
 		color: 'Colore',
 		colors: ['Rosso', 'Arancione', 'Giallo', 'Verde', 'Turchese', 'Blu', 'Viola', 'Grigio'],
 		remove: 'Elimina l’etichetta',
+		toRemove: 'Elimina l’etichetta …',
+		removeTitle: 'Eliminare l’etichetta?',
+		removeText: (title) =>
+			`Eliminare l’etichetta “${title}”? Scompare da tutti gli articoli che la portano.`,
 		show: 'Mostra le etichette',
 		hide: 'Nascondi le etichette',
 		forArticle: 'Etichette',

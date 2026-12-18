@@ -571,6 +571,9 @@ const de: Messages = {
 			unused: 'noch nicht benutzt',
 			revoke: 'Widerrufen',
 			revokeName: (name) => `App-Passwort ${name} widerrufen`,
+			revokeTitle: 'App-Passwort widerrufen?',
+			revokeText: (name) =>
+				`Das App-Passwort „${name}“ widerrufen? Die App kann sich damit nicht mehr anmelden.`,
 			add: 'App einrichten',
 			full: (max) =>
 				`Ein Konto hat höchstens ${n(max)} App-Passwörter. Widerrufe eines, um eine weitere App einzurichten.`,
@@ -824,6 +827,10 @@ const de: Messages = {
 		color: 'Farbe',
 		colors: ['Rot', 'Orange', 'Gelb', 'Grün', 'Türkis', 'Blau', 'Lila', 'Grau'],
 		remove: 'Label löschen',
+		toRemove: 'Label löschen …',
+		removeTitle: 'Label löschen?',
+		removeText: (title) =>
+			`Das Label „${title}“ löschen? Es verschwindet von allen Artikeln, die es tragen.`,
 		show: 'Labels anzeigen',
 		hide: 'Labels ausblenden',
 		forArticle: 'Labels',

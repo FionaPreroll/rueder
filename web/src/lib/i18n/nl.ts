@@ -576,6 +576,9 @@ const nl: Messages = {
 			unused: 'nog niet gebruikt',
 			revoke: 'Intrekken',
 			revokeName: (name) => `Het app-wachtwoord ${name} intrekken`,
+			revokeTitle: 'App-wachtwoord intrekken?',
+			revokeText: (name) =>
+				`Het app-wachtwoord ‘${name}’ intrekken? De app kan er niet meer mee inloggen.`,
 			add: 'App instellen',
 			full: (max) =>
 				`Een account heeft hoogstens ${n(max)} app-wachtwoorden. Trek er een in om een andere app in te stellen.`,
@@ -827,6 +830,10 @@ const nl: Messages = {
 		color: 'Kleur',
 		colors: ['Rood', 'Oranje', 'Geel', 'Groen', 'Turquoise', 'Blauw', 'Paars', 'Grijs'],
 		remove: 'Label verwijderen',
+		toRemove: 'Label verwijderen …',
+		removeTitle: 'Label verwijderen?',
+		removeText: (title) =>
+			`Het label ‘${title}’ verwijderen? Het verdwijnt van alle artikelen die het dragen.`,
 		show: 'Labels tonen',
 		hide: 'Labels verbergen',
 		forArticle: 'Labels',

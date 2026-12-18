@@ -574,6 +574,9 @@ const en = {
 			unused: 'not used yet',
 			revoke: 'Revoke',
 			revokeName: (name: string) => `Revoke the app password ${name}`,
+			revokeTitle: 'Revoke the app password?',
+			revokeText: (name: string) =>
+				`Revoke the app password “${name}”? The app can no longer log in with it.`,
 			add: 'Set up an app',
 			full: (max: number) =>
 				`An account has at most ${n(max)} app passwords. Revoke one to set up another app.`,
@@ -826,6 +829,10 @@ const en = {
 		color: 'Color',
 		colors: ['Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', 'Purple', 'Gray'],
 		remove: 'Delete the label',
+		toRemove: 'Delete the label …',
+		removeTitle: 'Delete the label?',
+		removeText: (title: string) =>
+			`Delete the label “${title}”? It goes from every article that carries it.`,
 		show: 'Show the labels',
 		hide: 'Hide the labels',
 		forArticle: 'Labels',

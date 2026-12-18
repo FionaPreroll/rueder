@@ -564,6 +564,9 @@ const id: Messages = {
 			unused: 'belum dipakai',
 			revoke: 'Cabut',
 			revokeName: (name) => `Cabut sandi aplikasi ${name}`,
+			revokeTitle: 'Cabut sandi aplikasi?',
+			revokeText: (name) =>
+				`Cabut sandi aplikasi “${name}”? Aplikasi itu tidak dapat masuk lagi dengan sandi ini.`,
 			add: 'Siapkan aplikasi',
 			full: (max) =>
 				`Satu akun paling banyak punya ${n(max)} sandi aplikasi. Cabut satu untuk menyiapkan aplikasi lain.`,
@@ -817,6 +820,10 @@ const id: Messages = {
 		color: 'Warna',
 		colors: ['Merah', 'Oranye', 'Kuning', 'Hijau', 'Hijau toska', 'Biru', 'Ungu', 'Abu-abu'],
 		remove: 'Hapus label',
+		toRemove: 'Hapus label …',
+		removeTitle: 'Hapus label?',
+		removeText: (title) =>
+			`Hapus label “${title}”? Label ini akan hilang dari semua artikel yang memakainya.`,
 		show: 'Tampilkan label',
 		hide: 'Sembunyikan label',
 		forArticle: 'Label',
