@@ -8,7 +8,7 @@
 	import { ruleFrom, type NewRule } from '#lib/filters.ts';
 	import { domainOf, formatAgo, formatFull } from '#lib/format.ts';
 	import { m } from '#lib/i18n/index.ts';
-	import { nextLabelColor, type Article } from '#lib/model.ts';
+	import { labelPaint, nextLabelColor, type Article } from '#lib/model.ts';
 	import { ruleText } from '#lib/rule-text.ts';
 	import ArticleInfoDialog from './ArticleInfoDialog.svelte';
 	import ArticleSourceDialog from './ArticleSourceDialog.svelte';
@@ -247,7 +247,7 @@
 						class="menu-item flex items-center gap-2"
 						onclick={() => reader.setLabel(article, label.id, !labelled.has(label.id))}
 					>
-						<span class="size-2.5 rounded-full" style:background-color={label.color}></span>
+						<span class={['size-2.5 rounded-full', labelPaint(label.color)]}></span>
 						<span class="flex-1">{label.title}</span>
 						{#if labelled.has(label.id)}<Icon name="check" class="size-4" />{/if}
 					</button>

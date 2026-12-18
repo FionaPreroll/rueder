@@ -33,7 +33,7 @@ Fachliche Entscheidungen trifft Fiona. Die [Detailfragen](plan.md#detailfragen) 
 | 2 Backend | Fertig |
 | 3 Frontend | Fertig |
 | 4 Umstieg | Der neue rueder läuft in der Produktion, mit neuen Konten und Feeds; der alte Code ist entfernt. Offen: 4.5 (Import in der Produktion), 4.6 (Lesestand und Labels aus dem Browser) |
-| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz) |
+| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.60 bis 5.63 (Funde des dritten Reviews des Designs) |
 | RSSifier | Fertig: R1 (Programm, Tokens, JSON-LD und Microformats), R2 (Rezepte, Heuristik, `robots.txt`, gesperrte Hosts, Fuzzing), R3 (Einbindung in rueder), R4 (OPML und Umzug, Container und CI) |
 
 Was es gibt:
@@ -403,6 +403,11 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.56 Filterregel aus einem Artikel, Regeln nach Bereich.** Siehe [Filterregeln](architecture.md#filterregeln) und [Frontend](architecture.md#frontend).
 - [x] **5.57 Zahl der Artikel bei Labels.** Siehe [Frontend](architecture.md#frontend).
 - [x] **5.58 Red-Team-Tests.** Siehe [red_team.md](red_team.md).
+- [x] **5.59 Text der Artikel, Magazin und Farben der Labels.** Funde R1, R2 und R14 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
+- [ ] **5.60 Menüs.** Funde R3, R12 und R17 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
+- [ ] **5.61 Nachfragen.** Fund R4 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
+- [ ] **5.62 Handy.** Funde R5 bis R7, R16 und R18 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
+- [ ] **5.63 Feinschliff.** Funde R8 bis R11, R13 und R15 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).
 
 ### RSSifier
@@ -418,6 +423,7 @@ Ergebnis: Leser fügen in rueder auch Webseiten ohne Feed hinzu (A25), über RSS
 
 Was beim Bauen selbst entschieden wurde und noch ihr Wort braucht:
 
+- **Text der Artikel und Farben der Labels (5.59):** Überschriften im Text haben drei Stufen, alle kleiner als der Titel des Artikels: `h1` und `h2` gleich, `h3` darunter, `h4` bis `h6` in der Größe des Textes und fett. Eine breite Tabelle scrollt in sich. Die Farbe eines Labels bleibt gespeichert, wie sie ist; die Seite malt sie je Thema in einem eigenen Ton, Gelb, Orange und Türkis im hellen Thema dunkler als bisher. Eine Farbe, die nicht aus der Liste der acht ist (über die API gesetzt), malt die Seite grau.
 - **Zahl der Artikel bei Labels (5.57):** Ausgeblendete Artikel zählen nicht mit, damit die Zahl zur Liste des Labels passt. Der Name des Labels bleibt auch mit Artikeln nicht fett, anders als ein Feed mit Ungelesenem. Beim Überfahren sagt die Zahl „n Artikel“.
 - **Filterregel aus einem Artikel (5.56):** Die Regel blendet aus (nicht „als gelesen markieren“) und nimmt den ganzen Titel, höchstens so lang, wie ein Muster sein darf; gespeichert wird erst, wenn der Leser ihn gekürzt oder so gelassen hat. Die Gruppen in den Einstellungen sind „Alle Feeds“, dann Ordner und Feeds in der Reihenfolge des Baums, mit Ordnern als eigenen Gruppen, weil eine Regel auch an einem Ordner hängen kann. Ein Menü, dessen Knopf nur ein Symbol zeigt, sagt beim Überfahren, was es Screenreadern sagt; der Knopf, der einen Ordner auf- und zuklappt, ebenso.
 - **Links in der App (5.55):** Ist ein Browser gewählt, öffnet er jeden Link, auch einen, für den eine andere App zuständig wäre (etwa YouTube); mit dem Standardbrowser entscheidet wie bisher Android. Beide Einstellungen sind Auswahllisten auf der Startseite, unter der Update-Suche, mit einem Hinweis, dass der Tab Logins und Werbeblocker des Browsers hat. Ob Brave seine Shields im Custom Tab anwendet, ist nicht auf einem Gerät probiert.
@@ -712,22 +718,18 @@ Roboto und Hack statt der Schriften des Systems (5.53), gemessen wie beim [Desig
 
 Ohne Service Worker lädt der Browser nur die Teile der Schrift, deren Zeichen die Seite zeigt (`unicode-range`), für eine Seite auf Deutsch oder Englisch den lateinischen von Roboto, gerade und kursiv, zusammen 90 KB, und Hack mit 47 KB, wo Code oder eine Taste steht.
 
-| Thema | Wo |
-|---|---|
-| Schema der alten Datenbank | `backend/migrations/*.up.fizz`, Modelle in `backend/pkg/repository/pop/models/` |
-| Artikelliste mit Fensterfunktion (die langsame Abfrage) | `backend/pkg/repository/pop/api/api.go` |
-| Ordner speichern, Grenzen je User | `backend/pkg/repository/pop/api/api_user.go` |
-| Abruf, Intervall nach Aktivität, Sortierung der Artikel beim Einfügen | `backend/pkg/worker/feed.go` |
-| Planer und Warteschlange des Abrufs | `backend/pkg/worker/scheduler/` |
-| Bereinigung im Backend (Tags) | `backend/pkg/worker/feed.go` (`htmlsanitizer`) |
-| Werbe- und Tracker-Filter mit Tests | `frontend/src/rueder/helpers/ArticleCleaner.ts`, `ArticleCleaner.test.ts` |
-| Adressen für den Bild-Proxy | `frontend/src/rueder/helpers/ImageProxy.ts` |
-| Feed-Suche auf Webseiten | `backend/pkg/feedfinder/` |
-| OPML | `frontend/src/rueder/helpers/opml.ts`, `frontend/src/rueder/components/Sidebar/OPMLExport.svelte` |
-| Lesestand im Browser | `frontend/src/rueder/stores/articlestate.ts`, beschrieben in [user_data.md](user_data.md) |
-| Labels im Browser | `frontend/src/rueder/stores/labels.ts` |
-| Login mit loginsrv und JWT | `backend/cmd/authbackend`, `backend/pkg/fibertools/`, `config/rueder.example.env` |
-| Betrieb des alten rueder | `docker-compose.yaml`, `config/` |
+### Design-Review vom 2026-12-17
+
+Das dritte [Review des Designs](design_review.md#drittes-review-abgleich-mit-docs), gemessen wie beim [Design-Review vom 2026-11-14](#design-review-vom-2026-11-14) vom Rundgang der Screenshots mit denselben erfundenen Feeds, im Container der Sitzung mit Claude: am 2026-12-17 am Stand von `main` in sechs Projekten (Deutsch am Desktop und am Handy, hell und dunkel, Englisch am Desktop und am Handy, hell), am 2026-12-18 nach 5.59 in zweien (de-desktop-light, de-phone-dark). Die Kontraste sind aus `layout.css` gerechnet, vorher mit den festen Farben aus `model.ts` und der Deckkraft der Kacheln.
+
+| Messung | 2026-12-17 | Nach 5.59 |
+|---|---|---|
+| Ziele unter 44×44 am Handy | 0 (61 bis 62 Bilder je Projekt) | 0 (65 Bilder) |
+| Ziele unter 24×24 ohne den Abstand nach 2.5.8, Desktop | 0 (55 Bilder je Projekt, 77 bis 79 kleinere mit Abstand) | 0 (58 Bilder, 78 kleinere mit Abstand) |
+| Längste Zeile Artikeltext, Desktop | 70 bis 72 Zeichen | 70 Zeichen |
+| Längste Zeile Artikeltext, Handy | 49 Zeichen | 49 Zeichen |
+| Text einer gelesenen Kachel im Magazin auf `paper` | 4,15:1 hell, 5,95:1 dunkel | 7,92:1 hell, 9,69:1 dunkel (`soft`) |
+| Schwächster Punkt eines Labels auf `paper` | 1,93:1 hell (Gelb), 2,97:1 dunkel (Grau) | 3,75:1 hell (Türkis), 6,80:1 dunkel (Grau) |
 
 ### Captcha vom 2026-11-15
 
@@ -1182,3 +1184,20 @@ Was eine OPML-Datei (`subscribe::opml`) und die Datei eines Kontos (`transfer::E
 ## Wissen über das Altsystem
 
 Wo im alten Code steht, was der neue nachbauen oder übernehmen musste. Der alte Code ist nicht mehr im Repository; die Pfade gelten im Commit `0b36a96`, etwa mit `git show 0b36a96:backend/pkg/worker/feed.go`.
+
+| Thema | Wo |
+|---|---|
+| Schema der alten Datenbank | `backend/migrations/*.up.fizz`, Modelle in `backend/pkg/repository/pop/models/` |
+| Artikelliste mit Fensterfunktion (die langsame Abfrage) | `backend/pkg/repository/pop/api/api.go` |
+| Ordner speichern, Grenzen je User | `backend/pkg/repository/pop/api/api_user.go` |
+| Abruf, Intervall nach Aktivität, Sortierung der Artikel beim Einfügen | `backend/pkg/worker/feed.go` |
+| Planer und Warteschlange des Abrufs | `backend/pkg/worker/scheduler/` |
+| Bereinigung im Backend (Tags) | `backend/pkg/worker/feed.go` (`htmlsanitizer`) |
+| Werbe- und Tracker-Filter mit Tests | `frontend/src/rueder/helpers/ArticleCleaner.ts`, `ArticleCleaner.test.ts` |
+| Adressen für den Bild-Proxy | `frontend/src/rueder/helpers/ImageProxy.ts` |
+| Feed-Suche auf Webseiten | `backend/pkg/feedfinder/` |
+| OPML | `frontend/src/rueder/helpers/opml.ts`, `frontend/src/rueder/components/Sidebar/OPMLExport.svelte` |
+| Lesestand im Browser | `frontend/src/rueder/stores/articlestate.ts`, beschrieben in [user_data.md](user_data.md) |
+| Labels im Browser | `frontend/src/rueder/stores/labels.ts` |
+| Login mit loginsrv und JWT | `backend/cmd/authbackend`, `backend/pkg/fibertools/`, `config/rueder.example.env` |
+| Betrieb des alten rueder | `docker-compose.yaml`, `config/` |

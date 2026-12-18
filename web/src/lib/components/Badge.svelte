@@ -2,6 +2,7 @@
 	// A small sign beside an article, in one shape for all of them: a label with its color,
 	// or a hint that leads on, like the one to earlier versions.
 	import type { Snippet } from 'svelte';
+	import { labelPaint } from '#lib/model.ts';
 
 	let {
 		kind,
@@ -12,7 +13,7 @@
 		children
 	}: {
 		kind: 'label' | 'hint';
-		/** The color of a label, as a dot in front of its name. */
+		/** The color of a label as it is stored, as a dot in front of its name. */
 		color?: string;
 		title?: string;
 		/** The name for screen readers, where the text alone does not say enough. */
@@ -31,7 +32,7 @@
 </script>
 
 {#snippet inside()}
-	{#if color}<span class="size-2 rounded-full" style:background-color={color}></span>{/if}
+	{#if color}<span class={['size-2 rounded-full', labelPaint(color)]}></span>{/if}
 	{@render children()}
 {/snippet}
 

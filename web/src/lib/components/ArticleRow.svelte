@@ -11,7 +11,7 @@
 	import type { Reader } from '#lib/reader.ts';
 	import { formatFull, formatWhen } from '#lib/format.ts';
 	import { m } from '#lib/i18n/index.ts';
-	import type { Article } from '#lib/model.ts';
+	import { labelPaint, type Article } from '#lib/model.ts';
 	import { ruleText } from '#lib/rule-text.ts';
 	import { settings } from '#lib/settings.svelte.ts';
 	import Icon from './Icon.svelte';
@@ -61,8 +61,11 @@
 {#snippet dots(order = false)}
 	{#each labels as label (label.id)}
 		<span
-			class={['size-2 shrink-0 self-center rounded-full', order && 'max-sm:order-3']}
-			style:background-color={label.color}
+			class={[
+				'size-2 shrink-0 self-center rounded-full',
+				labelPaint(label.color),
+				order && 'max-sm:order-3'
+			]}
 			title={label.title}
 			aria-label={m.labels.set(label.title)}
 			role="img"
