@@ -1184,6 +1184,20 @@ Was eine OPML-Datei (`subscribe::opml`) und die Datei eines Kontos (`transfer::E
 - **OPML:** linear in der Größe, auch mit sehr vielen Attributen: eine Datei von 256 KiB mit 29.611 Attributen in 10,6 ms.
 - **Datei eines Kontos:** im Speicher das 2,0-Fache der Datei, mit 100 Labels an jedem Artikel das 6,9-Fache (221 MiB für 32 MiB). Das ist hingenommen: Ein Import ist eine teure Anfrage (`rate::Rates::heavy`), also laufen nur wenige zugleich, und er ist je Konto gedrosselt.
 
+### Auslieferung des Frontends vom 2026-12-18
+
+Paket 5.68, der Build von `web/` mit `pnpm build` (Stand `ea284b9`), gemessen mit `curl` gegen `rueder serve` als Debug-Build auf einem Cloud-Container (4 Kerne Xeon 2,1 GHz, 15 GB). Vorkomprimiert werden 19 Dateien: die Seite, die Skripte, die Stile, die SVG-Icons und `version.json`.
+
+| | unkomprimiert | gzip | Brotli |
+|---|---:|---:|---:|
+| Skripte (`.js`) | 1.131.803 B | 349.262 B | 270.955 B |
+| Stile (`.css`) | 60.055 B | 12.283 B | 10.457 B |
+| Seite (`index.html`) | 3.953 B | 1.599 B | 1.302 B |
+| alle 19 | 1.196.494 B | 363.668 B | 283.176 B |
+
+- **Ein Browser mit Brotli lädt ein Viertel** der Bytes von vorher. Schriften und Bilder (653 KB) sind schon komprimiert und bleiben, wie sie sind.
+- **Der Build wird größer** um die Fassungen daneben, 0,65 MB, und das Image mit ihm.
+
 ## Wissen über das Altsystem
 
 Wo im alten Code steht, was der neue nachbauen oder übernehmen musste. Der alte Code ist nicht mehr im Repository; die Pfade gelten im Commit `0b36a96`, etwa mit `git show 0b36a96:backend/pkg/worker/feed.go`.

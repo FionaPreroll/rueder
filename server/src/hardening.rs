@@ -167,6 +167,15 @@ impl Policies {
     }
 }
 
+/// How the files of the frontend are kept. Those under `/_app/immutable/`
+/// carry a hash of their content in their name, so a browser keeps them for
+/// a year without asking again; a new build names new files. Everything else
+/// of the frontend (`index.html`, also for the page's own addresses, the
+/// service worker, the manifests, `/_app/version.json`) a browser may keep
+/// but asks about each time, so a new version arrives with the next load.
+const IMMUTABLE: &str = "public, max-age=31536000, immutable";
+const REVALIDATE: &str = "no-cache";
+
 /// Whether the path belongs to the API, the image proxy or the metrics, whose
 /// answers are data and never a page.
 fn is_data(path: &str) -> bool {
@@ -179,14 +188,17 @@ fn is_data(path: &str) -> bool {
 
 /// Around everything the server answers: the headers of [`ALWAYS`] and a
 /// Content-Security-Policy. What the API answers is one account's own and
-/// is kept by no cache.
+/// is kept by no cache; the frontend's files are kept as [`IMMUTABLE`] says.
 pub async fn headers(
     State(policies): State<Arc<Policies>>,
     request: Request,
     next: Next,
 ) -> Response {
-    let data = is_data(request.uri().path());
+    let path = request.uri().path();
+    let data = is_data(path);
+    let immutable = path.starts_with("/_app/immutable/");
     let mut response = next.run(request).await;
+    let status = response.status();
     let headers = response.headers_mut();
     for (name, value) in ALWAYS {
         if let Entry::Vacant(entry) = headers.entry(name) {
@@ -200,8 +212,17 @@ pub async fn headers(
             policies.page.clone()
         });
     }
-    if data && let Entry::Vacant(entry) = headers.entry(header::CACHE_CONTROL) {
-        entry.insert(HeaderValue::from_static("no-store"));
+    // A refusal is never kept for long: the file may be there tomorrow. A
+    // 304 counts as the file, as its headers replace the kept ones.
+    let found = status.is_success() || status == StatusCode::NOT_MODIFIED;
+    if let Entry::Vacant(entry) = headers.entry(header::CACHE_CONTROL) {
+        entry.insert(HeaderValue::from_static(if data {
+            "no-store"
+        } else if immutable && found {
+            IMMUTABLE
+        } else {
+            REVALIDATE
+        }));
     }
     response
 }

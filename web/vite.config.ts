@@ -39,7 +39,10 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			// SPA build: the Rust server will serve build/ and fall back to index.html.
-			adapter: adapter(singleFile ? {} : { fallback: 'index.html' }),
+			// It sends the .br and .gz the adapter lays next to the page, its scripts
+			// and styles, so nothing is compressed while it runs. The single file
+			// goes to no rueder server and needs none.
+			adapter: adapter(singleFile ? {} : { fallback: 'index.html', precompress: true }),
 			// The page registers the service worker itself, to offer new versions
 			// (src/lib/updates.svelte.ts). The builds with made-up data have none.
 			serviceWorker: { register: false },
