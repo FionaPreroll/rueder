@@ -384,8 +384,17 @@ enum BenchCommand {
     },
 }
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
+fn main() -> anyhow::Result<()> {
+    let runtime = tokio::runtime::Runtime::new()?;
+    let done = runtime.block_on(run());
+    // What still runs on a thread of its own, such as looking up a name, is
+    // not waited for: `serve` has given the requests their time, and the
+    // process ends now rather than when Docker kills it.
+    runtime.shutdown_background();
+    done
+}
+
+async fn run() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
     // The warnings and errors of the log are kept for the status page, too.
     let problems = Arc::new(Problems::default());

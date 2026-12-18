@@ -385,7 +385,7 @@ impl Serving {
     tag = "Live updates",
     security(("session" = [])),
     responses(
-        (status = OK, description = "The events, as `text/event-stream`, until the session ends.", content_type = "text/event-stream"),
+        (status = OK, description = "The events, as `text/event-stream`, until the session ends or the server stops.", content_type = "text/event-stream"),
         crate::openapi::NeedsSession,
         (status = TOO_MANY_REQUESTS, description = "Too many open streams for this account."),
     ),
