@@ -36,6 +36,8 @@ const de: Messages = {
 		renameFeed: 'Umbenennen',
 		unsubscribe: 'Abbestellen',
 		toUnsubscribe: 'Abbestellen …',
+		toMove: 'Verschieben …',
+		moveTitle: (title) => `„${title}“ verschieben nach`,
 		reportFeed: 'Feed melden …',
 		feedInfo: 'Feed-Infos …',
 		feedActions: (title) => `Aktionen für den Feed ${title}`,

@@ -50,6 +50,8 @@ const ru: Messages = {
 		renameFeed: 'Переименовать',
 		unsubscribe: 'Отписаться',
 		toUnsubscribe: 'Отписаться…',
+		toMove: 'Переместить…',
+		moveTitle: (title) => `Переместить «${title}» в`,
 		reportFeed: 'Пожаловаться на ленту…',
 		feedInfo: 'О ленте…',
 		feedActions: (title) => `Действия с лентой ${title}`,

@@ -39,6 +39,8 @@ const en = {
 		renameFeed: 'Rename',
 		unsubscribe: 'Unsubscribe',
 		toUnsubscribe: 'Unsubscribe …',
+		toMove: 'Move …',
+		moveTitle: (title: string) => `Move “${title}” to`,
 		reportFeed: 'Report the feed …',
 		feedInfo: 'Feed info …',
 		feedActions: (title: string) => `Actions for the feed ${title}`,

@@ -42,6 +42,8 @@ const tr: Messages = {
 		renameFeed: 'Yeniden adlandır',
 		unsubscribe: 'Abonelikten çık',
 		toUnsubscribe: 'Abonelikten çık …',
+		toMove: 'Taşı …',
+		moveTitle: (title) => `“${title}” nereye taşınsın?`,
 		reportFeed: 'Akışı bildir …',
 		feedInfo: 'Akış bilgileri …',
 		feedActions: (title) => `Akış işlemleri: ${title}`,

@@ -6,7 +6,7 @@
 	// to its end, the reader need not go back up to its line for that.
 	import type { Reader } from '#lib/reader.ts';
 	import { ruleFrom, type NewRule } from '#lib/filters.ts';
-	import { domainOf, formatAgo, formatFull } from '#lib/format.ts';
+	import { domainOf, formatAgo, formatFull, formatWhen } from '#lib/format.ts';
 	import { m } from '#lib/i18n/index.ts';
 	import { labelPaint, nextLabelColor, type Article } from '#lib/model.ts';
 	import { ruleText } from '#lib/rule-text.ts';
@@ -122,7 +122,9 @@
 					<Marked text={article.title} query={reader.query} />
 				</a>
 				{#if domain}
-					<span class="ms-1 text-sm font-normal text-soft"><bdi>{domain}</bdi></span>
+					{' '}<span class="inline-block max-w-full text-sm font-normal wrap-anywhere text-soft">
+						<bdi>{domain}</bdi>
+					</span>
 				{/if}
 			{:else}
 				<Marked text={article.title} query={reader.query} />
@@ -145,9 +147,13 @@
 				<span aria-hidden="true">·</span>
 				<span class="min-w-0 wrap-anywhere"><bdi>{article.tags.join(', ')}</bdi></span>
 			{/if}
-			<span aria-hidden="true">·</span>
-			<time datetime={new Date(article.publishedAt).toISOString()}>
-				{formatFull(article.publishedAt)} ({formatAgo(article.publishedAt, now)})
+			<span class="max-sm:hidden" aria-hidden="true">·</span>
+			<!-- On a phone the date has a line of its own and is short; the article's
+			     details have it in full. -->
+			<time class="max-sm:w-full" datetime={new Date(article.publishedAt).toISOString()}>
+				<span class="max-sm:hidden">{formatFull(article.publishedAt)}</span>
+				<span class="sm:hidden">{formatWhen(article.publishedAt, now)}</span>
+				({formatAgo(article.publishedAt, now)})
 			</time>
 			{#if article.changes > 0}
 				{@const headline = article.changed === 'title'}

@@ -432,6 +432,12 @@ test('every view', async ({ page, isMobile }, info) => {
 		await expect(dialog(m.report.feedTitle)).toBeVisible();
 		await picture('report-feed');
 		await page.keyboard.press('Escape');
+		await node('Tagesbote').hover();
+		await page.getByRole('button', { name: m.nav.feedActions('Tagesbote') }).click();
+		await menuItem(m.nav.toMove).click();
+		await expect(dialog(m.nav.moveTitle('Tagesbote'))).toBeVisible();
+		await picture('move-feed');
+		await page.keyboard.press('Escape');
 		await sidebar.getByRole('button', { name: m.labels.actions('Projekt') }).click();
 		await picture('menu-label');
 		await menuItem(m.labels.toRemove).click();

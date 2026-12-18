@@ -44,6 +44,8 @@ const fr: Messages = {
 		renameFeed: 'Renommer',
 		unsubscribe: 'Se désabonner',
 		toUnsubscribe: 'Se désabonner …',
+		toMove: 'Déplacer …',
+		moveTitle: (title) => `Déplacer « ${title} » vers`,
 		reportFeed: 'Signaler le flux …',
 		feedInfo: 'Infos sur le flux …',
 		feedActions: (title) => `Actions pour le flux ${title}`,

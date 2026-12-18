@@ -41,6 +41,8 @@ const id: Messages = {
 		renameFeed: 'Ganti nama',
 		unsubscribe: 'Berhenti berlangganan',
 		toUnsubscribe: 'Berhenti berlangganan …',
+		toMove: 'Pindahkan …',
+		moveTitle: (title) => `Pindahkan “${title}” ke`,
 		reportFeed: 'Laporkan feed …',
 		feedInfo: 'Info feed …',
 		feedActions: (title) => `Tindakan untuk feed ${title}`,

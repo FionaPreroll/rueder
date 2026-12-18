@@ -33,7 +33,7 @@ Fachliche Entscheidungen trifft Fiona. Die [Detailfragen](plan.md#detailfragen) 
 | 2 Backend | Fertig |
 | 3 Frontend | Fertig |
 | 4 Umstieg | Der neue rueder läuft in der Produktion, mit neuen Konten und Feeds; der alte Code ist entfernt. Offen: 4.5 (Import in der Produktion), 4.6 (Lesestand und Labels aus dem Browser) |
-| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.62 und 5.63 (Funde des dritten Reviews des Designs) |
+| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.63 (Funde des dritten Reviews des Designs) |
 | RSSifier | Fertig: R1 (Programm, Tokens, JSON-LD und Microformats), R2 (Rezepte, Heuristik, `robots.txt`, gesperrte Hosts, Fuzzing), R3 (Einbindung in rueder), R4 (OPML und Umzug, Container und CI) |
 
 Was es gibt:
@@ -406,7 +406,7 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.59 Text der Artikel, Magazin und Farben der Labels.** Funde R1, R2 und R14 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **5.60 Menüs.** Funde R3, R12 und R17 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **5.61 Nachfragen.** Fund R4 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
-- [ ] **5.62 Handy.** Funde R5 bis R7, R16 und R18 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
+- [x] **5.62 Handy.** Funde R5 bis R7, R16, R18 und R19 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [ ] **5.63 Feinschliff.** Funde R8 bis R11, R13 und R15 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).
 
@@ -423,6 +423,7 @@ Ergebnis: Leser fügen in rueder auch Webseiten ohne Feed hinzu (A25), über RSS
 
 Was beim Bauen selbst entschieden wurde und noch ihr Wort braucht:
 
+- **Handy (5.62):** Die Domain bleibt neben dem Titel des Artikels (5.47) und rutscht nur als Ganzes in die nächste Zeile. Das Datum steht am Handy kurz, wie in der Liste, mit dem Abstand zu jetzt dahinter; ganz steht es in den Infos zum Artikel. „Verschieben …“ im Menü eines Feeds oder Ordners legt ihn ans Ende des gewählten Ordners oder der obersten Ebene; es steht auch am Rechner im Menü, neben dem Ziehen. Ob das Ziehen mit langem Druck an einem echten Handy geht, ist nicht geprüft (Fiona am 2026-12-18: ungeprüft trotzdem bauen). Das Menü „…“ einer Zeile der Seitenleiste ist auf einem Touchscreen immer zu sehen, auch bei Labels.
 - **Nachfragen (5.61):** Ein Label zu löschen fragt in einem Fenster nach wie das Abbestellen, ein App-Passwort zu widerrufen in seiner Zeile, weil die Liste schon in einem Fenster steht. Eine Filterregel zu löschen fragt nicht nach: Sie ist eine Zeile und schnell wieder geschrieben. „Alle als gelesen markieren“ bleibt ohne Nachfrage; am Handy öffnet der Haken ohnehin erst ein Menü, das sagt, was er tut.
 - **Text der Artikel und Farben der Labels (5.59):** Überschriften im Text haben drei Stufen, alle kleiner als der Titel des Artikels: `h1` und `h2` gleich, `h3` darunter, `h4` bis `h6` in der Größe des Textes und fett. Eine breite Tabelle scrollt in sich. Die Farbe eines Labels bleibt gespeichert, wie sie ist; die Seite malt sie je Thema in einem eigenen Ton, Gelb, Orange und Türkis im hellen Thema dunkler als bisher. Eine Farbe, die nicht aus der Liste der acht ist (über die API gesetzt), malt die Seite grau.
 - **Zahl der Artikel bei Labels (5.57):** Ausgeblendete Artikel zählen nicht mit, damit die Zahl zur Liste des Labels passt. Der Name des Labels bleibt auch mit Artikeln nicht fett, anders als ein Feed mit Ungelesenem. Beim Überfahren sagt die Zahl „n Artikel“.

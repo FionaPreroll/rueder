@@ -42,6 +42,8 @@ const ko: Messages = {
 		renameFeed: '이름 바꾸기',
 		unsubscribe: '구독 취소',
 		toUnsubscribe: '구독 취소 …',
+		toMove: '이동 …',
+		moveTitle: (title) => `‘${title}’ 이동할 위치`,
 		reportFeed: '피드 신고 …',
 		feedInfo: '피드 정보 …',
 		feedActions: (title) => `‘${title}’ 피드 작업`,

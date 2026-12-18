@@ -134,7 +134,9 @@
 							<Counter {count} quiet title={m.articles(count)} />
 						</span>
 					</button>
-					<div class="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+					<div
+						class="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
+					>
 						<Menu class="plain size-6" align="end" label={m.labels.actions(label.title)}>
 							{#snippet button()}
 								<Icon name="more" />

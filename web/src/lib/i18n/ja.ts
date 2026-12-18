@@ -42,6 +42,8 @@ const ja: Messages = {
 		renameFeed: '名前を変更',
 		unsubscribe: '購読を解除',
 		toUnsubscribe: '購読を解除…',
+		toMove: '移動…',
+		moveTitle: (title) => `「${title}」の移動先`,
 		reportFeed: 'フィードを報告…',
 		feedInfo: 'フィードの情報…',
 		feedActions: (title) => `フィード「${title}」の操作`,

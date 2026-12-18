@@ -42,6 +42,8 @@ const nl: Messages = {
 		renameFeed: 'Naam wijzigen',
 		unsubscribe: 'Abonnement opzeggen',
 		toUnsubscribe: 'Abonnement opzeggen …',
+		toMove: 'Verplaatsen …',
+		moveTitle: (title) => `‘${title}’ verplaatsen naar`,
 		reportFeed: 'Feed melden …',
 		feedInfo: 'Feedinformatie …',
 		feedActions: (title) => `Acties voor de feed ${title}`,
