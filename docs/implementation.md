@@ -585,6 +585,10 @@ Der [Soak-Test](architecture.md#soak-test) eine Stunde lang: `SOAK_SECONDS=3600 
 - **Der Median bleibt, das 99. Perzentil steigt** mit dem Bestand, von 19 ms auf rund 100 ms. Die langsamsten Anfragen waren alle `POST /api/rules` mit 270 bis 380 ms: Eine neue Regel prüft die neuesten 200 Artikel jedes Feeds und alles Ausgeblendete (siehe [Filterregeln](architecture.md#filterregeln)), und das wird mit jedem Artikel mehr. Welche Anfragen sonst das 99. Perzentil heben, hält der Test nicht fest. Für die Regeln ist das bei dieser Menge noch kein Problem, aber die Stelle, an der es sich zuerst zeigen würde.
 - Ein erster Lauf auf dem Stand vor dem Merge von Pull Request 24 zeigte in 16 Minuten dasselbe Bild, bevor er für den neuen Stand abgebrochen wurde.
 
+### Ende auf SIGTERM vom 2026-12-18
+
+Der [Soak-Test](architecture.md#soak-test) mit 20 Sekunden Last (`cargo test --test soak -- --nocapture`, Debug-Build), 6 Konten, 24 Feeds, auf 4 virtuellen Kernen (Intel Xeon, 2,3 GHz) mit PostgreSQL 16: Mit einem offenen Strom der Live-Updates endete der Server 26 ms nach `SIGTERM` mit Code 0, der Strom ohne Fehler. Derselbe Test auf dem Stand davor scheiterte, weil der Server nach 5 Sekunden noch lief: Er wartete auf den offenen Strom.
+
 ### Fuzzing vom 2026-11-12
 
 Die drei Fuzz-Targets aus Paket 2.11 zum ersten Security-Review, auf dem Stand von Paket 2.12 (main nach Pull Request #39 mit den Änderungen des Reviews): `cargo +nightly fuzz run <target> -- -max_total_time=1800 -rss_limit_mb=2048`, ausgehend vom gespeicherten Korpus.
