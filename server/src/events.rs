@@ -13,7 +13,9 @@
 //!   readers, however many connections other accounts hold.
 //! - **After a break.** Every connection begins with `hello`. A browser that
 //!   comes back after a break loads what it shows anew; the server keeps
-//!   nothing for it.
+//!   nothing for it. Each connection tells its browser its own time to wait
+//!   before it comes back ([`RETRY_SHORTEST`]), so that a restart does not
+//!   bring all tabs back in the same moment.
 //!
 //! Events are notices, not the data itself: they say what changed and carry
 //! the few numbers that save a request. One server holds them in memory; with
@@ -64,6 +66,14 @@ const WAITING: usize = 256;
 pub const SESSION_CHECK: Duration = Duration::from_secs(60);
 /// A line that says nothing, so that proxies on the way keep the connection.
 const KEEP_ALIVE: Duration = Duration::from_secs(20);
+/// The shortest time a browser is told to wait before it opens a broken
+/// connection again. Each connection is told its own time between this and
+/// [`RETRY_LONGEST`], so that after a restart the tabs do not all come back,
+/// and load what they show anew, in the same moment.
+pub const RETRY_SHORTEST: Duration = Duration::from_secs(1);
+/// The longest time a browser is told to wait, see [`RETRY_SHORTEST`]. Below
+/// the time after which the page says the server does not answer.
+pub const RETRY_LONGEST: Duration = Duration::from_secs(8);
 /// The header a tab names itself in, so it can tell its own changes from those
 /// of other tabs when they come back as events.
 const TAB: &str = "x-rueder-tab";
@@ -398,7 +408,9 @@ pub async fn stream(
 }
 
 fn sse(events: impl Stream<Item = Result<SseEvent, Infallible>> + Send + 'static) -> Response {
-    let mut response = Sse::new(events)
+    // A field without an event: the browser only takes the time from it.
+    let retry = stream::once(async { Ok(SseEvent::default().retry(retry())) });
+    let mut response = Sse::new(retry.chain(events))
         .keep_alive(KeepAlive::new().interval(KEEP_ALIVE))
         .into_response();
     // A reverse proxy must pass events on as they come, not in batches.
@@ -407,6 +419,13 @@ fn sse(events: impl Stream<Item = Result<SseEvent, Infallible>> + Send + 'static
         HeaderValue::from_static("no"),
     );
     response
+}
+
+/// A time between [`RETRY_SHORTEST`] and [`RETRY_LONGEST`], drawn anew for
+/// each connection.
+fn retry() -> Duration {
+    let share = f64::from(getrandom::u32().unwrap_or_default()) / f64::from(u32::MAX);
+    RETRY_SHORTEST + (RETRY_LONGEST - RETRY_SHORTEST).mul_f64(share)
 }
 
 /// Wraps the API: when a request that changes something went well, the

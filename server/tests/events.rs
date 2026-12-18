@@ -20,7 +20,9 @@ use http_body_util::BodyExt;
 use rueder::{
     AppState,
     cleaning::Rules,
-    events::{Changed, Events, STREAMS_PER_ACCOUNT, ServerEvent, changed},
+    events::{
+        Changed, Events, RETRY_LONGEST, RETRY_SHORTEST, STREAMS_PER_ACCOUNT, ServerEvent, changed,
+    },
     feeds::Stored,
     fetch::{self, Outcome},
     http_client::{Config, HttpClient},
@@ -43,6 +45,8 @@ struct Sent {
 struct Stream {
     body: Body,
     unread: String,
+    /// The time the server told the browser to wait after a break, in milliseconds.
+    retry: Option<u64>,
 }
 
 impl Stream {
@@ -63,6 +67,9 @@ impl Stream {
                         .find_map(|line| line.strip_prefix(name)?.strip_prefix(':'))
                         .map(|value| value.trim().to_owned())
                 };
+                if let Some(retry) = field("retry") {
+                    self.retry = Some(retry.parse().unwrap());
+                }
                 // Lines that only keep the connection open say nothing.
                 let Some(kind) = field("event") else { continue };
                 return Some(Sent {
@@ -109,6 +116,7 @@ async fn open(state: &AppState, cookie: Option<&str>) -> (StatusCode, Stream) {
     let stream = Stream {
         body: response.into_body(),
         unread: String::new(),
+        retry: None,
     };
     (status, stream)
 }
@@ -503,6 +511,28 @@ async fn a_browser_that_comes_back_is_greeted_and_loads_anew(db: PgPool) {
     assert!(back.is_quiet().await);
     events.publish(vec![ada], tree("four"));
     assert_eq!(back.next().await.unwrap().data["by"], "four");
+}
+
+#[sqlx::test]
+async fn each_connection_tells_its_browser_its_own_time_to_come_back(db: PgPool) {
+    let ada = common::account(&db, "ada").await;
+    let state = AppState::new(db.clone());
+    let cookie = common::session(&db, ada).await;
+    let mut told = Vec::new();
+    for _ in 0..STREAMS_PER_ACCOUNT {
+        // Told before the greeting, so that a break right after it is spread too.
+        let tab = listening(&state, &cookie).await;
+        told.push(tab.retry.expect("a time to wait"));
+    }
+    let (shortest, longest) = (RETRY_SHORTEST.as_millis(), RETRY_LONGEST.as_millis());
+    assert!(
+        told.iter()
+            .all(|&ms| (shortest..=longest).contains(&u128::from(ms)))
+    );
+    told.sort_unstable();
+    told.dedup();
+    // Twenty times the same out of seven thousand is not going to happen.
+    assert!(told.len() > 1, "{told:?}");
 }
 
 #[sqlx::test]

@@ -1,19 +1,34 @@
 // A new version of rueder: the service worker of the new build is installed and
 // waits until the reader chooses to reload, so it never swaps the page out under
-// them. While the page stays open, it looks for one every hour, and whenever the
-// page comes back into view after a while.
+// them. While the page stays open, it looks for one every hour, whenever the
+// page comes back into view after a while, and when the connection for live
+// updates is back after a break, which is when the server may have a new version.
 
 /** The worker SvelteKit builds from src/service-worker.ts, at the top of the site. */
 const WORKER = '/service-worker.js';
 const HOUR = 60 * 60 * 1000;
 /** Coming back into view looks again only if the last look is this long ago. */
 const AGAIN_AFTER = 5 * 60 * 1000;
+/**
+ * After a break of the connection it looks at most this often, a little later
+ * if the last look is too recent, so that a connection that keeps breaking
+ * does not keep asking.
+ */
+export const AFTER_BREAK_AT_MOST = 60 * 1000;
 
 /** What the page knows of a new version. */
 export const update = $state<{
 	/** Lets the new version in and reloads the page; null while there is none. */
 	apply: (() => void) | null;
 }>({ apply: null });
+
+/** Looks for a new version after a break of the connection; nothing until a worker is registered. */
+let afterBreak = () => {};
+
+/** The connection for live updates is back after a break: the server may have a new version. */
+export function connectionBack() {
+	afterBreak();
+}
 
 /**
  * Registers the service worker and looks for new versions. Returns how to stop
@@ -62,8 +77,21 @@ export async function registerServiceWorker(
 		if (page.visibilityState === 'visible' && now() - looked >= AGAIN_AFTER) look();
 	};
 	page.addEventListener('visibilitychange', shown);
+	let later: ReturnType<typeof setTimeout> | undefined;
+	const back = () => {
+		if (later !== undefined) return;
+		const wait = looked + AFTER_BREAK_AT_MOST - now();
+		if (wait <= 0) return look();
+		later = setTimeout(() => {
+			later = undefined;
+			look();
+		}, wait);
+	};
+	afterBreak = back;
 	return () => {
 		clearInterval(every);
+		clearTimeout(later);
 		page.removeEventListener('visibilitychange', shown);
+		if (afterBreak === back) afterBreak = () => {};
 	};
 }

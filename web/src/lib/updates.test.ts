@@ -1,7 +1,12 @@
 // Looking for a new version, and letting it in when the reader chooses.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { registerServiceWorker, update } from './updates.svelte.ts';
+import {
+	AFTER_BREAK_AT_MOST,
+	connectionBack,
+	registerServiceWorker,
+	update
+} from './updates.svelte.ts';
 
 /** A service worker of the new version, installed and waiting. */
 class Worker extends EventTarget {
@@ -80,6 +85,35 @@ describe('registerServiceWorker', () => {
 		expect(registration.update).toHaveBeenCalledTimes(2);
 		stop();
 		await vi.advanceTimersByTimeAsync(60 * 60_000);
+		expect(registration.update).toHaveBeenCalledTimes(2);
+	});
+
+	it('looks when the connection is back after a break, at most once a while', async () => {
+		vi.useFakeTimers();
+		// Before a worker is registered, there is nothing to look with.
+		connectionBack();
+		let now = 0;
+		const { registration, container } = browser(true);
+		const stop = await registerServiceWorker(container, vi.fn(), document, () => now);
+		// Too soon after the last look: once the while is over, and once only.
+		now = 10_000;
+		connectionBack();
+		connectionBack();
+		await vi.advanceTimersByTimeAsync(AFTER_BREAK_AT_MOST - 10_000 - 1);
+		expect(registration.update).not.toHaveBeenCalled();
+		now = AFTER_BREAK_AT_MOST;
+		await vi.advanceTimersByTimeAsync(1);
+		expect(registration.update).toHaveBeenCalledTimes(1);
+		// Long enough after it: at once.
+		now = 3 * AFTER_BREAK_AT_MOST;
+		connectionBack();
+		expect(registration.update).toHaveBeenCalledTimes(2);
+		// A break while a look waits, then stopped: nothing more.
+		now += 1_000;
+		connectionBack();
+		stop();
+		connectionBack();
+		await vi.advanceTimersByTimeAsync(AFTER_BREAK_AT_MOST);
 		expect(registration.update).toHaveBeenCalledTimes(2);
 	});
 

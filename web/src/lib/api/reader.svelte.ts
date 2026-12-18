@@ -84,6 +84,7 @@ import {
 import type { FetchFailure, ReportKind, ServerEvent } from './types.ts';
 import { version } from '$app/env';
 import { Reporter, browserOf } from '#lib/reports.ts';
+import { connectionBack } from '#lib/updates.svelte.ts';
 
 /** How many articles a page of a list has. */
 export const PAGE = 40;
@@ -100,10 +101,15 @@ const PREVIEW_AFTER = 250;
 /** Events that come close together ask the server once, after this long. */
 const SETTLE_AFTER = 300;
 /**
- * A connection for live updates that the server ended is opened anew after this
- * long, longer each time it fails again, and then every minute.
+ * A connection for live updates that the server ended is opened anew after about
+ * this long, longer each time it fails again, and then about every minute.
  */
 export const RECONNECT_AFTER = [2_000, 5_000, 15_000, 30_000, 60_000];
+/**
+ * Each wait is drawn anew from this share of its step below it to as much above,
+ * so that the tabs a restart sent away do not all come back in the same moment.
+ */
+export const RECONNECT_SPREAD = 0.5;
 /** A connection that is not up again after this long means the server does not answer. */
 export const UNREACHABLE_AFTER = 10_000;
 /** At most this many changes wait for a server that does not answer; more are refused. */
@@ -465,8 +471,15 @@ export class ServerReader implements Reader {
 
 	private api: Api;
 	private session: SessionEnds;
+	/** A number from 0 up to 1, drawn anew on each call: tests hand in their own. */
+	private random: () => number;
 
-	constructor(account: Account, session: SessionEnds, api: Api = theApi) {
+	constructor(
+		account: Account,
+		session: SessionEnds,
+		api: Api = theApi,
+		random: () => number = Math.random
+	) {
 		this.account = account;
 		this.can = {
 			oldestFirst: true,
@@ -481,6 +494,7 @@ export class ServerReader implements Reader {
 		};
 		this.session = session;
 		this.api = api;
+		this.random = random;
 	}
 
 	/**
@@ -1854,8 +1868,9 @@ export class ServerReader implements Reader {
 
 	/**
 	 * Opens the connection. The browser opens it again by itself after a break,
-	 * and its `hello` has what came meanwhile asked for anew. One that the server
-	 * ended for good, refusing it, is opened anew after a while, longer each time.
+	 * after the time the server told it, and its `hello` has what came meanwhile
+	 * asked for anew. One that the server ended for good, refusing it, is opened
+	 * anew after a while, longer each time.
 	 */
 	private connect() {
 		if (this.stopped) return;
@@ -1883,7 +1898,8 @@ export class ServerReader implements Reader {
 			// The server may have refused it because the session is over.
 			void this.checkSession();
 			clearTimeout(this.reconnectTimer);
-			const after = RECONNECT_AFTER[Math.min(this.tries, RECONNECT_AFTER.length - 1)];
+			const step = RECONNECT_AFTER[Math.min(this.tries, RECONNECT_AFTER.length - 1)];
+			const after = step * (1 + RECONNECT_SPREAD * (2 * this.random() - 1));
 			this.tries += 1;
 			this.reconnectTimer = setTimeout(() => {
 				this.reopened = true;
@@ -1948,7 +1964,9 @@ export class ServerReader implements Reader {
 		this.connection = { state: 'live' };
 		// What waits goes first, so that what is loaded anew has it.
 		this.resend();
-		if (back) this.catchUp();
+		if (!back) return;
+		this.catchUp();
+		connectionBack();
 	}
 
 	/**
