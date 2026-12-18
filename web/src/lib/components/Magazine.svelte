@@ -74,8 +74,7 @@
 			data-article={lead.id}
 			class={[
 				'relative mb-4 overflow-hidden rounded-md border',
-				reader.cursor === lead.id ? 'border-accent-line' : 'border-transparent',
-				read && 'opacity-75'
+				reader.cursor === lead.id ? 'border-accent-line' : 'border-transparent'
 			]}
 		>
 			<button
@@ -111,8 +110,7 @@
 				data-article={article.id}
 				class={[
 					'relative overflow-hidden rounded-md border',
-					reader.cursor === article.id ? 'border-accent-line' : 'border-transparent',
-					read && 'opacity-75'
+					reader.cursor === article.id ? 'border-accent-line' : 'border-transparent'
 				]}
 			>
 				<button

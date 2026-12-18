@@ -48,6 +48,8 @@ interface FeedSeed {
 	recorded?: boolean;
 	/** Its last fetch failed: the site answered with this status. */
 	failing?: number;
+	/** Its articles are longer pieces, with headings, a table and the rest (`more`). */
+	long?: boolean;
 }
 
 const seeds: FeedSeed[] = [
@@ -262,7 +264,8 @@ const seeds: FeedSeed[] = [
 			'gibt ein altes Rätsel auf'
 		],
 		count: 26,
-		perDay: 0.7
+		perDay: 0.7,
+		long: true
 	},
 	{
 		id: 'feed-labnotes',
@@ -600,6 +603,55 @@ const toHtml = (paras: string[], image: string | null, alt: string) =>
 	(image ? `<p><img src="${image}" alt="${alt}" width="640" height="280" /></p>` : '') +
 	paras.map((p) => `<p>${p}</p>`).join('');
 
+/**
+ * What a longer piece holds below its paragraphs: of everything the server's
+ * cleaner lets through and the page sets in a way of its own, one.
+ */
+const more = {
+	de: (image: string) =>
+		`<h2>Was gemessen wurde</h2>` +
+		`<p>Die Gruppe hat drei Nächte lang beobachtet. <mark>Die zweite Nacht</mark> lieferte die besten Daten, bei 10<sup>4</sup> Aufnahmen und kaum H<sub>2</sub>O in der Luft.</p>` +
+		`<table><caption>Die drei Nächte im Überblick</caption>` +
+		`<thead><tr><th>Nacht</th><th>Belichtung</th><th>Sicht</th><th>Aufnahmen</th></tr></thead>` +
+		`<tbody><tr><td>1</td><td>2 h 10 min</td><td>diesig</td><td>2025</td></tr>` +
+		`<tr><td>2</td><td>6 h 40 min</td><td>klar</td><td>10 280</td></tr>` +
+		`<tr><td>3</td><td>4 h 05 min</td><td>wechselnd</td><td>6112</td></tr></tbody></table>` +
+		`<h3>Die Instrumente</h3>` +
+		`<dl><dt>Spiegel</dt><dd>3,6 Meter, seit 1989 in Betrieb</dd>` +
+		`<dt>Kamera</dt><dd>Infrarot, auf 40 Kelvin gekühlt</dd></dl>` +
+		`<figure><img src="${image}" alt="" width="640" height="280" />` +
+		`<figcaption>Die Kuppel kurz vor Beginn der zweiten Nacht</figcaption></figure>` +
+		`<blockquote><p>Wir haben mit Wolken gerechnet und Sterne bekommen.</p></blockquote>` +
+		`<hr />` +
+		`<h2>Wie es weitergeht</h2>` +
+		`<ol><li>Die Rohdaten werden bis zum Frühjahr ausgewertet.</li>` +
+		`<li>Eine zweite Gruppe prüft das Ergebnis mit eigenen Messungen.</li></ol>` +
+		`<h4>Zum Nachrechnen</h4>` +
+		`<pre><code>aufnahmen = 2025 + 10280 + 6112\nschnitt = aufnahmen / 3</code></pre>` +
+		`<details><summary>Woher die Zahlen stammen</summary><p>Aus dem Protokoll der Sternwarte, das jede Nacht geführt wird.</p></details>`,
+	en: (image: string) =>
+		`<h2>What was measured</h2>` +
+		`<p>The group observed for three nights. <mark>The second night</mark> gave the best data, with 10<sup>4</sup> exposures and hardly any H<sub>2</sub>O in the air.</p>` +
+		`<table><caption>The three nights at a glance</caption>` +
+		`<thead><tr><th>Night</th><th>Exposure</th><th>Seeing</th><th>Frames</th></tr></thead>` +
+		`<tbody><tr><td>1</td><td>2 h 10 min</td><td>hazy</td><td>2025</td></tr>` +
+		`<tr><td>2</td><td>6 h 40 min</td><td>clear</td><td>10,280</td></tr>` +
+		`<tr><td>3</td><td>4 h 05 min</td><td>mixed</td><td>6112</td></tr></tbody></table>` +
+		`<h3>The instruments</h3>` +
+		`<dl><dt>Mirror</dt><dd>3.6 meters, in service since 1989</dd>` +
+		`<dt>Camera</dt><dd>Infrared, cooled to 40 kelvin</dd></dl>` +
+		`<figure><img src="${image}" alt="" width="640" height="280" />` +
+		`<figcaption>The dome shortly before the second night began</figcaption></figure>` +
+		`<blockquote><p>We expected clouds and got stars.</p></blockquote>` +
+		`<hr />` +
+		`<h2>What comes next</h2>` +
+		`<ol><li>The raw data will be worked through by spring.</li>` +
+		`<li>A second group checks the result with measurements of its own.</li></ol>` +
+		`<h4>To check the sums</h4>` +
+		`<pre><code>frames = 2025 + 10280 + 6112\nmean = frames / 3</code></pre>` +
+		`<details><summary>Where the numbers come from</summary><p>From the observatory's log, which is kept every night.</p></details>`
+};
+
 /** One article of a feed, made up from the feed's seed and the article's number. */
 function makeArticle(seed: FeedSeed, seq: number, publishedAt: number): DemoArticle {
 	const rng = random(seq * 7919 + seed.hue * 31 + seed.title.length);
@@ -608,9 +660,12 @@ function makeArticle(seed: FeedSeed, seq: number, publishedAt: number): DemoArti
 	const headline = `${pick(rng, seed.heads)} ${pick(rng, seed.tails)}`;
 	const title = isAd ? ad[lang].prefix + headline : headline;
 	const paras = paragraphs(rng, lang, 3 + Math.floor(rng() * 4));
-	const drawn = seed.recorded || rng() < 0.35 ? picture(seed.hue, seq % 4) : null;
-	// A feed of recordings gives its picture beside the text, not in it.
-	const image = seed.recorded ? null : drawn;
+	const drawn = seed.recorded || rng() < 0.35 || seed.long ? picture(seed.hue, seq % 4) : null;
+	// A feed of recordings gives its picture beside the text, not in it, and a
+	// longer piece has it further down, with a line of its own below it.
+	const image = seed.recorded || seed.long ? null : drawn;
+	const text = (paras: string[]) =>
+		toHtml(paras, image, title) + (seed.long && drawn ? more[lang](drawn) : '');
 
 	// Some articles changed after they were first fetched: most in their text, a
 	// few in their headline as well, and a few in nothing but their headline.
@@ -629,7 +684,7 @@ function makeArticle(seed: FeedSeed, seq: number, publishedAt: number): DemoArti
 				fetchedAt: publishedAt + (rev - 1) * 2 * HOUR,
 				// What it was called then; the last version is the one before this.
 				title: last && rewritten ? `${title}?` : title,
-				html: toHtml(current, image, title)
+				html: text(current)
 			});
 			if (last && !retold) break;
 			current = [...current];
@@ -650,7 +705,7 @@ function makeArticle(seed: FeedSeed, seq: number, publishedAt: number): DemoArti
 		tags: isAd ? [ad[lang].tag] : [pick(rng, seed.tags)],
 		link: `${seed.site}/${seq}`,
 		publishedAt,
-		html: toHtml(current, image, title),
+		html: text(current),
 		enclosures: seed.recorded
 			? [{ url: tone(330 + 110 * (seq % 4)), type: 'audio/wav', length: 8044 }]
 			: [],

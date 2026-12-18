@@ -5,7 +5,7 @@
 	// a new one.
 	import { m } from '#lib/i18n/index.ts';
 	import { formatNumber } from '#lib/i18n/intl.ts';
-	import { labelColors, nextLabelColor, sameStream, type Label } from '#lib/model.ts';
+	import { labelColors, labelPaint, nextLabelColor, sameStream, type Label } from '#lib/model.ts';
 	import type { Reader } from '#lib/reader.ts';
 	import Counter from './Counter.svelte';
 	import Icon from './Icon.svelte';
@@ -125,8 +125,7 @@
 						aria-current={chosen ? 'page' : undefined}
 						onclick={() => pick(label)}
 					>
-						<span class="size-2.5 shrink-0 rounded-full" style:background-color={label.color}
-						></span>
+						<span class={['size-2.5 shrink-0 rounded-full', labelPaint(label.color)]}></span>
 						<span class="truncate">{label.title}</span>
 						<span class="ms-auto ps-1">
 							<Counter {count} quiet title={m.articles(count)} />
@@ -162,9 +161,9 @@
 										title={m.labels.colors[index]}
 										class={[
 											'size-5 cursor-pointer rounded-full',
+											labelPaint(color),
 											label.color === color && 'ring-2 ring-ink ring-offset-1 ring-offset-paper'
 										]}
-										style:background-color={color}
 										onclick={() => reader.changeLabel(label.id, { color })}
 									></button>
 								{/each}

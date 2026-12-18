@@ -6,6 +6,7 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { labelColors, labelPaint } from '#lib/model.ts';
 import { accents } from '#lib/settings.svelte.ts';
 
 // From the root of web/, where Vitest runs; Vite would hand a CSS import over empty.
@@ -76,6 +77,8 @@ function colors(theme: 'light' | 'dark', accent: (typeof accents)[number]) {
 }
 
 const grounds = ['paper', 'panel', 'hover', 'chosen'];
+/** The variables that paint labels, by the classes the components use for them. */
+const labelPaints = labelColors.map((color) => labelPaint(color).replace('bg-', ''));
 
 describe.each(['light', 'dark'] as const)('the %s theme', (theme) => {
 	describe.each(accents)('with the accent %s', (accent) => {
@@ -109,6 +112,12 @@ describe.each(['light', 'dark'] as const)('the %s theme', (theme) => {
 				expect(at('accent-line', ground), `accent-line on ${ground}`).toBeGreaterThanOrEqual(3);
 			expect(at('link', 'paper'), 'the ring of the focus').toBeGreaterThanOrEqual(3);
 		});
+
+		it('shows the dot of a label in each of its colors (3:1)', () => {
+			for (const paint of labelPaints)
+				for (const ground of grounds)
+					expect(at(paint, ground), `${paint} on ${ground}`).toBeGreaterThanOrEqual(3);
+		});
 	});
 });
 
@@ -132,4 +141,18 @@ it('uses only colors that layout.css names in the classes of the components', ()
 		}
 	}
 	expect(wrong).toEqual([]);
+});
+
+it('paints every color of a label with a shade of its own', () => {
+	expect(new Set(labelPaints).size).toBe(labelColors.length);
+	for (const paint of labelPaints) expect(light[paint], paint).toBeDefined();
+});
+
+// The variables are measured at full strength, so what dims a text or a picture
+// with `opacity` would pass unseen: the list and the articles do not use it.
+it('dims nothing in the list and in articles', () => {
+	const dimmed = ['ArticleRow', 'ArticleList', 'ArticleBody', 'ArticlePane', 'Magazine'].filter(
+		(name) => /\bopacity-/.test(readFileSync(`src/lib/components/${name}.svelte`, 'utf8'))
+	);
+	expect(dimmed).toEqual([]);
 });

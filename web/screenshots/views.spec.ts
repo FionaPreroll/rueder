@@ -328,6 +328,18 @@ test('every view', async ({ page, isMobile }, info) => {
 		await picture('article-with-recording');
 	});
 
+	await view('long article', async () => {
+		await reset();
+		await show('Teleskopnachrichten', true);
+		await articles.first().click();
+		const text = page.locator('.article-body').first();
+		await expect(text.getByRole('table')).toBeVisible();
+		await picture(
+			'article-with-headings-and-table',
+			text.locator('xpath=ancestor::*[contains(@class, "overflow-y-auto")][1]')
+		);
+	});
+
 	await view('versions', async () => {
 		await reset();
 		await show(m.nav.all);

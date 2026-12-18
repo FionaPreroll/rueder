@@ -117,7 +117,7 @@ export interface Label {
 	color: string;
 }
 
-/** The colors a label can have; the server takes any `#rrggbb`. */
+/** The colors a label can have, as the server keeps them; it takes any `#rrggbb`. */
 export const labelColors = [
 	'#d93025',
 	'#e8710a',
@@ -128,6 +128,22 @@ export const labelColors = [
 	'#9334e6',
 	'#5f6368'
 ] as const;
+
+/** The class that paints each of them, in a shade per theme that stands out from its ground. */
+const labelPaints = [
+	'bg-label-red',
+	'bg-label-orange',
+	'bg-label-yellow',
+	'bg-label-green',
+	'bg-label-cyan',
+	'bg-label-blue',
+	'bg-label-purple',
+	'bg-label-gray'
+];
+
+/** The class for a label's color; one the page did not make is painted gray. */
+export const labelPaint = (color: string) =>
+	labelPaints[labelColors.indexOf(color as (typeof labelColors)[number])] ?? 'bg-label-gray';
 
 /** The color a new label takes, the next in turn after those there are. */
 export const nextLabelColor = (labels: number) => labelColors[labels % labelColors.length];
