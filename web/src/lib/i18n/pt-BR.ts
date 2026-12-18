@@ -42,6 +42,7 @@ const ptBR: Messages = {
 		feedNameHint: 'Vazio para usar o nome do próprio feed',
 		renameFeed: 'Renomear',
 		unsubscribe: 'Cancelar assinatura',
+		toUnsubscribe: 'Cancelar assinatura …',
 		reportFeed: 'Denunciar o feed …',
 		feedInfo: 'Informações do feed …',
 		feedActions: (title) => `Ações do feed ${title}`,

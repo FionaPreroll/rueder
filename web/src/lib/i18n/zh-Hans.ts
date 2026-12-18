@@ -42,6 +42,7 @@ const zhHans: Messages = {
 		feedNameHint: '留空则使用订阅源自己的名称',
 		renameFeed: '重命名',
 		unsubscribe: '取消订阅',
+		toUnsubscribe: '取消订阅…',
 		reportFeed: '举报订阅源…',
 		feedInfo: '订阅源信息…',
 		feedActions: (title) => `订阅源“${title}”的操作`,

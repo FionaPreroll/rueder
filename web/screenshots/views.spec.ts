@@ -423,7 +423,7 @@ test('every view', async ({ page, isMobile }, info) => {
 		await node('Tagesbote').hover();
 		await page.getByRole('button', { name: m.nav.feedActions('Tagesbote') }).click();
 		await picture('menu-feed');
-		await menuItem(m.nav.unsubscribe).click();
+		await menuItem(m.nav.toUnsubscribe).click();
 		await picture('unsubscribe');
 		await button(m.common.cancel).click();
 		await node('Tagesbote').hover();

@@ -43,6 +43,7 @@ const fr: Messages = {
 		feedNameHint: 'Vide pour le nom propre du flux',
 		renameFeed: 'Renommer',
 		unsubscribe: 'Se désabonner',
+		toUnsubscribe: 'Se désabonner …',
 		reportFeed: 'Signaler le flux …',
 		feedInfo: 'Infos sur le flux …',
 		feedActions: (title) => `Actions pour le flux ${title}`,

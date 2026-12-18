@@ -49,6 +49,7 @@ const ru: Messages = {
 		feedNameHint: 'Оставьте пустым, чтобы взять название самой ленты',
 		renameFeed: 'Переименовать',
 		unsubscribe: 'Отписаться',
+		toUnsubscribe: 'Отписаться…',
 		reportFeed: 'Пожаловаться на ленту…',
 		feedInfo: 'О ленте…',
 		feedActions: (title) => `Действия с лентой ${title}`,

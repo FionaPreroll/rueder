@@ -224,7 +224,7 @@ describe('Sidebar', () => {
 		const { reader, row } = setup();
 		const open = async () => {
 			await userEvent.click(screen.getByRole('button', { name: 'Actions for the feed Tagesbote' }));
-			await userEvent.click(screen.getByRole('menuitem', { name: 'Unsubscribe' }));
+			await userEvent.click(screen.getByRole('menuitem', { name: 'Unsubscribe …' }));
 			return screen.getByRole('dialog', { name: 'Unsubscribe?' });
 		};
 		let dialog = await open();

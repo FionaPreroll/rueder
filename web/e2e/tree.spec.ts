@@ -57,7 +57,11 @@ test('finds the tree as it was left, renames the folder and takes it out again',
 	await sidebar(page).getByRole('button', { name: 'Open folder' }).click();
 
 	await node(page, 'Waterfront').hover();
-	await page.getByRole('button', { name: 'Actions for the folder Waterfront' }).click();
+	const actions = page.getByRole('button', { name: 'Actions for the folder Waterfront' });
+	await actions.click();
+	// The menu opens under its button and leaves it in sight.
+	const [button, menu] = [await actions.boundingBox(), await page.getByRole('menu').boundingBox()];
+	expect(menu!.y).toBeGreaterThanOrEqual(button!.y + button!.height);
 	await page.getByRole('menuitem', { name: 'Rename' }).click();
 	await page.getByLabel('Name of the folder').fill('Quay');
 	await page.keyboard.press('Enter');

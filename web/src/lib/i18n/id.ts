@@ -40,6 +40,7 @@ const id: Messages = {
 		feedNameHint: 'Kosongkan untuk memakai nama feed itu sendiri',
 		renameFeed: 'Ganti nama',
 		unsubscribe: 'Berhenti berlangganan',
+		toUnsubscribe: 'Berhenti berlangganan …',
 		reportFeed: 'Laporkan feed …',
 		feedInfo: 'Info feed …',
 		feedActions: (title) => `Tindakan untuk feed ${title}`,

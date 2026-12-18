@@ -48,6 +48,7 @@ const pl: Messages = {
 		feedNameHint: 'Puste, aby użyć nazwy kanału',
 		renameFeed: 'Zmień nazwę',
 		unsubscribe: 'Anuluj subskrypcję',
+		toUnsubscribe: 'Anuluj subskrypcję …',
 		reportFeed: 'Zgłoś kanał …',
 		feedInfo: 'Informacje o kanale …',
 		feedActions: (title) => `Działania dla kanału ${title}`,

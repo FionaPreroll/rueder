@@ -295,7 +295,7 @@
 						class="menu-item"
 						onclick={() => (unsubscribing = true)}
 					>
-						{m.nav.unsubscribe}
+						{m.nav.toUnsubscribe}
 					</button>
 					<button
 						type="button"

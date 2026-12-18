@@ -337,7 +337,7 @@ describe('the page with a server', () => {
 		await userEvent.click(
 			within(sidebar()).getByRole('button', { name: 'Actions for the feed Site' })
 		);
-		await userEvent.click(screen.getByRole('menuitem', { name: 'Unsubscribe' }));
+		await userEvent.click(screen.getByRole('menuitem', { name: 'Unsubscribe …' }));
 		const confirm = screen.getByRole('dialog', { name: 'Unsubscribe?' });
 		await userEvent.click(within(confirm).getByRole('button', { name: 'Unsubscribe' }));
 		expect(within(sidebar()).queryByRole('button', { name: /^Site/ })).toBeNull();

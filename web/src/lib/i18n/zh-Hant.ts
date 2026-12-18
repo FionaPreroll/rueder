@@ -42,6 +42,7 @@ const zhHant: Messages = {
 		feedNameHint: '留空即使用訂閱源本身的名稱',
 		renameFeed: '重新命名',
 		unsubscribe: '取消訂閱',
+		toUnsubscribe: '取消訂閱⋯',
 		reportFeed: '檢舉訂閱源⋯',
 		feedInfo: '訂閱源資訊⋯',
 		feedActions: (title) => `訂閱源「${title}」的動作`,

@@ -138,7 +138,7 @@ describe('Menu', () => {
 		await userEvent.click(button);
 		let menu = screen.getByRole('menu');
 		expect(menu.style.translate).toBe('158px 0');
-		expect(menu).toHaveClass('mt-1');
+		expect(menu).toHaveClass('top-full');
 		// It ends 8 pixels above the bottom of the window and scrolls the rest.
 		expect(menu.style.maxHeight).toBe('532px');
 		expect(menu).toHaveClass('overflow-y-auto');

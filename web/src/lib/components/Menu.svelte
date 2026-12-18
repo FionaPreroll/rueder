@@ -1,9 +1,9 @@
 <script lang="ts">
-	// A button that opens a small menu under it. A click on an entry, a click
-	// elsewhere and Escape close it. Where the menu would leave the window, as on a
-	// narrow phone, it moves sideways into it, and above its button if there is no
-	// room below. A menu longer than the room it has, like the labels of an article,
-	// scrolls in itself.
+	// A button that opens a small menu under it, as wide as its longest entry. A
+	// click on an entry, a click elsewhere and Escape close it. Where the menu would
+	// leave the window, as on a narrow phone, it moves sideways into it, and above
+	// its button if there is no room below. A menu longer than the room it has, like
+	// the labels of an article, scrolls in itself.
 	import type { Snippet } from 'svelte';
 
 	let {
@@ -111,9 +111,9 @@
 			tabindex="-1"
 			bind:this={menu}
 			class={[
-				'absolute z-30 max-w-[calc(100vw-1rem)] min-w-52 overflow-y-auto rounded-md border border-line bg-paper py-1 shadow-lg',
+				'absolute z-30 w-max max-w-[calc(100vw-1rem)] min-w-52 overflow-y-auto rounded-md border border-line bg-paper py-1 shadow-lg',
 				align === 'end' ? 'inset-e-0' : 'inset-s-0',
-				above ? 'bottom-full mb-1' : 'mt-1'
+				above ? 'bottom-full mb-1' : 'top-full mt-1'
 			]}
 			style:translate={shift ? `${shift}px 0` : undefined}
 			style:max-height={room > 0 ? `${room}px` : undefined}

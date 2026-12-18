@@ -41,6 +41,7 @@ const ko: Messages = {
 		feedNameHint: '비워 두면 피드 자체의 이름을 씁니다',
 		renameFeed: '이름 바꾸기',
 		unsubscribe: '구독 취소',
+		toUnsubscribe: '구독 취소 …',
 		reportFeed: '피드 신고 …',
 		feedInfo: '피드 정보 …',
 		feedActions: (title) => `‘${title}’ 피드 작업`,

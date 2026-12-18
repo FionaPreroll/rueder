@@ -33,7 +33,7 @@ Fachliche Entscheidungen trifft Fiona. Die [Detailfragen](plan.md#detailfragen) 
 | 2 Backend | Fertig |
 | 3 Frontend | Fertig |
 | 4 Umstieg | Der neue rueder läuft in der Produktion, mit neuen Konten und Feeds; der alte Code ist entfernt. Offen: 4.5 (Import in der Produktion), 4.6 (Lesestand und Labels aus dem Browser) |
-| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.60 bis 5.63 (Funde des dritten Reviews des Designs) |
+| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.61 bis 5.63 (Funde des dritten Reviews des Designs) |
 | RSSifier | Fertig: R1 (Programm, Tokens, JSON-LD und Microformats), R2 (Rezepte, Heuristik, `robots.txt`, gesperrte Hosts, Fuzzing), R3 (Einbindung in rueder), R4 (OPML und Umzug, Container und CI) |
 
 Was es gibt:
@@ -404,7 +404,7 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.57 Zahl der Artikel bei Labels.** Siehe [Frontend](architecture.md#frontend).
 - [x] **5.58 Red-Team-Tests.** Siehe [red_team.md](red_team.md).
 - [x] **5.59 Text der Artikel, Magazin und Farben der Labels.** Funde R1, R2 und R14 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
-- [ ] **5.60 Menüs.** Funde R3, R12 und R17 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
+- [x] **5.60 Menüs.** Funde R3, R12 und R17 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [ ] **5.61 Nachfragen.** Fund R4 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [ ] **5.62 Handy.** Funde R5 bis R7, R16 und R18 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [ ] **5.63 Feinschliff.** Funde R8 bis R11, R13 und R15 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
