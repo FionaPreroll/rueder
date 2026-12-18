@@ -150,10 +150,10 @@ export const shortcutGroups = (m: Messages): { title: string; shortcuts: Shortcu
 			{ action: 'markAll', text: m.keys.markAll },
 			{ action: 'refresh', text: m.keys.refresh },
 			{ action: 'unreadOnly', text: m.keys.unreadOnly },
-			{ action: 'expandedView', text: m.keys.expandedView },
-			{ action: 'listView', text: m.keys.listView },
-			{ action: 'splitView', text: m.keys.splitView },
-			{ action: 'magazineView', text: m.keys.magazineView }
+			{ action: 'expandedView', text: m.settings.views.expanded },
+			{ action: 'listView', text: m.settings.views.list },
+			{ action: 'splitView', text: m.settings.views.split },
+			{ action: 'magazineView', text: m.settings.views.magazine }
 		]
 	},
 	{

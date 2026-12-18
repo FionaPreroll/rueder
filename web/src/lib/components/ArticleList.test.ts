@@ -34,6 +34,9 @@ describe('the list view', () => {
 		expect(title(unread).parentElement).toHaveClass('font-semibold');
 		expect(title(read).parentElement).not.toHaveClass('font-semibold');
 		expect(row(unread.id)).toHaveTextContent(unread.teaser.slice(0, 30));
+		// Title and first words share a line that takes the title's direction.
+		expect(title(unread).closest('[dir]')).toHaveAttribute('dir', 'auto');
+		expect(title(unread).closest('[dir]')).toHaveTextContent(unread.teaser.slice(0, 30));
 		// In a single feed the rows do not repeat its name.
 		expect(row(unread.id)).not.toHaveTextContent('Tagesbote');
 	});

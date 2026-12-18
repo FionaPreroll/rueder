@@ -82,7 +82,7 @@ const nl: Messages = {
 
 	toolbar: {
 		refresh: 'Vernieuwen',
-		showAll: 'Alle artikelen',
+		showAll: 'Ook gelezen',
 		showUnread: 'Alleen ongelezen',
 		show: 'Tonen',
 		newestFirst: 'Nieuwste eerst',
@@ -94,10 +94,6 @@ const nl: Messages = {
 		markEverything: 'Alle artikelen',
 		markOlderDay: 'Artikelen ouder dan een dag',
 		markOlderWeek: 'Artikelen ouder dan een week',
-		listView: 'Lijstweergave',
-		expandedView: 'Uitgebreide weergave',
-		splitView: 'Drie panelen: boom, lijst en artikel',
-		magazineView: 'Magazine',
 		previous: 'Vorig artikel',
 		next: 'Volgend artikel',
 		newArticles: (count) =>
@@ -561,13 +557,18 @@ const nl: Messages = {
 		language: 'Taal',
 		languageAuto: 'Zoals de browser',
 		view: 'Weergave',
-		views: { list: 'Lijst', expanded: 'Uitgebreid', split: 'Drie panelen', magazine: 'Magazine' },
+		views: {
+			list: 'Lijstweergave',
+			expanded: 'Uitgebreide weergave',
+			split: 'Drie panelen',
+			magazine: 'Magazine'
+		},
 		markOnScroll:
 			'Artikelen als gelezen markeren als je er in de uitgebreide weergave langs scrolt',
 		teasers: 'De eerste woorden van de tekst na de titel in de lijst tonen',
 		wakeLock: 'Het scherm aan houden zolang rueder open is',
 		wakeLockMissing: 'Deze browser kan het scherm niet aan houden.',
-		note: 'Wijzigingen gelden meteen en worden bij je account bewaard, dus ze volgen je naar elk apparaat.',
+		note: 'Wijzigingen gelden meteen.',
 		noteDemo: 'Wijzigingen gelden meteen en blijven in deze browser.',
 		apps: {
 			intro:
@@ -578,7 +579,6 @@ const nl: Messages = {
 			unused: 'nog niet gebruikt',
 			revoke: 'Intrekken',
 			revokeName: (name) => `Het app-wachtwoord ${name} intrekken`,
-			revokeTitle: 'App-wachtwoord intrekken?',
 			revokeText: (name) =>
 				`Het app-wachtwoord ‘${name}’ intrekken? De app kan er niet meer mee inloggen.`,
 			add: 'App instellen',
@@ -808,10 +808,6 @@ const nl: Messages = {
 		markAll: 'Alles als gelezen markeren',
 		refresh: 'De lijst vernieuwen',
 		unreadOnly: 'Alleen ongelezen, of alle artikelen',
-		listView: 'Lijstweergave',
-		expandedView: 'Uitgebreide weergave',
-		splitView: 'Drie panelen',
-		magazineView: 'Magazine',
 		goHome: 'Start',
 		goAll: 'Alle artikelen',
 		goUnread: 'Ongelezen artikelen',

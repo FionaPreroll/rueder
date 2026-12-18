@@ -365,7 +365,7 @@
 				{/if}
 			</div>
 		{:else if magazine}
-			<Magazine {reader} {now} articles={reader.visible} />
+			<Magazine {reader} {now} articles={reader.visible} {showFeed} />
 		{:else if expanded}
 			<div class="mx-auto max-w-4xl px-3 pb-3" bind:this={list}>
 				<div style:height="{above}px"></div>

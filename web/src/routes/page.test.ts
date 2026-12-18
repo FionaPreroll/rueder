@@ -132,7 +132,7 @@ describe('the toolbar', () => {
 		await press('ga');
 		const toolbar = screen.getByRole('main');
 		await userEvent.click(
-			within(toolbar).getByRole('button', { name: 'View, showing: All items' })
+			within(toolbar).getByRole('button', { name: 'View, showing: Read and unread' })
 		);
 		await userEvent.click(screen.getByRole('menuitemradio', { name: 'Magazine' }));
 		expect(settings.view).toBe('magazine');
@@ -165,7 +165,7 @@ describe('the toolbar', () => {
 		const rows = () => within(screen.getByRole('main')).getAllByRole('listitem').length;
 		expect(rows()).toBe(40);
 		const toolbar = screen.getByRole('main');
-		await userEvent.click(within(toolbar).getByRole('button', { name: /^All items$/ }));
+		await userEvent.click(within(toolbar).getByRole('button', { name: /^Read and unread$/ }));
 		await userEvent.click(screen.getByRole('menuitemradio', { name: 'Unread only' }));
 		expect(rows()).toBe(Math.min(40, unreadInTitle()));
 		await userEvent.click(screen.getByRole('button', { name: 'Unread only' }));
@@ -175,6 +175,8 @@ describe('the toolbar', () => {
 			time.getAttribute('datetime')
 		);
 		expect(times).toEqual([...times].sort());
+		// The button says the order, as it is not the usual one.
+		expect(screen.getByRole('button', { name: 'Unread only Oldest first' })).toBeInTheDocument();
 
 		await userEvent.click(screen.getByRole('button', { name: 'Expanded view' }));
 		expect(settings.view).toBe('expanded');
@@ -412,6 +414,18 @@ describe('the keyboard', () => {
 			within(screen.getByRole('dialog')).getByRole('button', { name: 'Close the article' })
 		);
 		expect(screen.queryByRole('dialog')).toBeNull();
+
+		// Over a title stands the feed, and inside a single feed the author, as in the list.
+		const over = () =>
+			[...document.querySelectorAll('li[data-article] button > span > span > span')].map((span) =>
+				span.textContent!.trim()
+			);
+		expect(over()).toContain('The Daily Courier');
+		await userEvent.click(
+			within(screen.getByRole('navigation')).getByRole('button', { name: /^The Daily Courier/ })
+		);
+		expect(over()).not.toContain('The Daily Courier');
+		expect(over()).toContain('Paul Okafor');
 	});
 
 	it('puts labels on the open article and takes them off', async () => {
@@ -580,7 +594,7 @@ describe('after a reload', () => {
 		await userEvent.click(within(row).getAllByRole('button')[0]);
 		const title = openArticle()?.textContent?.trim();
 		await userEvent.click(
-			within(screen.getByRole('main')).getByRole('button', { name: /^All items$/ })
+			within(screen.getByRole('main')).getByRole('button', { name: /^Read and unread$/ })
 		);
 		await userEvent.click(screen.getByRole('menuitemradio', { name: 'Unread only' }));
 		await userEvent.click(screen.getByRole('button', { name: 'Unread only' }));
@@ -592,7 +606,7 @@ describe('after a reload', () => {
 		render(Page);
 		expect(heading()).toHaveTextContent('The Daily Courier');
 		expect(openArticle()?.textContent?.trim()).toBe(title);
-		await userEvent.click(screen.getByRole('button', { name: 'Unread only' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Unread only Oldest first' }));
 		expect(screen.getByRole('menuitemradio', { name: 'Unread only' })).toBeChecked();
 		expect(screen.getByRole('menuitemradio', { name: 'Oldest first' })).toBeChecked();
 	});

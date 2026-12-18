@@ -92,7 +92,7 @@ const ru: Messages = {
 
 	toolbar: {
 		refresh: 'Обновить',
-		showAll: 'Все статьи',
+		showAll: 'И прочитанные',
 		showUnread: 'Только непрочитанные',
 		show: 'Показать',
 		newestFirst: 'Сначала новые',
@@ -104,10 +104,6 @@ const ru: Messages = {
 		markEverything: 'Все статьи',
 		markOlderDay: 'Статьи старше суток',
 		markOlderWeek: 'Статьи старше недели',
-		listView: 'Список',
-		expandedView: 'Развёрнутый вид',
-		splitView: 'Три панели: дерево, список и статья',
-		magazineView: 'Журнал',
 		previous: 'Предыдущая статья',
 		next: 'Следующая статья',
 		newArticles: (count) =>
@@ -562,12 +558,17 @@ const ru: Messages = {
 		language: 'Язык',
 		languageAuto: 'Как в браузере',
 		view: 'Вид',
-		views: { list: 'Список', expanded: 'Развёрнутый', split: 'Три панели', magazine: 'Журнал' },
+		views: {
+			list: 'Список',
+			expanded: 'Развёрнутый вид',
+			split: 'Три панели',
+			magazine: 'Журнал'
+		},
 		markOnScroll: 'Отмечать статьи прочитанными, когда они прокручиваются в развёрнутом виде',
 		teasers: 'Показывать в списке начало текста после заголовка',
 		wakeLock: 'Не гасить экран, пока открыт rueder',
 		wakeLockMissing: 'Этот браузер не умеет держать экран включённым.',
-		note: 'Изменения действуют сразу и сохраняются вместе с аккаунтом, поэтому одинаковы на всех устройствах.',
+		note: 'Изменения действуют сразу.',
 		noteDemo: 'Изменения действуют сразу и остаются в этом браузере.',
 		apps: {
 			intro:
@@ -578,7 +579,6 @@ const ru: Messages = {
 			unused: 'ещё не использовалось',
 			revoke: 'Отозвать',
 			revokeName: (name) => `Отозвать пароль приложения ${name}`,
-			revokeTitle: 'Отозвать пароль приложения?',
 			revokeText: (name) =>
 				`Отозвать пароль приложения «${name}»? Приложение больше не сможет войти с ним.`,
 			add: 'Настроить приложение',
@@ -812,10 +812,6 @@ const ru: Messages = {
 		markAll: 'Отметить все как прочитанные',
 		refresh: 'Обновить список',
 		unreadOnly: 'Только непрочитанные или все статьи',
-		listView: 'Список',
-		expandedView: 'Развёрнутый вид',
-		splitView: 'Три панели',
-		magazineView: 'Журнал',
 		goHome: 'Главная',
 		goAll: 'Все статьи',
 		goUnread: 'Непрочитанные',

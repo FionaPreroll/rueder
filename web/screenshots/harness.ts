@@ -9,10 +9,12 @@ import { SITE, database } from '../e2e/harness/ports.js';
 // The catalogs read the page's language through a rune of Svelte, which is
 // a plain value outside of it; this has to come before them.
 import './runes.ts';
+import ar from '../src/lib/i18n/ar.ts';
 import de from '../src/lib/i18n/de.ts';
 import en, { type Messages } from '../src/lib/i18n/en.ts';
+import type { Language } from './projects.ts';
 
-export const catalogs: Record<'en' | 'de', Messages> = { en, de };
+export const catalogs: Record<Language, Messages> = { en, de, ar };
 
 /** Asks the database of the run, as the operator would; the answer as text. */
 export function psql(sql: string) {

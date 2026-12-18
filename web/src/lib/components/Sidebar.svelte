@@ -54,8 +54,13 @@
 	});
 	$effect(() => () => hold?.stop());
 
+	/** Whether rows are scrolled under the button over them, which then gets a line. */
+	let under = $state(false);
+
 	function scrolled() {
-		if (scroller && !hold?.active) noteView({ sidebar: scroller.scrollTop });
+		if (!scroller) return;
+		under = scroller.scrollTop > 0;
+		if (!hold?.active) noteView({ sidebar: scroller.scrollTop });
 	}
 </script>
 
@@ -64,7 +69,8 @@
 	<button
 		type="button"
 		class={[
-			'flex w-full cursor-pointer items-center gap-2 px-3 py-1 text-start text-sm',
+			// Its count ends where those of the rows with a menu end.
+			'flex w-full cursor-pointer items-center gap-2 py-1 ps-3 pe-7.5 text-start text-sm pointer-coarse:pe-12.5',
 			chosen ? 'bg-chosen' : 'hover:bg-hover'
 		]}
 		aria-current={chosen ? 'page' : undefined}
@@ -80,15 +86,19 @@
 {/snippet}
 
 <nav class="flex h-full flex-col bg-panel" aria-label={m.nav.subscriptions}>
-	{#if reader.can.subscribe}
-		<div class="p-3">
+	<div
+		class={[
+			'border-b',
+			under ? 'border-line' : 'border-transparent',
+			reader.can.subscribe ? 'p-3' : 'pt-3'
+		]}
+	>
+		{#if reader.can.subscribe}
 			<button type="button" class="primary px-4" onclick={onsubscribe}>
 				{m.nav.subscribe}
 			</button>
-		</div>
-	{:else}
-		<div class="pt-3"></div>
-	{/if}
+		{/if}
+	</div>
 
 	<div class="min-h-0 flex-1 overflow-y-auto pb-6" bind:this={scroller} onscroll={scrolled}>
 		{@render entry({ kind: 'home' }, 'home', m.nav.home, 0)}

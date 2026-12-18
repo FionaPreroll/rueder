@@ -109,7 +109,7 @@
 		{#each reader.labels as label (label.id)}
 			{@const chosen = sameStream(reader.stream, { kind: 'label', id: label.id })}
 			{@const count = reader.labelCount(label.id)}
-			<li class={['group flex items-center pe-1', chosen ? 'bg-chosen' : 'hover:bg-hover']}>
+			<li class={['group flex items-center gap-0.5 pe-1', chosen ? 'bg-chosen' : 'hover:bg-hover']}>
 				{#if renaming === label.id}
 					<form class="min-w-0 flex-1 px-3 py-0.5" onsubmit={(event) => rename(event, label)}>
 						<input

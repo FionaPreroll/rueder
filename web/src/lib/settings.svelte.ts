@@ -13,7 +13,7 @@ export const densities = ['compact', 'comfortable'] as const;
 export const textSizes = ['small', 'medium', 'large'] as const;
 export const readingFonts = ['sans', 'serif'] as const;
 export const counterStyles = ['parens', 'badge'] as const;
-export const views = ['list', 'expanded', 'split', 'magazine'] as const;
+export const views = ['expanded', 'list', 'split', 'magazine'] as const;
 /** Where the sidebar is: at the start of the reading direction (left in English), or at its end. */
 export const sidebarSides = ['start', 'end'] as const;
 

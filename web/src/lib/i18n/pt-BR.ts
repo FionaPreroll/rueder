@@ -84,7 +84,7 @@ const ptBR: Messages = {
 
 	toolbar: {
 		refresh: 'Atualizar',
-		showAll: 'Todos os artigos',
+		showAll: 'Lidos e não lidos',
 		showUnread: 'Só não lidos',
 		show: 'Mostrar',
 		newestFirst: 'Mais recentes primeiro',
@@ -96,10 +96,6 @@ const ptBR: Messages = {
 		markEverything: 'Todos os artigos',
 		markOlderDay: 'Artigos com mais de um dia',
 		markOlderWeek: 'Artigos com mais de uma semana',
-		listView: 'Visualização em lista',
-		expandedView: 'Visualização expandida',
-		splitView: 'Três painéis: árvore, lista e artigo',
-		magazineView: 'Revista',
 		previous: 'Artigo anterior',
 		next: 'Próximo artigo',
 		newArticles: (count) =>
@@ -559,12 +555,17 @@ const ptBR: Messages = {
 		language: 'Idioma',
 		languageAuto: 'Como o navegador',
 		view: 'Visualização',
-		views: { list: 'Lista', expanded: 'Expandida', split: 'Três painéis', magazine: 'Revista' },
+		views: {
+			list: 'Visualização em lista',
+			expanded: 'Visualização expandida',
+			split: 'Três painéis',
+			magazine: 'Revista'
+		},
 		markOnScroll: 'Marcar artigos como lidos ao rolar por eles na visualização expandida',
 		teasers: 'Mostrar as primeiras palavras do texto depois do título na lista',
 		wakeLock: 'Manter a tela ligada enquanto o rueder estiver aberto',
 		wakeLockMissing: 'Este navegador não consegue manter a tela ligada.',
-		note: 'As alterações valem na hora e são salvas com a sua conta, então acompanham você em todos os dispositivos.',
+		note: 'As alterações valem na hora.',
 		noteDemo: 'As alterações valem na hora e ficam neste navegador.',
 		apps: {
 			intro:
@@ -575,7 +576,6 @@ const ptBR: Messages = {
 			unused: 'ainda não usado',
 			revoke: 'Revogar',
 			revokeName: (name) => `Revogar a senha de app ${name}`,
-			revokeTitle: 'Revogar a senha de app?',
 			revokeText: (name) =>
 				`Revogar a senha de app “${name}”? O app não poderá mais entrar com ela.`,
 			add: 'Configurar um app',
@@ -807,10 +807,6 @@ const ptBR: Messages = {
 		markAll: 'Marcar tudo como lido',
 		refresh: 'Atualizar a lista',
 		unreadOnly: 'Só não lidos, ou todos os artigos',
-		listView: 'Visualização em lista',
-		expandedView: 'Visualização expandida',
-		splitView: 'Três painéis',
-		magazineView: 'Revista',
 		goHome: 'Início',
 		goAll: 'Todos os artigos',
 		goUnread: 'Artigos não lidos',

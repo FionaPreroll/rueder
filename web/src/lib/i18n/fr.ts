@@ -85,7 +85,7 @@ const fr: Messages = {
 
 	toolbar: {
 		refresh: 'Actualiser',
-		showAll: 'Tous les articles',
+		showAll: 'Lus et non lus',
 		showUnread: 'Non lus seulement',
 		show: 'Afficher',
 		newestFirst: 'Les plus récents d’abord',
@@ -97,10 +97,6 @@ const fr: Messages = {
 		markEverything: 'Tous les articles',
 		markOlderDay: 'Articles de plus d’un jour',
 		markOlderWeek: 'Articles de plus d’une semaine',
-		listView: 'Vue en liste',
-		expandedView: 'Vue développée',
-		splitView: 'Trois volets : arbre, liste et article',
-		magazineView: 'Magazine',
 		previous: 'Article précédent',
 		next: 'Article suivant',
 		newArticles: (count) =>
@@ -566,12 +562,17 @@ const fr: Messages = {
 		language: 'Langue',
 		languageAuto: 'Comme le navigateur',
 		view: 'Affichage',
-		views: { list: 'Liste', expanded: 'Développé', split: 'Trois volets', magazine: 'Magazine' },
+		views: {
+			list: 'Vue en liste',
+			expanded: 'Vue développée',
+			split: 'Trois volets',
+			magazine: 'Magazine'
+		},
 		markOnScroll: 'Marquer les articles comme lus en les faisant défiler dans la vue développée',
 		teasers: 'Afficher les premiers mots du texte après le titre dans la liste',
 		wakeLock: 'Garder l’écran allumé tant que rueder est ouvert',
 		wakeLockMissing: 'Ce navigateur ne peut pas garder l’écran allumé.',
-		note: 'Les modifications s’appliquent tout de suite et sont enregistrées avec votre compte : elles vous suivent sur chaque appareil.',
+		note: 'Les modifications s’appliquent tout de suite.',
 		noteDemo: 'Les modifications s’appliquent tout de suite et restent dans ce navigateur.',
 		apps: {
 			intro:
@@ -582,7 +583,6 @@ const fr: Messages = {
 			unused: 'pas encore utilisée',
 			revoke: 'Révoquer',
 			revokeName: (name) => `Révoquer le mot de passe d’app ${name}`,
-			revokeTitle: 'Révoquer le mot de passe d’app ?',
 			revokeText: (name) =>
 				`Révoquer le mot de passe d’app « ${name} » ? L’app ne pourra plus se connecter avec lui.`,
 			add: 'Configurer une app',
@@ -815,10 +815,6 @@ const fr: Messages = {
 		markAll: 'Tout marquer comme lu',
 		refresh: 'Actualiser la liste',
 		unreadOnly: 'Non lus seulement, ou tous les articles',
-		listView: 'Vue en liste',
-		expandedView: 'Vue développée',
-		splitView: 'Trois volets',
-		magazineView: 'Magazine',
 		goHome: 'Accueil',
 		goAll: 'Tous les articles',
 		goUnread: 'Articles non lus',

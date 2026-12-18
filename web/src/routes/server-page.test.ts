@@ -304,7 +304,9 @@ describe('the page with a server', () => {
 		render(Page);
 		await userEvent.keyboard('ga');
 		await screen.findAllByText(/Article 1 of feed/);
-		await userEvent.click(screen.getByRole('button', { name: /^All items/, expanded: false }));
+		await userEvent.click(
+			screen.getByRole('button', { name: /^Read and unread/, expanded: false })
+		);
 		await userEvent.click(screen.getByRole('menuitemradio', { name: 'Oldest first' }));
 		await vi.waitFor(() =>
 			expect(server.requests.some((r) => /^\/articles\?.*after=0/.test(r.path))).toBe(true)

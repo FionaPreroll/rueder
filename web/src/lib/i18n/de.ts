@@ -76,7 +76,7 @@ const de: Messages = {
 
 	toolbar: {
 		refresh: 'Aktualisieren',
-		showAll: 'Alle Artikel',
+		showAll: 'Auch gelesene',
 		showUnread: 'Nur ungelesene',
 		show: 'Anzeigen',
 		newestFirst: 'Neueste zuerst',
@@ -89,10 +89,6 @@ const de: Messages = {
 		markEverything: 'Alle Artikel',
 		markOlderDay: 'Artikel, die älter als ein Tag sind',
 		markOlderWeek: 'Artikel, die älter als eine Woche sind',
-		listView: 'Listenansicht',
-		expandedView: 'Erweiterte Ansicht',
-		splitView: 'Drei Bereiche: Baum, Liste und Artikel',
-		magazineView: 'Magazin',
 		previous: 'Vorheriger Artikel',
 		next: 'Nächster Artikel',
 		newArticles: (count) =>
@@ -557,12 +553,17 @@ const de: Messages = {
 		language: 'Sprache',
 		languageAuto: 'Wie der Browser',
 		view: 'Ansicht',
-		views: { list: 'Liste', expanded: 'Erweitert', split: 'Drei Bereiche', magazine: 'Magazin' },
+		views: {
+			list: 'Listenansicht',
+			expanded: 'Erweiterte Ansicht',
+			split: 'Drei Bereiche',
+			magazine: 'Magazin'
+		},
 		markOnScroll: 'Artikel in der erweiterten Ansicht beim Vorbeiscrollen als gelesen markieren',
 		teasers: 'In der Liste nach dem Titel die ersten Worte des Textes zeigen',
 		wakeLock: 'Bildschirm anlassen, solange rueder offen ist',
 		wakeLockMissing: 'Dieser Browser kann den Bildschirm nicht anlassen.',
-		note: 'Änderungen gelten sofort, liegen bei deinem Konto und gelten auf jedem Gerät.',
+		note: 'Änderungen gelten sofort.',
 		noteDemo: 'Änderungen gelten sofort und bleiben in diesem Browser.',
 		apps: {
 			intro:
@@ -573,7 +574,6 @@ const de: Messages = {
 			unused: 'noch nicht benutzt',
 			revoke: 'Widerrufen',
 			revokeName: (name) => `App-Passwort ${name} widerrufen`,
-			revokeTitle: 'App-Passwort widerrufen?',
 			revokeText: (name) =>
 				`Das App-Passwort „${name}“ widerrufen? Die App kann sich damit nicht mehr anmelden.`,
 			add: 'App einrichten',
@@ -805,10 +805,6 @@ const de: Messages = {
 		markAll: 'Alle als gelesen markieren',
 		refresh: 'Liste aktualisieren',
 		unreadOnly: 'Nur ungelesene oder alle Artikel',
-		listView: 'Listenansicht',
-		expandedView: 'Erweiterte Ansicht',
-		splitView: 'Drei Bereiche',
-		magazineView: 'Magazin',
 		goHome: 'Startseite',
 		goAll: 'Alle Artikel',
 		goUnread: 'Ungelesene Artikel',

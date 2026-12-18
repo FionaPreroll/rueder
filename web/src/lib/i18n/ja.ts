@@ -82,7 +82,7 @@ const ja: Messages = {
 
 	toolbar: {
 		refresh: '更新',
-		showAll: 'すべての記事',
+		showAll: '既読も表示',
 		showUnread: '未読のみ',
 		show: '表示',
 		newestFirst: '新しい順',
@@ -94,10 +94,6 @@ const ja: Messages = {
 		markEverything: 'すべての記事',
 		markOlderDay: '1 日より前の記事',
 		markOlderWeek: '1 週間より前の記事',
-		listView: 'リスト表示',
-		expandedView: '展開表示',
-		splitView: '3 ペイン: ツリー、リスト、記事',
-		magazineView: 'マガジン',
 		previous: '前の記事',
 		next: '次の記事',
 		newArticles: (count) => `新しい記事 ${n(count)} 件`
@@ -549,12 +545,17 @@ const ja: Messages = {
 		language: '言語',
 		languageAuto: 'ブラウザに合わせる',
 		view: '表示形式',
-		views: { list: 'リスト', expanded: '展開', split: '3 ペイン', magazine: 'マガジン' },
+		views: {
+			list: 'リスト表示',
+			expanded: '展開表示',
+			split: '3 ペイン',
+			magazine: 'マガジン'
+		},
 		markOnScroll: '展開表示でスクロールして通り過ぎた記事を既読にする',
 		teasers: 'リストでタイトルの後に本文の冒頭を表示する',
 		wakeLock: 'rueder を開いている間は画面をオンのままにする',
 		wakeLockMissing: 'このブラウザは画面をオンのままにできません。',
-		note: '変更はすぐに反映され、アカウントに保存されるので、どのデバイスでも同じになります。',
+		note: '変更はすぐに反映されます。',
 		noteDemo: '変更はすぐに反映され、このブラウザに残ります。',
 		apps: {
 			intro:
@@ -565,7 +566,6 @@ const ja: Messages = {
 			unused: 'まだ使われていません',
 			revoke: '取り消す',
 			revokeName: (name) => `アプリパスワード「${name}」を取り消す`,
-			revokeTitle: 'アプリパスワードを取り消しますか？',
 			revokeText: (name) =>
 				`アプリパスワード「${name}」を取り消しますか？このアプリはこのパスワードでログインできなくなります。`,
 			add: 'アプリを設定',
@@ -792,10 +792,6 @@ const ja: Messages = {
 		markAll: 'すべて既読にする',
 		refresh: 'リストを更新',
 		unreadOnly: '未読のみ、またはすべての記事',
-		listView: 'リスト表示',
-		expandedView: '展開表示',
-		splitView: '3 ペイン',
-		magazineView: 'マガジン',
 		goHome: 'ホーム',
 		goAll: 'すべての記事',
 		goUnread: '未読の記事',

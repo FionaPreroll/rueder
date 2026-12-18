@@ -85,7 +85,7 @@ describe('SettingsDialog', () => {
 	it('has a tab for reading, for the rules and for the keys', async () => {
 		render(SettingsDialog, { reader: new DemoReader(() => now), onclose: () => {} });
 		await userEvent.click(screen.getByRole('tab', { name: 'Reading' }));
-		await userEvent.click(screen.getByRole('radio', { name: 'Expanded' }));
+		await userEvent.click(screen.getByRole('radio', { name: 'Expanded view' }));
 		await userEvent.click(screen.getByRole('checkbox', { name: /while scrolling past/ }));
 		await userEvent.click(screen.getByRole('checkbox', { name: /first words/ }));
 		expect(settings).toMatchObject({ view: 'expanded', markOnScroll: false, teasers: false });

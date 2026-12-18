@@ -51,14 +51,9 @@ async function showAll(page: Page, view?: 'list' | 'split' | 'magazine') {
 		.first()
 		.click();
 	if (view) {
-		const label = {
-			list: m.toolbar.listView,
-			split: m.toolbar.splitView,
-			magazine: m.toolbar.magazineView
-		}[view];
 		await page
 			.getByRole('group', { name: m.settings.view })
-			.getByRole('button', { name: label })
+			.getByRole('button', { name: m.settings.views[view] })
 			.click();
 	}
 	await expect(articles(page).first()).toBeVisible();
