@@ -84,7 +84,7 @@ const es: Messages = {
 
 	toolbar: {
 		refresh: 'Actualizar',
-		showAll: 'Todos los artículos',
+		showAll: 'Leídos y sin leer',
 		showUnread: 'Solo sin leer',
 		show: 'Mostrar',
 		newestFirst: 'Más nuevos primero',
@@ -96,10 +96,6 @@ const es: Messages = {
 		markEverything: 'Todos los artículos',
 		markOlderDay: 'Artículos de hace más de un día',
 		markOlderWeek: 'Artículos de hace más de una semana',
-		listView: 'Vista de lista',
-		expandedView: 'Vista expandida',
-		splitView: 'Tres paneles: árbol, lista y artículo',
-		magazineView: 'Revista',
 		previous: 'Artículo anterior',
 		next: 'Artículo siguiente',
 		newArticles: (count) =>
@@ -558,12 +554,17 @@ const es: Messages = {
 		language: 'Idioma',
 		languageAuto: 'Como el navegador',
 		view: 'Vista',
-		views: { list: 'Lista', expanded: 'Expandida', split: 'Tres paneles', magazine: 'Revista' },
+		views: {
+			list: 'Vista de lista',
+			expanded: 'Vista expandida',
+			split: 'Tres paneles',
+			magazine: 'Revista'
+		},
 		markOnScroll: 'Marcar los artículos como leídos al pasar por ellos en la vista expandida',
 		teasers: 'Mostrar las primeras palabras del texto tras el título en la lista',
 		wakeLock: 'Mantener la pantalla encendida mientras rueder está abierto',
 		wakeLockMissing: 'Este navegador no puede mantener la pantalla encendida.',
-		note: 'Los cambios se aplican al instante y se guardan con tu cuenta, así que te siguen a cada dispositivo.',
+		note: 'Los cambios se aplican al instante.',
 		noteDemo: 'Los cambios se aplican al instante y se quedan en este navegador.',
 		apps: {
 			intro:
@@ -574,7 +575,6 @@ const es: Messages = {
 			unused: 'aún sin usar',
 			revoke: 'Revocar',
 			revokeName: (name) => `Revocar la contraseña de app ${name}`,
-			revokeTitle: '¿Revocar la contraseña de app?',
 			revokeText: (name) =>
 				`¿Revocar la contraseña de app “${name}”? La app ya no podrá iniciar sesión con ella.`,
 			add: 'Configurar una app',
@@ -807,10 +807,6 @@ const es: Messages = {
 		markAll: 'Marcar todo como leído',
 		refresh: 'Actualizar la lista',
 		unreadOnly: 'Solo sin leer, o todos los artículos',
-		listView: 'Vista de lista',
-		expandedView: 'Vista expandida',
-		splitView: 'Tres paneles',
-		magazineView: 'Revista',
 		goHome: 'Inicio',
 		goAll: 'Todos los artículos',
 		goUnread: 'Artículos sin leer',

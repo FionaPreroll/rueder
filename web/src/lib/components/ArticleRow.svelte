@@ -178,8 +178,11 @@
 					{feed?.title}
 				</span>
 			{/if}
+			<!-- Title and first words run together in the title's direction, so that a
+			     line in another script than the page's reads in order and is cut at its end. -->
 			<span
 				class="min-w-0 flex-1 truncate max-sm:order-1 max-sm:line-clamp-2 max-sm:basis-full max-sm:whitespace-normal"
+				dir="auto"
 			>
 				<span class={read ? 'text-soft' : 'font-semibold text-ink'}
 					><Marked text={article.title} query={reader.query} /></span

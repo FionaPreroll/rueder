@@ -21,7 +21,6 @@ afterEach(() => {
 const left: View = {
 	stream: { kind: 'feed', id: 'feed-12' },
 	unreadOnly: true,
-	newestFirst: false,
 	cursor: '345',
 	open: '345',
 	sidebar: 120,
@@ -65,7 +64,6 @@ describe('parseView', () => {
 			stored({
 				stream: { kind: 'all', id: 'ignored' },
 				unreadOnly: 'yes',
-				newestFirst: 0,
 				cursor: 7,
 				open: 'x'.repeat(65),
 				sidebar: -40,
@@ -77,7 +75,6 @@ describe('parseView', () => {
 		expect(view).toEqual({
 			stream: { kind: 'all' },
 			unreadOnly: false,
-			newestFirst: true,
 			cursor: null,
 			open: null,
 			sidebar: 0,

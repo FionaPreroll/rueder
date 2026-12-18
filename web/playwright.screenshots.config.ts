@@ -25,7 +25,7 @@ const projects: Project[] = [
 				: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }),
 			// Sharp on screens with more pixels to the point, as reviewers look at them.
 			deviceScaleFactor: phone ? devices['Pixel 7'].deviceScaleFactor : 2,
-			locale: language === 'de' ? 'de-DE' : 'en-US',
+			locale: { en: 'en-US', de: 'de-DE', ar: 'ar' }[language],
 			colorScheme: theme
 		}
 	}))

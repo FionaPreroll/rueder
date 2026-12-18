@@ -81,7 +81,7 @@ const id: Messages = {
 
 	toolbar: {
 		refresh: 'Segarkan',
-		showAll: 'Semua artikel',
+		showAll: 'Sudah dan belum dibaca',
 		showUnread: 'Hanya yang belum dibaca',
 		show: 'Tampilkan',
 		newestFirst: 'Terbaru dahulu',
@@ -93,10 +93,6 @@ const id: Messages = {
 		markEverything: 'Semua artikel',
 		markOlderDay: 'Artikel yang lebih dari sehari',
 		markOlderWeek: 'Artikel yang lebih dari seminggu',
-		listView: 'Tampilan daftar',
-		expandedView: 'Tampilan diperluas',
-		splitView: 'Tiga panel: pohon, daftar, dan artikel',
-		magazineView: 'Majalah',
 		previous: 'Artikel sebelumnya',
 		next: 'Artikel berikutnya',
 		newArticles: (count) => `${n(count)} artikel baru`
@@ -550,12 +546,17 @@ const id: Messages = {
 		language: 'Bahasa',
 		languageAuto: 'Ikuti browser',
 		view: 'Tampilan',
-		views: { list: 'Daftar', expanded: 'Diperluas', split: 'Tiga panel', magazine: 'Majalah' },
+		views: {
+			list: 'Tampilan daftar',
+			expanded: 'Tampilan diperluas',
+			split: 'Tiga panel',
+			magazine: 'Majalah'
+		},
 		markOnScroll: 'Tandai artikel sudah dibaca saat digulir lewat di tampilan diperluas',
 		teasers: 'Tampilkan kata-kata pertama teks setelah judul di daftar',
 		wakeLock: 'Biarkan layar menyala selama rueder terbuka',
 		wakeLockMissing: 'Browser ini tidak bisa membiarkan layar menyala.',
-		note: 'Perubahan langsung berlaku dan disimpan bersama akun Anda, jadi ikut ke setiap perangkat.',
+		note: 'Perubahan langsung berlaku.',
 		noteDemo: 'Perubahan langsung berlaku dan tetap di browser ini.',
 		apps: {
 			intro:
@@ -566,7 +567,6 @@ const id: Messages = {
 			unused: 'belum dipakai',
 			revoke: 'Cabut',
 			revokeName: (name) => `Cabut sandi aplikasi ${name}`,
-			revokeTitle: 'Cabut sandi aplikasi?',
 			revokeText: (name) =>
 				`Cabut sandi aplikasi “${name}”? Aplikasi itu tidak dapat masuk lagi dengan sandi ini.`,
 			add: 'Siapkan aplikasi',
@@ -798,10 +798,6 @@ const id: Messages = {
 		markAll: 'Tandai semua sudah dibaca',
 		refresh: 'Segarkan daftar',
 		unreadOnly: 'Hanya yang belum dibaca, atau semua artikel',
-		listView: 'Tampilan daftar',
-		expandedView: 'Tampilan diperluas',
-		splitView: 'Tiga panel',
-		magazineView: 'Majalah',
 		goHome: 'Beranda',
 		goAll: 'Semua artikel',
 		goUnread: 'Belum dibaca',

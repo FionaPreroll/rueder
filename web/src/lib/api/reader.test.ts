@@ -2253,15 +2253,16 @@ describe('settings', () => {
 		expect([settings.theme, settings.textSize]).toEqual(['dark', 'medium']);
 	});
 
-	it('leave the view of an open tab as it is when another tab changes it', async () => {
-		server.settings = { view: 'split' };
+	it('leave the view and the order of an open tab as they are when another tab changes them', async () => {
+		server.settings = { view: 'split', newestFirst: false };
 		const reader = await started();
-		expect(settings.view).toBe('split');
-		// Another tab shows the magazine; this one keeps its three panes.
-		server.settings = { view: 'magazine', theme: 'dark' };
+		expect([settings.view, settings.newestFirst]).toEqual(['split', false]);
+		// Another tab shows the magazine, the newest first; this one keeps its three panes
+		// and its order.
+		server.settings = { view: 'magazine', newestFirst: true, theme: 'dark' };
 		server.emit({ event: 'settings', data: { by: 'another-tab' } });
 		await settle();
-		expect([settings.view, settings.theme]).toEqual(['split', 'dark']);
+		expect([settings.view, settings.newestFirst, settings.theme]).toEqual(['split', false, 'dark']);
 		reader.saveSettings({ ...settings });
 		await saved();
 		expect(puts()).toEqual([]);

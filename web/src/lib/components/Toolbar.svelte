@@ -15,16 +15,9 @@
 
 	/** Whether the list leaves out what was read: by choice, or as the unread items always do. */
 	const onlyUnread = $derived(reader.unreadOnly || reader.stream.kind === 'unread');
+	const shown = $derived(onlyUnread ? m.toolbar.showUnread : m.toolbar.showAll);
 
 	const DAY = 86_400_000;
-
-	/** The icon of each view, as its button has it. */
-	const viewIcons = {
-		expanded: 'expanded',
-		list: 'list',
-		split: 'split',
-		magazine: 'magazine'
-	} as const;
 </script>
 
 {#snippet heading(text: string)}
@@ -41,8 +34,16 @@
 		{#if reader.stream.kind !== 'unread'}
 			<hr class="my-1 border-line" />
 		{/if}
-		{@render option(m.toolbar.newestFirst, reader.newestFirst, () => (reader.newestFirst = true))}
-		{@render option(m.toolbar.oldestFirst, !reader.newestFirst, () => (reader.newestFirst = false))}
+		{@render option(
+			m.toolbar.newestFirst,
+			settings.newestFirst,
+			() => (settings.newestFirst = true)
+		)}
+		{@render option(
+			m.toolbar.oldestFirst,
+			!settings.newestFirst,
+			() => (settings.newestFirst = false)
+		)}
 	{/if}
 {/snippet}
 
@@ -112,9 +113,14 @@
 	</button>
 
 	<div class="max-sm:hidden">
-		<Menu title={m.toolbar.show} label={onlyUnread ? m.toolbar.showUnread : m.toolbar.showAll}>
+		<Menu title={m.toolbar.show}>
 			{#snippet button()}
-				{onlyUnread ? m.toolbar.showUnread : m.toolbar.showAll}
+				{shown}
+				<!-- The order shows only when it is not the usual one. -->
+				{#if !settings.newestFirst}
+					<span aria-hidden="true">·</span>
+					{m.toolbar.oldestFirst}
+				{/if}
 				<Icon name="down" class="size-3.5" />
 			{/snippet}
 			{@render showOptions()}
@@ -143,13 +149,10 @@
 
 	<!-- On a phone one menu with words, so the row of buttons fits and says what it does. -->
 	<div class="sm:hidden">
-		<Menu
-			label={m.toolbar.phoneMenu(onlyUnread ? m.toolbar.showUnread : m.toolbar.showAll)}
-			title={m.toolbar.show}
-		>
+		<Menu label={m.toolbar.phoneMenu(shown)} title={m.toolbar.show}>
 			{#snippet button()}
-				<Icon name={viewIcons[settings.view]} class="size-4" />
-				{onlyUnread ? m.toolbar.showUnread : m.toolbar.showAll}
+				<Icon name={settings.view} class="size-4" />
+				{shown}
 				<Icon name="down" class="size-3.5" />
 			{/snippet}
 			{@render heading(m.toolbar.show)}
@@ -166,46 +169,22 @@
 		</Menu>
 	</div>
 	<div class="flex max-sm:hidden" role="group" aria-label={m.settings.view}>
-		<button
-			type="button"
-			class="tool rounded-e-none"
-			aria-pressed={settings.view === 'expanded'}
-			aria-label={m.toolbar.expandedView}
-			title={m.toolbar.expandedView}
-			onclick={() => (settings.view = 'expanded')}
-		>
-			<Icon name="expanded" />
-		</button>
-		<button
-			type="button"
-			class="tool rounded-none border-s-0"
-			aria-pressed={settings.view === 'list'}
-			aria-label={m.toolbar.listView}
-			title={m.toolbar.listView}
-			onclick={() => (settings.view = 'list')}
-		>
-			<Icon name="list" />
-		</button>
-		<button
-			type="button"
-			class="tool rounded-none border-s-0"
-			aria-pressed={settings.view === 'split'}
-			aria-label={m.toolbar.splitView}
-			title={m.toolbar.splitView}
-			onclick={() => (settings.view = 'split')}
-		>
-			<Icon name="split" />
-		</button>
-		<button
-			type="button"
-			class="tool rounded-s-none border-s-0"
-			aria-pressed={settings.view === 'magazine'}
-			aria-label={m.toolbar.magazineView}
-			title={m.toolbar.magazineView}
-			onclick={() => (settings.view = 'magazine')}
-		>
-			<Icon name="magazine" />
-		</button>
+		{#each views as view, i (view)}
+			<button
+				type="button"
+				class={[
+					'tool',
+					i > 0 && 'rounded-s-none border-s-0',
+					i < views.length - 1 && 'rounded-e-none'
+				]}
+				aria-pressed={settings.view === view}
+				aria-label={m.settings.views[view]}
+				title={m.settings.views[view]}
+				onclick={() => (settings.view = view)}
+			>
+				<Icon name={view} />
+			</button>
+		{/each}
 	</div>
 
 	<div class="flex max-sm:ms-auto">

@@ -90,7 +90,7 @@ const pl: Messages = {
 
 	toolbar: {
 		refresh: 'Odśwież',
-		showAll: 'Wszystkie artykuły',
+		showAll: 'Także przeczytane',
 		showUnread: 'Tylko nieprzeczytane',
 		show: 'Pokaż',
 		newestFirst: 'Najnowsze najpierw',
@@ -102,10 +102,6 @@ const pl: Messages = {
 		markEverything: 'Wszystkie artykuły',
 		markOlderDay: 'Artykuły starsze niż dzień',
 		markOlderWeek: 'Artykuły starsze niż tydzień',
-		listView: 'Widok listy',
-		expandedView: 'Widok rozwinięty',
-		splitView: 'Trzy panele: drzewo, lista i artykuł',
-		magazineView: 'Magazyn',
 		previous: 'Poprzedni artykuł',
 		next: 'Następny artykuł',
 		newArticles: (count) => counted(count, 'nowy artykuł', 'nowe artykuły', 'nowych artykułów')
@@ -559,12 +555,17 @@ const pl: Messages = {
 		language: 'Język',
 		languageAuto: 'Jak przeglądarka',
 		view: 'Widok',
-		views: { list: 'Lista', expanded: 'Rozwinięty', split: 'Trzy panele', magazine: 'Magazyn' },
+		views: {
+			list: 'Widok listy',
+			expanded: 'Widok rozwinięty',
+			split: 'Trzy panele',
+			magazine: 'Magazyn'
+		},
 		markOnScroll: 'Oznaczaj artykuły jako przeczytane przy przewijaniu w widoku rozwiniętym',
 		teasers: 'Pokazuj na liście pierwsze słowa tekstu po tytule',
 		wakeLock: 'Nie wygaszaj ekranu, gdy rueder jest otwarty',
 		wakeLockMissing: 'Ta przeglądarka nie potrafi utrzymać włączonego ekranu.',
-		note: 'Zmiany działają od razu i zapisują się na koncie, więc są na każdym urządzeniu.',
+		note: 'Zmiany działają od razu.',
 		noteDemo: 'Zmiany działają od razu i zostają w tej przeglądarce.',
 		apps: {
 			intro:
@@ -575,7 +576,6 @@ const pl: Messages = {
 			unused: 'jeszcze nieużywana',
 			revoke: 'Unieważnij',
 			revokeName: (name) => `Unieważnij hasło aplikacji ${name}`,
-			revokeTitle: 'Unieważnić hasło aplikacji?',
 			revokeText: (name) =>
 				`Unieważnić hasło aplikacji „${name}”? Aplikacja nie będzie mogła się już nim logować.`,
 			add: 'Skonfiguruj aplikację',
@@ -805,10 +805,6 @@ const pl: Messages = {
 		markAll: 'Oznacz wszystko jako przeczytane',
 		refresh: 'Odśwież listę',
 		unreadOnly: 'Tylko nieprzeczytane albo wszystkie artykuły',
-		listView: 'Widok listy',
-		expandedView: 'Widok rozwinięty',
-		splitView: 'Trzy panele',
-		magazineView: 'Magazyn',
 		goHome: 'Start',
 		goAll: 'Wszystkie artykuły',
 		goUnread: 'Nieprzeczytane',

@@ -103,7 +103,8 @@ runs one spec, `pnpm e2e --ui` shows the browser.
 `pnpm screenshots` takes a picture of every view, for looking at the design: the
 login, the reader with its lists and views, menus, dialogs, the settings, the
 account's settings and the status of the server, on a desktop and on a phone,
-light and dark, in English and German (`SCREENSHOT_LANGUAGES=de` for one). It
+light and dark, in English and German, and on a light desktop in Arabic, which
+is written from right to left (`SCREENSHOT_LANGUAGES=de` for one). It
 needs what `pnpm e2e` needs and runs the same way, against the real server, but
 with the made-up feeds of the demo (`src/lib/demo/data.ts`), which a made-up
 website serves as RSS with their pictures (`screenshots/site.ts`). The pictures

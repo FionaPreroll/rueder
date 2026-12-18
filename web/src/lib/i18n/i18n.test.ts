@@ -52,6 +52,15 @@ describe('catalogs', () => {
 		}
 	});
 
+	it('tell the two buttons of a question apart', () => {
+		// The row of an app password asks "Revoke" or "Cancel", side by side.
+		for (const code of languages) {
+			expect(catalogs[code].settings.apps.revoke, code).not.toBe(catalogs[code].common.cancel);
+			expect(catalogs[code].nav.unsubscribe, code).not.toBe(catalogs[code].common.cancel);
+			expect(catalogs[code].labels.remove, code).not.toBe(catalogs[code].common.cancel);
+		}
+	});
+
 	it('name themselves for the language picker', () => {
 		expect(languageNames()).toEqual([
 			{ code: 'en', name: 'English' },

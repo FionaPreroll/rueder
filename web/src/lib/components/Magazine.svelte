@@ -1,8 +1,9 @@
 <script lang="ts">
 	// The magazine view: the first article large, with its picture over the whole
 	// width, and the others as tiles in a grid, each with its picture, its title and
-	// the first words of its text. A tile without a picture gives its room to more
-	// of the text. A click opens the article over the grid.
+	// the first words of its text. Over the title stands the feed, or inside a
+	// single feed the author, as in the list. A tile without a picture gives its
+	// room to more of the text. A click opens the article over the grid.
 	import type { Reader } from '#lib/reader.ts';
 	import { formatFull, formatWhen } from '#lib/format.ts';
 	import { m } from '#lib/i18n/index.ts';
@@ -10,7 +11,12 @@
 	import Icon from './Icon.svelte';
 	import Marked from './Marked.svelte';
 
-	let { reader, now, articles }: { reader: Reader; now: number; articles: Article[] } = $props();
+	let {
+		reader,
+		now,
+		articles,
+		showFeed
+	}: { reader: Reader; now: number; articles: Article[]; showFeed: boolean } = $props();
 
 	/** How far down the list the large place looks for an article with a picture. */
 	const LEAD_FROM = 6;
@@ -45,7 +51,9 @@
 
 {#snippet byline(article: Article)}
 	<span class="flex items-baseline gap-2 text-xs text-soft">
-		<span class="min-w-0 truncate">{reader.feeds[article.feedId]?.title}</span>
+		<span class="min-w-0 truncate">
+			{showFeed ? reader.feeds[article.feedId]?.title : article.author}
+		</span>
 		<time
 			class="shrink-0 tabular-nums"
 			datetime={new Date(article.publishedAt).toISOString()}
@@ -95,7 +103,7 @@
 						<Marked text={lead.title} query={reader.query} />
 					</span>
 					{#if lead.teaser}
-						<span class="mt-2 line-clamp-3 block text-soft">{lead.teaser}</span>
+						<span class="mt-2 line-clamp-3 block text-soft" dir="auto">{lead.teaser}</span>
 					{/if}
 				</span>
 			</button>

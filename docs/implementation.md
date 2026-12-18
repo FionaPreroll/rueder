@@ -33,7 +33,7 @@ Fachliche Entscheidungen trifft Fiona. Die [Detailfragen](plan.md#detailfragen) 
 | 2 Backend | Fertig |
 | 3 Frontend | Fertig |
 | 4 Umstieg | Der neue rueder läuft in der Produktion, mit neuen Konten und Feeds; der alte Code ist entfernt. Offen: 4.5 (Import in der Produktion), 4.6 (Lesestand und Labels aus dem Browser) |
-| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.63 (Funde des dritten Reviews des Designs) |
+| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz) |
 | RSSifier | Fertig: R1 (Programm, Tokens, JSON-LD und Microformats), R2 (Rezepte, Heuristik, `robots.txt`, gesperrte Hosts, Fuzzing), R3 (Einbindung in rueder), R4 (OPML und Umzug, Container und CI) |
 
 Was es gibt:
@@ -407,7 +407,7 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.60 Menüs.** Funde R3, R12 und R17 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **5.61 Nachfragen.** Fund R4 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **5.62 Handy.** Funde R5 bis R7, R16, R18 und R19 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
-- [ ] **5.63 Feinschliff.** Funde R8 bis R11, R13 und R15 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
+- [x] **5.63 Feinschliff.** Funde R8 bis R11, R13 und R15 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).
 
 ### RSSifier
@@ -423,6 +423,7 @@ Ergebnis: Leser fügen in rueder auch Webseiten ohne Feed hinzu (A25), über RSS
 
 Was beim Bauen selbst entschieden wurde und noch ihr Wort braucht:
 
+- **Feinschliff (5.63):** Jede Ansicht hat den längeren ihrer zwei Namen („Listenansicht“, „Erweiterte Ansicht“), auch in den Einstellungen, weil er am Knopf der Leiste und in der Liste der Tasten für sich stehen muss; die Reihenfolge ist die der Leiste und der Tasten 1 bis 4. Der Filter heißt „Auch gelesene“ (englisch „Read and unread“). Die Sortierung zeigt der Knopf am Handy nicht, dort steht sie im Menü. Eine Zeile der Liste in einer anderen Schrift als der der Seite beginnt an ihrer eigenen Seite: ein englischer Titel in der arabischen Seite also links. Arabisch läuft im Rundgang in einem Projekt, am hellen Desktop. Die Sortierung der Listen liegt beim Konto (A5, von Fiona am 2026-12-18 bestätigt); dass ein offener Tab seine eigene behält wie die Ansicht und dass „Nur ungelesene“ im Browser bleibt, ist nicht abgesprochen.
 - **Handy (5.62):** Die Domain bleibt neben dem Titel des Artikels (5.47) und rutscht nur als Ganzes in die nächste Zeile. Das Datum steht am Handy kurz, wie in der Liste, mit dem Abstand zu jetzt dahinter; ganz steht es in den Infos zum Artikel. „Verschieben …“ im Menü eines Feeds oder Ordners legt ihn ans Ende des gewählten Ordners oder der obersten Ebene; es steht auch am Rechner im Menü, neben dem Ziehen. Ob das Ziehen mit langem Druck an einem echten Handy geht, ist nicht geprüft (Fiona am 2026-12-18: ungeprüft trotzdem bauen). Das Menü „…“ einer Zeile der Seitenleiste ist auf einem Touchscreen immer zu sehen, auch bei Labels.
 - **Nachfragen (5.61):** Ein Label zu löschen fragt in einem Fenster nach wie das Abbestellen, ein App-Passwort zu widerrufen in seiner Zeile, weil die Liste schon in einem Fenster steht. Eine Filterregel zu löschen fragt nicht nach: Sie ist eine Zeile und schnell wieder geschrieben. „Alle als gelesen markieren“ bleibt ohne Nachfrage; am Handy öffnet der Haken ohnehin erst ein Menü, das sagt, was er tut.
 - **Text der Artikel und Farben der Labels (5.59):** Überschriften im Text haben drei Stufen, alle kleiner als der Titel des Artikels: `h1` und `h2` gleich, `h3` darunter, `h4` bis `h6` in der Größe des Textes und fett. Eine breite Tabelle scrollt in sich. Die Farbe eines Labels bleibt gespeichert, wie sie ist; die Seite malt sie je Thema in einem eigenen Ton, Gelb, Orange und Türkis im hellen Thema dunkler als bisher. Eine Farbe, die nicht aus der Liste der acht ist (über die API gesetzt), malt die Seite grau.
@@ -722,16 +723,16 @@ Ohne Service Worker lädt der Browser nur die Teile der Schrift, deren Zeichen d
 
 ### Design-Review vom 2026-12-17
 
-Das dritte [Review des Designs](design_review.md#drittes-review-abgleich-mit-docs), gemessen wie beim [Design-Review vom 2026-11-14](#design-review-vom-2026-11-14) vom Rundgang der Screenshots mit denselben erfundenen Feeds, im Container der Sitzung mit Claude: am 2026-12-17 am Stand von `main` in sechs Projekten (Deutsch am Desktop und am Handy, hell und dunkel, Englisch am Desktop und am Handy, hell), am 2026-12-18 nach 5.59 in zweien (de-desktop-light, de-phone-dark). Die Kontraste sind aus `layout.css` gerechnet, vorher mit den festen Farben aus `model.ts` und der Deckkraft der Kacheln.
+Das dritte [Review des Designs](design_review.md#drittes-review-abgleich-mit-docs), gemessen wie beim [Design-Review vom 2026-11-14](#design-review-vom-2026-11-14) vom Rundgang der Screenshots mit denselben erfundenen Feeds, im Container der Sitzung mit Claude: am 2026-12-17 am Stand von `main` in sechs Projekten (Deutsch am Desktop und am Handy, hell und dunkel, Englisch am Desktop und am Handy, hell), am 2026-12-18 nach 5.59 in zweien (de-desktop-light, de-phone-dark) und nach 5.63 in dreien (de-desktop-light, de-phone-light, ar-desktop-light). Die Kontraste sind aus `layout.css` gerechnet, vorher mit den festen Farben aus `model.ts` und der Deckkraft der Kacheln.
 
-| Messung | 2026-12-17 | Nach 5.59 |
-|---|---|---|
-| Ziele unter 44×44 am Handy | 0 (61 bis 62 Bilder je Projekt) | 0 (65 Bilder) |
-| Ziele unter 24×24 ohne den Abstand nach 2.5.8, Desktop | 0 (55 Bilder je Projekt, 77 bis 79 kleinere mit Abstand) | 0 (58 Bilder, 78 kleinere mit Abstand) |
-| Längste Zeile Artikeltext, Desktop | 70 bis 72 Zeichen | 70 Zeichen |
-| Längste Zeile Artikeltext, Handy | 49 Zeichen | 49 Zeichen |
-| Text einer gelesenen Kachel im Magazin auf `paper` | 4,15:1 hell, 5,95:1 dunkel | 7,92:1 hell, 9,69:1 dunkel (`soft`) |
-| Schwächster Punkt eines Labels auf `paper` | 1,93:1 hell (Gelb), 2,97:1 dunkel (Grau) | 3,75:1 hell (Türkis), 6,80:1 dunkel (Grau) |
+| Messung | 2026-12-17 | Nach 5.59 | Nach 5.63 |
+|---|---|---|---|
+| Ziele unter 44×44 am Handy | 0 (61 bis 62 Bilder je Projekt) | 0 (65 Bilder) | 0 (68 Bilder) |
+| Ziele unter 24×24 ohne den Abstand nach 2.5.8, Desktop | 0 (55 Bilder je Projekt, 77 bis 79 kleinere mit Abstand) | 0 (58 Bilder, 78 kleinere mit Abstand) | 0 (61 Bilder je Projekt, 78 bis 79 kleinere mit Abstand) |
+| Längste Zeile Artikeltext, Desktop | 70 bis 72 Zeichen | 70 Zeichen | 70 Zeichen, auf Arabisch 72 |
+| Längste Zeile Artikeltext, Handy | 49 Zeichen | 49 Zeichen | 48 Zeichen |
+| Text einer gelesenen Kachel im Magazin auf `paper` | 4,15:1 hell, 5,95:1 dunkel | 7,92:1 hell, 9,69:1 dunkel (`soft`) | unverändert |
+| Schwächster Punkt eines Labels auf `paper` | 1,93:1 hell (Gelb), 2,97:1 dunkel (Grau) | 3,75:1 hell (Türkis), 6,80:1 dunkel (Grau) | unverändert |
 
 ### Captcha vom 2026-11-15
 

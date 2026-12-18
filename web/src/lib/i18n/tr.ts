@@ -82,7 +82,7 @@ const tr: Messages = {
 
 	toolbar: {
 		refresh: 'Yenile',
-		showAll: 'Tüm makaleler',
+		showAll: 'Okunmuşlar da',
 		showUnread: 'Yalnızca okunmamışlar',
 		show: 'Göster',
 		newestFirst: 'Önce en yeniler',
@@ -94,10 +94,6 @@ const tr: Messages = {
 		markEverything: 'Tüm makaleler',
 		markOlderDay: 'Bir günden eski makaleler',
 		markOlderWeek: 'Bir haftadan eski makaleler',
-		listView: 'Liste görünümü',
-		expandedView: 'Geniş görünüm',
-		splitView: 'Üç bölme: ağaç, liste ve makale',
-		magazineView: 'Dergi',
 		previous: 'Önceki makale',
 		next: 'Sonraki makale',
 		newArticles: (count) => `${n(count)} yeni makale`
@@ -551,12 +547,17 @@ const tr: Messages = {
 		language: 'Dil',
 		languageAuto: 'Tarayıcı gibi',
 		view: 'Görünüm',
-		views: { list: 'Liste', expanded: 'Geniş', split: 'Üç bölme', magazine: 'Dergi' },
+		views: {
+			list: 'Liste görünümü',
+			expanded: 'Geniş görünüm',
+			split: 'Üç bölme',
+			magazine: 'Dergi'
+		},
 		markOnScroll: 'Geniş görünümde kaydırarak geçilen makaleleri okundu olarak işaretle',
 		teasers: 'Listede başlıktan sonra metnin ilk sözcüklerini göster',
 		wakeLock: 'rueder açıkken ekranı açık tut',
 		wakeLockMissing: 'Bu tarayıcı ekranı açık tutamıyor.',
-		note: 'Değişiklikler hemen uygulanır ve hesabınızla kaydedilir; böylece her cihazda sizinle olur.',
+		note: 'Değişiklikler hemen uygulanır.',
 		noteDemo: 'Değişiklikler hemen uygulanır ve bu tarayıcıda kalır.',
 		apps: {
 			intro:
@@ -567,7 +568,6 @@ const tr: Messages = {
 			unused: 'henüz kullanılmadı',
 			revoke: 'İptal et',
 			revokeName: (name) => `Uygulama parolasını iptal et: ${name}`,
-			revokeTitle: 'Uygulama parolası iptal edilsin mi?',
 			revokeText: (name) =>
 				`“${name}” uygulama parolası iptal edilsin mi? Uygulama artık bu parolayla oturum açamaz.`,
 			add: 'Uygulama kur',
@@ -796,10 +796,6 @@ const tr: Messages = {
 		markAll: 'Tümünü okundu olarak işaretle',
 		refresh: 'Listeyi yenile',
 		unreadOnly: 'Yalnızca okunmamışlar ya da tüm makaleler',
-		listView: 'Liste görünümü',
-		expandedView: 'Geniş görünüm',
-		splitView: 'Üç bölme',
-		magazineView: 'Dergi',
 		goHome: 'Ana sayfa',
 		goAll: 'Tüm makaleler',
 		goUnread: 'Okunmamış makaleler',

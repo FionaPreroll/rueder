@@ -9,7 +9,7 @@ import { articles, logIn, node, subscribe } from './harness/helpers.ts';
 const views = [
 	{ name: 'Expanded view', shown: true },
 	{ name: 'List view', shown: false },
-	{ name: 'Three panes: tree, list and article', shown: false },
+	{ name: 'Three panes', shown: false },
 	{ name: 'Magazine', shown: true }
 ];
 

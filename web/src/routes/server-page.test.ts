@@ -1,7 +1,7 @@
 // The page of rueder with its server, against a made-up one: logging in, reading
 // and logging out, and what the page leaves out because the server cannot do it yet.
 
-import { render, screen, within } from '@testing-library/svelte';
+import { cleanup, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeServer } from '#lib/api/test/fake-server.ts';
@@ -26,6 +26,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	// The page goes before its settings do, or it would ask the server that is gone for
+	// its list in another order.
+	cleanup();
 	vi.unstubAllGlobals();
 	Object.assign(settings, defaults);
 	localStorage.clear();
@@ -304,11 +307,15 @@ describe('the page with a server', () => {
 		render(Page);
 		await userEvent.keyboard('ga');
 		await screen.findAllByText(/Article 1 of feed/);
-		await userEvent.click(screen.getByRole('button', { name: /^All items/, expanded: false }));
+		await userEvent.click(
+			screen.getByRole('button', { name: /^Read and unread/, expanded: false })
+		);
 		await userEvent.click(screen.getByRole('menuitemradio', { name: 'Oldest first' }));
 		await vi.waitFor(() =>
 			expect(server.requests.some((r) => /^\/articles\?.*after=0/.test(r.path))).toBe(true)
 		);
+		// The order is a setting, kept with the account.
+		await vi.waitFor(() => expect(server.settings).toMatchObject({ newestFirst: false }));
 
 		// Everything the made-up server has is older than a day.
 		await userEvent.click(screen.getByRole('button', { name: 'More ways to mark as read' }));

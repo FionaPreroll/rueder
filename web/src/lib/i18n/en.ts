@@ -79,7 +79,7 @@ const en = {
 
 	toolbar: {
 		refresh: 'Refresh',
-		showAll: 'All items',
+		showAll: 'Read and unread',
 		showUnread: 'Unread only',
 		show: 'Show',
 		newestFirst: 'Newest first',
@@ -92,10 +92,6 @@ const en = {
 		markEverything: 'All items',
 		markOlderDay: 'Items older than a day',
 		markOlderWeek: 'Items older than a week',
-		listView: 'List view',
-		expandedView: 'Expanded view',
-		splitView: 'Three panes: tree, list and article',
-		magazineView: 'Magazine',
 		previous: 'Previous item',
 		next: 'Next item',
 		newArticles: (count: number) =>
@@ -560,12 +556,17 @@ const en = {
 		language: 'Language',
 		languageAuto: 'Like the browser',
 		view: 'View',
-		views: { list: 'List', expanded: 'Expanded', split: 'Three panes', magazine: 'Magazine' },
+		views: {
+			list: 'List view',
+			expanded: 'Expanded view',
+			split: 'Three panes',
+			magazine: 'Magazine'
+		},
 		markOnScroll: 'Mark articles as read while scrolling past them in the expanded view',
 		teasers: 'Show the first words of the text after the title in the list',
 		wakeLock: 'Keep the screen on while rueder is open',
 		wakeLockMissing: 'This browser cannot keep the screen on.',
-		note: 'Changes apply at once and are saved with your account, so they follow you to every device.',
+		note: 'Changes apply at once.',
 		noteDemo: 'Changes apply at once and stay in this browser.',
 		apps: {
 			intro:
@@ -576,7 +577,6 @@ const en = {
 			unused: 'not used yet',
 			revoke: 'Revoke',
 			revokeName: (name: string) => `Revoke the app password ${name}`,
-			revokeTitle: 'Revoke the app password?',
 			revokeText: (name: string) =>
 				`Revoke the app password “${name}”? The app can no longer log in with it.`,
 			add: 'Set up an app',
@@ -807,10 +807,6 @@ const en = {
 		markAll: 'Mark all as read',
 		refresh: 'Refresh the list',
 		unreadOnly: 'Unread only, or all items',
-		listView: 'List view',
-		expandedView: 'Expanded view',
-		splitView: 'Three panes',
-		magazineView: 'Magazine',
 		goHome: 'Home',
 		goAll: 'All items',
 		goUnread: 'Unread items',

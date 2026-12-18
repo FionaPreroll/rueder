@@ -82,7 +82,7 @@ const zhHant: Messages = {
 
 	toolbar: {
 		refresh: '重新整理',
-		showAll: '所有文章',
+		showAll: '包括已讀',
 		showUnread: '僅未讀',
 		show: '顯示',
 		newestFirst: '最新的在前',
@@ -94,10 +94,6 @@ const zhHant: Messages = {
 		markEverything: '所有文章',
 		markOlderDay: '超過一天的文章',
 		markOlderWeek: '超過一週的文章',
-		listView: '列表檢視',
-		expandedView: '展開檢視',
-		splitView: '三欄：目錄、列表和文章',
-		magazineView: '雜誌',
 		previous: '上一篇文章',
 		next: '下一篇文章',
 		newArticles: (count) => `${n(count)} 篇新文章`
@@ -526,12 +522,17 @@ const zhHant: Messages = {
 		language: '語言',
 		languageAuto: '依照瀏覽器',
 		view: '檢視方式',
-		views: { list: '列表', expanded: '展開', split: '三欄', magazine: '雜誌' },
+		views: {
+			list: '列表檢視',
+			expanded: '展開檢視',
+			split: '三欄',
+			magazine: '雜誌'
+		},
 		markOnScroll: '在展開檢視中捲動經過的文章標示為已讀',
 		teasers: '在列表中標題後顯示內文開頭',
 		wakeLock: '開啟 rueder 時讓螢幕保持開啟',
 		wakeLockMissing: '這個瀏覽器無法讓螢幕保持開啟。',
-		note: '變更會立即生效，並和你的帳號一起儲存，所以在每部裝置上都一樣。',
+		note: '變更會立即生效。',
 		noteDemo: '變更會立即生效，並儲存在這個瀏覽器中。',
 		apps: {
 			intro:
@@ -542,7 +543,6 @@ const zhHant: Messages = {
 			unused: '尚未使用',
 			revoke: '撤銷',
 			revokeName: (name) => `撤銷 App 專用密碼「${name}」`,
-			revokeTitle: '要撤銷 App 專用密碼嗎？',
 			revokeText: (name) => `要撤銷 App 專用密碼「${name}」嗎？該 App 將無法再用它登入。`,
 			add: '設定 App',
 			full: (max) => `每個帳號最多可以有 ${n(max)} 組 App 專用密碼。要設定其他 App，請先撤銷一組。`,
@@ -765,10 +765,6 @@ const zhHant: Messages = {
 		markAll: '全部標示為已讀',
 		refresh: '重新整理列表',
 		unreadOnly: '僅未讀，或所有文章',
-		listView: '列表檢視',
-		expandedView: '展開檢視',
-		splitView: '三欄',
-		magazineView: '雜誌',
 		goHome: '首頁',
 		goAll: '所有文章',
 		goUnread: '未讀文章',

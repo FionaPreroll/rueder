@@ -84,7 +84,7 @@ const it: Messages = {
 
 	toolbar: {
 		refresh: 'Aggiorna',
-		showAll: 'Tutti gli articoli',
+		showAll: 'Letti e da leggere',
 		showUnread: 'Solo da leggere',
 		show: 'Mostra',
 		newestFirst: 'Prima i più recenti',
@@ -96,10 +96,6 @@ const it: Messages = {
 		markEverything: 'Tutti gli articoli',
 		markOlderDay: 'Articoli più vecchi di un giorno',
 		markOlderWeek: 'Articoli più vecchi di una settimana',
-		listView: 'Vista elenco',
-		expandedView: 'Vista espansa',
-		splitView: 'Tre riquadri: albero, elenco e articolo',
-		magazineView: 'Rivista',
 		previous: 'Articolo precedente',
 		next: 'Articolo successivo',
 		newArticles: (count) =>
@@ -562,12 +558,17 @@ const it: Messages = {
 		language: 'Lingua',
 		languageAuto: 'Come il browser',
 		view: 'Vista',
-		views: { list: 'Elenco', expanded: 'Espansa', split: 'Tre riquadri', magazine: 'Rivista' },
+		views: {
+			list: 'Vista elenco',
+			expanded: 'Vista espansa',
+			split: 'Tre riquadri',
+			magazine: 'Rivista'
+		},
 		markOnScroll: 'Segna gli articoli come letti scorrendoci sopra nella vista espansa',
 		teasers: 'Mostra le prime parole del testo dopo il titolo nell’elenco',
 		wakeLock: 'Tieni lo schermo acceso mentre rueder è aperto',
 		wakeLockMissing: 'Questo browser non può tenere lo schermo acceso.',
-		note: 'Le modifiche valgono subito e vengono salvate con il tuo account, così ti seguono su ogni dispositivo.',
+		note: 'Le modifiche valgono subito.',
 		noteDemo: 'Le modifiche valgono subito e restano in questo browser.',
 		apps: {
 			intro:
@@ -578,7 +579,6 @@ const it: Messages = {
 			unused: 'non ancora usata',
 			revoke: 'Revoca',
 			revokeName: (name) => `Revoca la password per app ${name}`,
-			revokeTitle: 'Revocare la password per app?',
 			revokeText: (name) =>
 				`Revocare la password per app “${name}”? L’app non potrà più accedere con questa password.`,
 			add: 'Configura un’app',
@@ -812,10 +812,6 @@ const it: Messages = {
 		markAll: 'Segna tutto come letto',
 		refresh: 'Aggiorna l’elenco',
 		unreadOnly: 'Solo da leggere, o tutti gli articoli',
-		listView: 'Vista elenco',
-		expandedView: 'Vista espansa',
-		splitView: 'Tre riquadri',
-		magazineView: 'Rivista',
 		goHome: 'Home',
 		goAll: 'Tutti gli articoli',
 		goUnread: 'Articoli da leggere',

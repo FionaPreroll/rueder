@@ -80,10 +80,17 @@ test('stars, keeps unread and finds both again after a reload', async ({ page })
 	await expect(page.locator('.article-body')).toContainText('trip 11.');
 	await expect(node(page, 'Harbour Herald')).toContainText('(10)');
 	await page.keyboard.press('s');
+	// The server counts 11 twice, after the first article was read and at the end,
+	// so the reload waits for the last change to be answered, not for the count.
+	const kept = page.waitForResponse(
+		(response) =>
+			response.url().endsWith('/state') && response.request().postData() === '{"read":false}'
+	);
 	await page.keyboard.press('m');
 	await expect(node(page, 'Harbour Herald')).toContainText('(11)');
 
-	await expect.poll(() => unreadOnServer(page, 'Harbour Herald')).toBe(11);
+	await kept;
+	expect(await unreadOnServer(page, 'Harbour Herald')).toBe(11);
 	await page.reload();
 	await expect(node(page, 'Harbour Herald')).toContainText('(11)');
 	await sidebar(page).getByRole('button', { name: 'Starred items' }).click();

@@ -178,14 +178,8 @@ test('every view', async ({ page, isMobile }, info) => {
 
 	/** Picks the view of the lists through the toolbar. */
 	async function pickView(view: 'list' | 'expanded' | 'split' | 'magazine') {
-		const label = {
-			list: m.toolbar.listView,
-			expanded: m.toolbar.expandedView,
-			split: m.toolbar.splitView,
-			magazine: m.toolbar.magazineView
-		}[view];
 		const direct = page.getByRole('group', { name: m.settings.view }).getByRole('button', {
-			name: label
+			name: m.settings.views[view]
 		});
 		if (await direct.isVisible()) return direct.click();
 		await button(phoneMenu).click();

@@ -82,7 +82,7 @@ const zhHans: Messages = {
 
 	toolbar: {
 		refresh: '刷新',
-		showAll: '全部文章',
+		showAll: '包括已读',
 		showUnread: '仅未读',
 		show: '显示',
 		newestFirst: '最新的在前',
@@ -94,10 +94,6 @@ const zhHans: Messages = {
 		markEverything: '全部文章',
 		markOlderDay: '一天前的文章',
 		markOlderWeek: '一周前的文章',
-		listView: '列表视图',
-		expandedView: '展开视图',
-		splitView: '三栏：目录、列表和文章',
-		magazineView: '杂志',
 		previous: '上一篇文章',
 		next: '下一篇文章',
 		newArticles: (count) => `${n(count)} 篇新文章`
@@ -524,12 +520,17 @@ const zhHans: Messages = {
 		language: '语言',
 		languageAuto: '跟随浏览器',
 		view: '视图',
-		views: { list: '列表', expanded: '展开', split: '三栏', magazine: '杂志' },
+		views: {
+			list: '列表视图',
+			expanded: '展开视图',
+			split: '三栏',
+			magazine: '杂志'
+		},
 		markOnScroll: '在展开视图中滚动经过的文章标记为已读',
 		teasers: '在列表中标题后显示正文开头',
 		wakeLock: '打开 rueder 时保持屏幕常亮',
 		wakeLockMissing: '此浏览器无法保持屏幕常亮。',
-		note: '更改立即生效，并与你的账户一起保存，所以在每台设备上都一样。',
+		note: '更改立即生效。',
 		noteDemo: '更改立即生效，并保存在此浏览器中。',
 		apps: {
 			intro:
@@ -540,7 +541,6 @@ const zhHans: Messages = {
 			unused: '尚未使用',
 			revoke: '撤销',
 			revokeName: (name) => `撤销应用专用密码“${name}”`,
-			revokeTitle: '撤销应用专用密码？',
 			revokeText: (name) => `要撤销应用专用密码“${name}”吗？该应用将无法再用它登录。`,
 			add: '设置应用',
 			full: (max) => `每个账户最多有 ${n(max)} 个应用专用密码。要设置其他应用，请先撤销一个。`,
@@ -762,10 +762,6 @@ const zhHans: Messages = {
 		markAll: '全部标记为已读',
 		refresh: '刷新列表',
 		unreadOnly: '仅未读，或全部文章',
-		listView: '列表视图',
-		expandedView: '展开视图',
-		splitView: '三栏',
-		magazineView: '杂志',
 		goHome: '首页',
 		goAll: '全部文章',
 		goUnread: '未读文章',

@@ -3,7 +3,8 @@ name: Screenshots
 # Pictures of every view, for looking at the design: the login, the reader
 # with its lists and views, menus, dialogs, the settings, the account's
 # settings and the status of the server, each on a desktop and on a phone,
-# light and dark, in the languages asked for. The built page runs in Chromium
+# light and dark, in the languages asked for; in Arabic, written from right to
+# left, on a light desktop alone. The built page runs in Chromium
 # against the real server with the made-up feeds of the draft (web/screenshots/).
 # Started by hand (Actions, Screenshots, Run workflow); the pictures are the
 # run's artifact "screenshots". A pull request that changes how the pictures
@@ -20,10 +21,11 @@ on:
         description: Languages of the page
         type: choice
         options:
-          - en,de
+          - en,de,ar
           - en
           - de
-        default: en,de
+          - ar
+        default: en,de,ar
 
 permissions:
   contents: read
@@ -85,7 +87,7 @@ jobs:
       - run: pnpm run screenshots
         working-directory: web
         env:
-          # Empty for a pull request, which takes both.
+          # Empty for a pull request, which takes all.
           SCREENSHOT_LANGUAGES: ${{ inputs.languages }}
       # What the walk measured next to the pictures (targets, lines of text),
       # added up in measure.md; also when some views failed.
