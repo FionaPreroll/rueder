@@ -79,5 +79,6 @@ export const ACCOUNTS = [
 	'support',
 	'helper',
 	'tags',
-	'pages'
+	'pages',
+	'colors'
 ];
