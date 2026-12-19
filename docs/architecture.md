@@ -75,7 +75,7 @@ Zwei Regeln prägen den Aufbau:
 | Datenbank | PostgreSQL 16 mit `sqlx` | Die Daten liegen schon dort. Partitionierung und Volltextsuche sind vorhanden, Abfragen werden beim Kompilieren gegen das Schema geprüft. |
 | Feed-Abruf | `reqwest` mit `rustls`, Parser `feed-rs` | RSS, Atom und JSON Feed. Bedingte Abrufe mit ETag schonen die Quellen. |
 | Bereinigung | `ammonia` plus eigene Regeln für Links und Bilder | Allowlist statt Sperrliste. |
-| Live-Updates | SSE, intern ein Broadcast-Kanal | Ersetzt RabbitMQ. Bei mehreren Prozessen übernimmt `LISTEN/NOTIFY` von PostgreSQL. |
+| Live-Updates | SSE, intern ein Broadcast-Kanal | Ersetzt RabbitMQ. Mehrere Prozesse bräuchten dazu `LISTEN/NOTIFY` von PostgreSQL; gebaut ist das nicht, siehe [Live-Updates](#live-updates). |
 | Bilder | Eigener Proxy mit dem `image`-Crate | Ersetzt imgproxy, der Schlüssel für die Signatur bleibt auf dem Server. |
 | Login | Lokale Konten mit Argon2id, OpenID Connect als Option, zweiter Faktor mit TOTP, Passkeys mit `webauthn-rs` | Siehe [Passkeys](#passkeys). |
 | E-Mail | `lettre` mit rustls, SMTP an ein Relais des Betreibers | Nur wenn der Betreiber es einschaltet, siehe [E-Mail am Konto](#e-mail-am-konto). |
@@ -549,7 +549,7 @@ Der Server ruft Adressen ab, die User eingeben, und zeigt HTML an, das Fremde ge
 | Zugriff auf Daten | Jede Abfrage ist an die Konto-ID gebunden. Feeds und Artikel sind nur für Abonnenten lesbar, kein Endpunkt listet fremde Feeds. |
 | Abruf fremder Adressen (SSRF) | Ein [gehärteter HTTP-Client](#gehärteter-http-client) für alles, was hinausgeht. |
 | Artikel-HTML (XSS) | [Bereinigung](#bereinigung) auf dem Server, als letzter Schritt `ammonia` nach fester Allowlist. Zweite Linie ist eine Content-Security-Policy ohne Inline-Skripte, Bilder nur vom eigenen Proxy. |
-| Bild-Proxy | Signierte Adressen; nur echte Bildformate, SVG nur gerastert; Grenzen vor dem Dekodieren; zur Quelle keine Cookies und kein Referrer, siehe [Bild-Proxy](#bild-proxy). |
+| Bild-Proxy | Signierte Adressen; nur echte Bildformate, SVG wird abgelehnt; Grenzen vor dem Dekodieren; zur Quelle keine Cookies und kein Referrer, siehe [Bild-Proxy](#bild-proxy). |
 | Privacy beim Lesen | Der Browser spricht nur mit dem eigenen Server. Audio und Video kommen von der Quelle und laden erst nach Klick. `Referrer-Policy: no-referrer`. |
 | Filterregeln der User | Reguläre Ausdrücke mit dem `regex`-Crate in garantiert linearer Zeit, Grenzen für Länge und Anzahl. |
 | Fremde Formate | Grenzen für Größe und Anzahl in jedem Parser, keine externen XML-Entitäten, fremdes HTML nur in `cleaning.rs`, mit Grenzen für den Baum. |
@@ -657,7 +657,7 @@ Der Ertrag ist kleiner als in einem Programm mit `unsafe`: Fuzzing findet hier P
 Was erst mit der Zeit ausgeht (Speicher, Dateien, Verbindungen, Aufgaben, die sich stauen, Antworten, die langsamer werden), sehen Tests einzelner Anfragen nicht. Dafür läuft das ganze Programm eine Weile unter Last (`server/tests/soak.rs`, auf Fionas Wunsch):
 
 - Der Test startet `rueder serve` als eigenen Prozess auf einer eigenen Datenbank, neben einem kleinen Server mit erfundenen Feeds, die wachsen, sich ändern und ausfallen, und Bildern. Erfundene Leser melden sich an, halten den Strom der Ereignisse offen und tun, was Leser tun.
-- Verlangt wird, dass jede Anfrage die richtige Antwort bekommt, Ereignisse ankommen, die Ungelesen-Zahlen am Ende zu den Listen passen, im Log weder `ERROR` noch eine Panic steht und der Server auf `SIGTERM` sauber endet.
+- Verlangt wird, dass jede Anfrage die richtige Antwort bekommt, Ereignisse ankommen, die Ungelesen-Zahlen am Ende zu den Listen passen, im Log weder `ERROR` noch eine Panic steht und der Server auf `SIGTERM` sauber endet: mit einem offenen Strom der Live-Updates, binnen `serve::FINISH_TIME`, mit Code 0, und der Strom endet ohne Fehler.
 - Läuft er länger, vergleicht er Speicher, Threads, offene Dateien und Antwortzeiten am Ende mit der Zeit nach dem Aufwärmen.
 - In der CI läuft er kurz mit `cargo test`, länger von Hand mit `SOAK_SECONDS`. Ergebnisse stehen unter [Messung](implementation.md#messung).
 
@@ -675,6 +675,7 @@ Was für alle gilt:
 - **Alle als gelesen** nennt, bis wohin (`upto` oder `upto_id`); was danach eintrifft, bleibt ungelesen. Mit `older_than` gilt es nur für Älteres, nach der Uhr des Servers; ein alter Artikel, der zwischen jüngeren eintraf, wird eine Ausnahme über der Lesemarke.
 - **Welche Regel ausblendet,** rechnet der Server beim Öffnen eines Artikels nach (`hidden_by`), statt es zu speichern. Die Treffer je Regel lesen jeden Artikel einmal, wie viele Regeln es auch sind.
 - **Alte Versionen** eines Artikels sind gespeichert, wie sie kamen, und werden beim Ausliefern bereinigt, mit denselben Regeln wie der aktuelle Text. Das kostet beim seltenen Blick in die Versionen etwas Zeit und spart einen zweiten Bestand.
+- **Eine offene Seite übersteht jeden Deploy.** Der Service Worker hält die Seite auf ihrer Fassung, bis der Leser „Neu laden“ wählt ([Frontend](#frontend)), auch über mehrere Deploys; so lange spricht eine alte Seite mit dem neuen Server. Die Android-App fragt von ihrer Startseite aus `GET /api/login/ways` und wird nur mit der App selbst neu ([Android-App](#android-app)). Darum wächst die API nur: Routen, Felder und Ereignisse kommen dazu, und ein neues Feld einer Anfrage ist freiwillig. Was eine ausgelieferte Seite oder App liest, behält Namen, Typ und Bedeutung, und die Sätze und Wörter, an denen die Seite eine Ablehnung erkennt, bleiben, wie sie sind; `web/src/lib/api/server-words.test.ts` nennt sie und prüft, dass der Server sie noch sagt. Weg kann nur, was nie eine Seite oder App gelesen hat. Unbekannte Felder und Ereignisse übergeht die Seite.
 
 ### Typen für das Frontend
 
@@ -835,6 +836,7 @@ Im Code: `Dockerfile`, `deploy/`. Die Anleitung zur Installation ist [deploy/REA
 - **Das Image** entsteht in drei Stufen: Node baut das Frontend, Rust den Server (mit `SQLX_OFFLINE=true`, also ohne Datenbank), und die letzte Stufe enthält nur das Programm, das Frontend und die C-Bibliothek (`gcr.io/distroless/cc-debian13`). Darin gibt es keine Shell und keinen Paketmanager. Es läuft als User `nonroot`.
 - **Schreiben** kann der Server nur nach `/var/cache/rueder`, ein Volume für den Bild-Cache und den selbst erzeugten Schlüssel des Bild-Proxy. Die Compose-Datei startet ihn mit schreibgeschütztem Dateisystem, ohne Capabilities und mit `no-new-privileges`.
 - **Healthcheck.** `rueder health` fragt den laufenden Server nach `/api/health` und endet mit einem Fehler, wenn er nicht mit 200 antwortet, also keine Anfragen bedient oder seine Datenbank nicht erreicht. Der Unterbefehl öffnet selbst keine Datenbank. Er spricht nur mit dem eigenen Rechner und nutzt deshalb nicht den gehärteten HTTP-Client, der lokale Adressen ablehnt.
+- **Ende.** Auf `SIGTERM`, das `docker stop` schickt, oder Strg+C schließt der Server sofort seinen Port, sodass eine neue Verbindung abgewiesen wird, statt zu hängen, und beendet die Ströme der Live-Updates, wie ein Strom endet, der alles gesagt hat (`events::Events::stop`); der Browser öffnet seinen selbst wieder, sobald ein Server antwortet. Anfragen, die schon laufen, haben `serve::FINISH_TIME`, um fertig zu werden. Danach endet der Prozess mit Code 0, auch wenn noch eine läuft, auch auf einem eigenen Thread wie das Nachschlagen eines Namens, und damit vor den zehn Sekunden, nach denen Docker ihn tötet (`server/src/serve.rs`).
 - **Die Compose-Datei** (`deploy/compose.yaml`) startet rueder und PostgreSQL 16. Die Datenbank ist nur für den rueder-Container erreichbar, rueder selbst nur auf `127.0.0.1:3000` für den Reverse-Proxy des Betreibers. Alle Einstellungen stehen in `deploy/.env`; die Vorlage `.env.example` nennt sie. Zwei Volumes: die Datenbank und der Bild-Cache.
 - **Der Reverse-Proxy** gehört nicht zur Compose-Datei, weil meist schon einer läuft. Die Anleitung zeigt Caddy und nginx, samt `CLIENT_IP_HEADER` und ohne Pufferung für die Live-Updates.
 - **Geprüft** wird das mit `deploy/smoke-test.sh`, lokal und im CI-Job `image`.
