@@ -33,7 +33,7 @@ Fachliche Entscheidungen trifft Fiona. Die [Detailfragen](plan.md#detailfragen) 
 | 2 Backend | Fertig |
 | 3 Frontend | Fertig |
 | 4 Umstieg | Der neue rueder läuft in der Produktion, mit neuen Konten und Feeds; der alte Code ist entfernt. Offen: 4.5 (Import in der Produktion), 4.6 (Lesestand und Labels aus dem Browser) |
-| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz) |
+| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.64 bis 5.66 und 5.68 bis 5.71 (Befunde des Architektur-Reviews vom 2026-12-18) |
 | RSSifier | Fertig: R1 (Programm, Tokens, JSON-LD und Microformats), R2 (Rezepte, Heuristik, `robots.txt`, gesperrte Hosts, Fuzzing), R3 (Einbindung in rueder), R4 (OPML und Umzug, Container und CI) |
 
 Was es gibt:
@@ -408,6 +408,14 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.61 Nachfragen.** Fund R4 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **5.62 Handy.** Funde R5 bis R7, R16, R18 und R19 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **5.63 Feinschliff.** Funde R8 bis R11, R13 und R15 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
+- [ ] **5.64 Sauberes Ende auf `SIGTERM`.** Siehe [Betrieb](architecture.md#betrieb).
+- [ ] **5.65 Ein Lauf je Aufgabe.** Eine Panic kostet eine stündliche Aufgabe nur den einen Lauf.
+- [ ] **5.66 Gestreute Rückkehr nach einem Neustart.** Siehe [Live-Updates](architecture.md#live-updates) und [Frontend](architecture.md#frontend).
+- [x] **5.67 Regel für alte Seite und neuen Server.** Siehe [API](architecture.md#api).
+- [ ] **5.68 Auslieferung: komprimiert, mit `Cache-Control`, 404 unter `/_app/`.** Siehe [Betrieb](architecture.md#betrieb).
+- [ ] **5.69 Health ohne Zählung.** Siehe [Restrisiken](architecture.md#restrisiken).
+- [ ] **5.70 Jede Farbe für Labels.** Siehe [Frontend](architecture.md#frontend).
+- [ ] **5.71 Erlaubte Tags und Stil des Artikeltexts in einem Test.** Siehe [Bereinigung](architecture.md#bereinigung) und [Frontend](architecture.md#frontend).
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).
 
 ### RSSifier
@@ -423,6 +431,7 @@ Ergebnis: Leser fügen in rueder auch Webseiten ohne Feed hinzu (A25), über RSS
 
 Was beim Bauen selbst entschieden wurde und noch ihr Wort braucht:
 
+- **Regel für die API (5.67):** Was eine ausgelieferte Seite oder App gelesen hat, bleibt; nur was nie eine las, kann weg. Das Architektur-Review hatte „frühestens eine Fassung später“ vorgeschlagen, aber eine offene Seite kann mehrere Deploys alt sein und eine installierte App Monate. Soll doch einmal etwas weg, braucht es eine Frist oder eine Seite, die sich selbst neu lädt.
 - **Feinschliff (5.63):** Jede Ansicht hat den längeren ihrer zwei Namen („Listenansicht“, „Erweiterte Ansicht“), auch in den Einstellungen, weil er am Knopf der Leiste und in der Liste der Tasten für sich stehen muss; die Reihenfolge ist die der Leiste und der Tasten 1 bis 4. Der Filter heißt „Auch gelesene“ (englisch „Read and unread“). Die Sortierung zeigt der Knopf am Handy nicht, dort steht sie im Menü. Eine Zeile der Liste in einer anderen Schrift als der der Seite beginnt an ihrer eigenen Seite: ein englischer Titel in der arabischen Seite also links. Arabisch läuft im Rundgang in einem Projekt, am hellen Desktop. Die Sortierung der Listen liegt beim Konto (A5, von Fiona am 2026-12-18 bestätigt); dass ein offener Tab seine eigene behält wie die Ansicht und dass „Nur ungelesene“ im Browser bleibt, ist nicht abgesprochen.
 - **Handy (5.62):** Die Domain bleibt neben dem Titel des Artikels (5.47) und rutscht nur als Ganzes in die nächste Zeile. Das Datum steht am Handy kurz, wie in der Liste, mit dem Abstand zu jetzt dahinter; ganz steht es in den Infos zum Artikel. „Verschieben …“ im Menü eines Feeds oder Ordners legt ihn ans Ende des gewählten Ordners oder der obersten Ebene; es steht auch am Rechner im Menü, neben dem Ziehen. Ob das Ziehen mit langem Druck an einem echten Handy geht, ist nicht geprüft (Fiona am 2026-12-18: ungeprüft trotzdem bauen). Das Menü „…“ einer Zeile der Seitenleiste ist auf einem Touchscreen immer zu sehen, auch bei Labels.
 - **Nachfragen (5.61):** Ein Label zu löschen fragt in einem Fenster nach wie das Abbestellen, ein App-Passwort zu widerrufen in seiner Zeile, weil die Liste schon in einem Fenster steht. Eine Filterregel zu löschen fragt nicht nach: Sie ist eine Zeile und schnell wieder geschrieben. „Alle als gelesen markieren“ bleibt ohne Nachfrage; am Handy öffnet der Haken ohnehin erst ein Menü, das sagt, was er tut.
@@ -457,7 +466,7 @@ Von Fiona notiert, noch keinem Schritt zugeordnet:
 
 - **Mehrere Prozesse (horizontal).** Von Fiona am 2026-11-15 zurückgestellt: Erst trägt eine Maschine 100.000 Konten (5.30 bis 5.36). Laufen später mehrere Prozesse desselben Programms hinter einem Load Balancer, braucht es:
   1. Ereignisse zwischen den Prozessen über `LISTEN/NOTIFY` von PostgreSQL, aufbauend auf 5.31; hinüber geht nur die Nummer von Konto oder Feed, weil eine Nachricht höchstens 8 KB hat.
-  2. Die Login-Grenzen, die Zeremonien der Passkeys, die Aufgaben des Captchas und die Drossel der Registrierung gemeinsam in PostgreSQL; im Speicher jedes Prozesses vervielfachten sie die erlaubten Versuche.
+  2. Die Login-Grenzen, die Zeremonien der Passkeys, die Aufgaben des Captchas, die Drossel der Registrierung und die Limits aus `rate.rs`, darunter das Tagesbudget der Mails, gemeinsam in PostgreSQL; im Speicher jedes Prozesses vervielfachten sie, was erlaubt ist.
   3. Die stündlichen Aufgaben (Aufbewahrung, Aufräumen) nur in einem Prozess, über eine Sperre in PostgreSQL (Advisory Lock).
   4. Einen Prozess nur für den Abruf und `FETCH=off` auf den übrigen; die Feeds teilt `FOR UPDATE SKIP LOCKED` schon heute.
   5. Einen gemeinsamen Cache der Bilder oder ein CDN, mit demselben `IMAGE_PROXY_KEY` auf allen.
