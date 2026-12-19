@@ -40,7 +40,7 @@
         "operationId": "stream",
         "responses": {
           "200": {
-            "description": "The events, as `text/event-stream`, until the session ends.",
+            "description": "The events, as `text/event-stream`, until the session ends or the server stops.",
             "content": {
               "text/event-stream": {}
             }

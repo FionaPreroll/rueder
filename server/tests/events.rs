@@ -727,6 +727,25 @@ async fn logging_out_ends_the_connections_of_that_session(db: PgPool) {
 }
 
 #[sqlx::test]
+async fn when_the_server_stops_every_connection_ends_cleanly(db: PgPool) {
+    let ada = common::account(&db, "ada").await;
+    let grace = common::account(&db, "grace").await;
+    let state = AppState::new(db.clone());
+    let mut ada_tab = listening(&state, &common::session(&db, ada).await).await;
+    let mut grace_tab = listening(&state, &common::session(&db, grace).await).await;
+
+    state.events.stop();
+    // Over as a stream that has said all, not with an error: the browser
+    // opens it again by itself, and the server is not held up by it.
+    assert!(ada_tab.has_ended().await);
+    assert!(grace_tab.has_ended().await);
+    assert_eq!(state.events.all_streams(), 0);
+    // One that comes in while the server stops is greeted and ends.
+    let mut late = listening(&state, &common::session(&db, ada).await).await;
+    assert!(late.has_ended().await);
+}
+
+#[sqlx::test]
 async fn a_session_that_ends_outside_a_request_closes_its_connections(db: PgPool) {
     let ada = common::account(&db, "ada").await;
     let state = AppState {

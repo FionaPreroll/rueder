@@ -11,6 +11,9 @@
 //!   its own, which all its connections listen on. An event goes into the
 //!   channels of the accounts it names, so it costs as much as it has
 //!   readers, however many connections other accounts hold.
+//! - **When the server stops.** [`Events::stop`] ends every connection
+//!   cleanly, so that the server is not held up by them and the browser opens
+//!   its connection again by itself once a server answers.
 //! - **After a break.** Every connection begins with `hello`. A browser that
 //!   comes back after a break loads what it shows anew; the server keeps
 //!   nothing for it. Each connection tells its browser its own time to wait
@@ -41,7 +44,10 @@ use futures_util::{Stream, StreamExt, stream};
 use serde::Serialize;
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use tokio::{sync::broadcast, time::Instant};
+use tokio::{
+    sync::{broadcast, watch},
+    time::Instant,
+};
 use ts_rs::TS;
 use utoipa::ToSchema;
 
@@ -186,6 +192,8 @@ struct Inner {
     accounts: Mutex<HashMap<i32, Listening>>,
     /// See [`SESSION_CHECK`].
     session_check: Duration,
+    /// Whether the server stops (see [`Events::stop`]).
+    stopping: watch::Sender<bool>,
 }
 
 /// Takes events and hands them to the connections. Cheap to clone; all clones
@@ -231,6 +239,7 @@ impl Events {
             inner: Arc::new(Inner {
                 accounts: Mutex::new(HashMap::new()),
                 session_check,
+                stopping: watch::Sender::new(false),
             }),
         }
     }
@@ -240,6 +249,14 @@ impl Events {
             .accounts
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Ends every connection, those open now and those opened from now on
+    /// right after their `hello`, as the server stops. They end as a stream
+    /// does that is over, without an error, and the browser opens them again
+    /// by itself.
+    pub fn stop(&self) {
+        self.inner.stopping.send_replace(true);
     }
 
     /// Tells the accounts' open connections about a change. An account
@@ -318,6 +335,8 @@ struct Serving {
     receiver: broadcast::Receiver<Arc<ServerEvent>>,
     /// When it sees next whether its session still holds.
     check: Instant,
+    /// Whether the server stops.
+    stopping: watch::Receiver<bool>,
     _closing: Closing,
 }
 
@@ -325,7 +344,10 @@ impl Serving {
     /// The next event for the browser, or `None` when the connection is over.
     async fn next(&mut self) -> Option<SseEvent> {
         loop {
-            let received = tokio::time::timeout_at(self.check, self.receiver.recv()).await;
+            let received = tokio::select! {
+                _ = self.stopping.wait_for(|stopping| *stopping) => return None,
+                received = tokio::time::timeout_at(self.check, self.receiver.recv()) => received,
+            };
             let event = match received {
                 // Time to see whether the session still holds.
                 Err(_) => {
@@ -375,7 +397,7 @@ impl Serving {
     tag = "Live updates",
     security(("session" = [])),
     responses(
-        (status = OK, description = "The events, as `text/event-stream`, until the session ends.", content_type = "text/event-stream"),
+        (status = OK, description = "The events, as `text/event-stream`, until the session ends or the server stops.", content_type = "text/event-stream"),
         crate::openapi::NeedsSession,
         (status = TOO_MANY_REQUESTS, description = "Too many open streams for this account."),
     ),
@@ -399,6 +421,7 @@ pub async fn stream(
         token: sessions::token(&headers).unwrap_or_default().to_owned(),
         receiver,
         check: Instant::now() + state.events.inner.session_check,
+        stopping: state.events.inner.stopping.subscribe(),
         _closing: closing,
     };
     let hello = stream::once(async { Ok::<_, Infallible>(ServerEvent::Hello {}.sse()) });

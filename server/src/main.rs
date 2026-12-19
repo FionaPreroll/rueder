@@ -384,8 +384,17 @@ enum BenchCommand {
     },
 }
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
+fn main() -> anyhow::Result<()> {
+    let runtime = tokio::runtime::Runtime::new()?;
+    let done = runtime.block_on(run());
+    // What still runs on a thread of its own, such as looking up a name, is
+    // not waited for: `serve` has given the requests their time, and the
+    // process ends now rather than when Docker kills it.
+    runtime.shutdown_background();
+    done
+}
+
+async fn run() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
     // The warnings and errors of the log are kept for the status page, too.
     let problems = Arc::new(Problems::default());
@@ -1190,10 +1199,25 @@ async fn serve(db: PgPool, problems: Arc<Problems>, sizes: Sizes) -> anyhow::Res
         tracing::info!("metrics for Prometheus under /metrics (METRICS_TOKEN)");
         state.metrics = Some(Arc::new(metrics));
     }
+    let events = state.events.clone();
     let app = router(state, &settings.static_dir);
     let listener = TcpListener::bind(&settings.listen_addr).await?;
     tracing::info!("listening on http://{}", settings.listen_addr);
-    rueder::serve::serve(listener, app, rueder::serve::HEAD_TIME, shutdown()).await;
+    // Told to stop, the streams of events end too: they would hold the
+    // server up for as long as the browser keeps them open.
+    let stop = async move {
+        shutdown().await;
+        tracing::info!("stopping");
+        events.stop();
+    };
+    rueder::serve::serve(
+        listener,
+        app,
+        rueder::serve::HEAD_TIME,
+        rueder::serve::FINISH_TIME,
+        stop,
+    )
+    .await;
     Ok(())
 }
 
