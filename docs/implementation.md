@@ -412,7 +412,7 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [ ] **5.65 Ein Lauf je Aufgabe.** Eine Panic kostet eine stündliche Aufgabe nur den einen Lauf.
 - [ ] **5.66 Gestreute Rückkehr nach einem Neustart.** Siehe [Live-Updates](architecture.md#live-updates) und [Frontend](architecture.md#frontend).
 - [x] **5.67 Regel für alte Seite und neuen Server.** Siehe [API](architecture.md#api).
-- [ ] **5.68 Auslieferung: komprimiert, mit `Cache-Control`, 404 unter `/_app/`.** Siehe [Betrieb](architecture.md#betrieb).
+- [x] **5.68 Auslieferung: vorkomprimiert, mit `Cache-Control`, 404 unter `/_app/`.** Siehe [Betrieb](architecture.md#betrieb).
 - [x] **5.69 Health ohne Zählung.** `GET /api/health` fragt die Datenbank, aber nichts über ihre Daten. Siehe [Betrieb](architecture.md#betrieb).
 - [ ] **5.70 Jede Farbe für Labels.** Siehe [Frontend](architecture.md#frontend).
 - [ ] **5.71 Erlaubte Tags und Stil des Artikeltexts in einem Test.** Siehe [Bereinigung](architecture.md#bereinigung) und [Frontend](architecture.md#frontend).
