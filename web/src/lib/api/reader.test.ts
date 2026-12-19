@@ -2,6 +2,7 @@
 // what it sends, and that a change shows at once and is taken back when the server
 // refuses it.
 
+import { readFileSync } from 'node:fs';
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TreeNode } from '#lib/model.ts';
@@ -2081,6 +2082,14 @@ describe('live updates', () => {
 		}
 	});
 
+	it('is told by the server to come back soon enough that a second try is before it gives up', () => {
+		// The browser opens it again after the server's time: twice that is still before the notice.
+		const source = readFileSync('../server/src/events.rs', 'utf8');
+		const longest = /RETRY_LONGEST: Duration = Duration::from_secs\((\d+)\)/.exec(source);
+		expect(longest, 'RETRY_LONGEST in server/src/events.rs').not.toBeNull();
+		expect(2 * Number(longest?.[1]) * 1000).toBeLessThanOrEqual(UNREACHABLE_AFTER);
+	});
+
 	it('spreads each wait around its step, so that tabs do not all come back at once', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		try {
@@ -2123,7 +2132,14 @@ describe('live updates', () => {
 			register: async () => registration
 		}) as unknown as ServiceWorkerContainer;
 		let now = 0;
-		const stop = await registerServiceWorker(container, vi.fn(), document, () => now);
+		// Drawn at once, so that the look follows the connection.
+		const stop = await registerServiceWorker(
+			container,
+			vi.fn(),
+			document,
+			() => now,
+			() => 0
+		);
 		try {
 			const reader = new ServerReader({ name: 'fiona', admin: true }, session, undefined, steady);
 			reader.start();

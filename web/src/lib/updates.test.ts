@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	AFTER_BREAK_AT_MOST,
+	AFTER_BREAK_WITHIN,
 	connectionBack,
 	registerServiceWorker,
 	update
@@ -88,32 +89,40 @@ describe('registerServiceWorker', () => {
 		expect(registration.update).toHaveBeenCalledTimes(2);
 	});
 
-	it('looks when the connection is back after a break, at most once a while', async () => {
+	it('looks at a moment drawn after the connection is back, and not soon after the last look', async () => {
 		vi.useFakeTimers();
 		// Before a worker is registered, there is nothing to look with.
 		connectionBack();
 		let now = 0;
+		const draws = [0.5, 0];
 		const { registration, container } = browser(true);
-		const stop = await registerServiceWorker(container, vi.fn(), document, () => now);
-		// Too soon after the last look: once the while is over, and once only.
-		now = 10_000;
+		const stop = await registerServiceWorker(
+			container,
+			vi.fn(),
+			document,
+			() => now,
+			() => draws.shift() ?? 0
+		);
+		// Long after the last look: at the moment drawn, once for two breaks.
+		now = 10 * AFTER_BREAK_AT_MOST;
 		connectionBack();
 		connectionBack();
-		await vi.advanceTimersByTimeAsync(AFTER_BREAK_AT_MOST - 10_000 - 1);
+		await vi.advanceTimersByTimeAsync(AFTER_BREAK_WITHIN / 2 - 1);
 		expect(registration.update).not.toHaveBeenCalled();
-		now = AFTER_BREAK_AT_MOST;
+		now += AFTER_BREAK_WITHIN / 2;
 		await vi.advanceTimersByTimeAsync(1);
 		expect(registration.update).toHaveBeenCalledTimes(1);
-		// Long enough after it: at once.
-		now = 3 * AFTER_BREAK_AT_MOST;
+		// Drawn at once, but right after a look: once that is far enough behind.
 		connectionBack();
+		await vi.advanceTimersByTimeAsync(AFTER_BREAK_AT_MOST - 1);
+		expect(registration.update).toHaveBeenCalledTimes(1);
+		await vi.advanceTimersByTimeAsync(1);
 		expect(registration.update).toHaveBeenCalledTimes(2);
 		// A break while a look waits, then stopped: nothing more.
-		now += 1_000;
 		connectionBack();
 		stop();
 		connectionBack();
-		await vi.advanceTimersByTimeAsync(AFTER_BREAK_AT_MOST);
+		await vi.advanceTimersByTimeAsync(AFTER_BREAK_WITHIN);
 		expect(registration.update).toHaveBeenCalledTimes(2);
 	});
 

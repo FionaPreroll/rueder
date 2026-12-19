@@ -71,9 +71,11 @@ const KEEP_ALIVE: Duration = Duration::from_secs(20);
 /// [`RETRY_LONGEST`], so that after a restart the tabs do not all come back,
 /// and load what they show anew, in the same moment.
 pub const RETRY_SHORTEST: Duration = Duration::from_secs(1);
-/// The longest time a browser is told to wait, see [`RETRY_SHORTEST`]. Below
-/// the time after which the page says the server does not answer.
-pub const RETRY_LONGEST: Duration = Duration::from_secs(8);
+/// The longest time a browser is told to wait, see [`RETRY_SHORTEST`]. At most
+/// half the time after which the page says the server does not answer, so that
+/// a second try still comes before it, and a tab whose session ended elsewhere
+/// learns of it soon, as it does when it opens the connection again.
+pub const RETRY_LONGEST: Duration = Duration::from_secs(4);
 /// The header a tab names itself in, so it can tell its own changes from those
 /// of other tabs when they come back as events.
 const TAB: &str = "x-rueder-tab";

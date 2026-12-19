@@ -10,10 +10,12 @@ const HOUR = 60 * 60 * 1000;
 /** Coming back into view looks again only if the last look is this long ago. */
 const AGAIN_AFTER = 5 * 60 * 1000;
 /**
- * After a break of the connection it looks at most this often, a little later
- * if the last look is too recent, so that a connection that keeps breaking
- * does not keep asking.
+ * After a break of the connection it looks at a moment drawn from this long:
+ * a new version is the whole build for each tab, and a restart brings all tabs
+ * back at about the same time.
  */
+export const AFTER_BREAK_WITHIN = 5 * 60 * 1000;
+/** Nor does it look sooner than this after the last look, so that a connection that keeps breaking does not keep asking. */
 export const AFTER_BREAK_AT_MOST = 60 * 1000;
 
 /** What the page knows of a new version. */
@@ -38,7 +40,8 @@ export async function registerServiceWorker(
 	container: ServiceWorkerContainer | undefined = navigator.serviceWorker,
 	reload: () => void = () => location.reload(),
 	page: Document = document,
-	now: () => number = Date.now
+	now: () => number = Date.now,
+	random: () => number = Math.random
 ): Promise<() => void> {
 	if (!container) return () => {};
 	let registration: ServiceWorkerRegistration;
@@ -80,8 +83,7 @@ export async function registerServiceWorker(
 	let later: ReturnType<typeof setTimeout> | undefined;
 	const back = () => {
 		if (later !== undefined) return;
-		const wait = looked + AFTER_BREAK_AT_MOST - now();
-		if (wait <= 0) return look();
+		const wait = Math.max(random() * AFTER_BREAK_WITHIN, looked + AFTER_BREAK_AT_MOST - now());
 		later = setTimeout(() => {
 			later = undefined;
 			look();
