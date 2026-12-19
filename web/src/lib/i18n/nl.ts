@@ -827,6 +827,8 @@ const nl: Messages = {
 		rename: 'Naam wijzigen',
 		color: 'Kleur',
 		colors: ['Rood', 'Oranje', 'Geel', 'Groen', 'Turquoise', 'Blauw', 'Paars', 'Grijs'],
+		otherColor: 'Andere kleur …',
+		colorOf: (title) => `Kleur van het label ‘${title}’`,
 		remove: 'Label verwijderen',
 		toRemove: 'Label verwijderen …',
 		removeTitle: 'Label verwijderen?',

@@ -815,6 +815,8 @@ const tr: Messages = {
 		rename: 'Yeniden adlandır',
 		color: 'Renk',
 		colors: ['Kırmızı', 'Turuncu', 'Sarı', 'Yeşil', 'Turkuaz', 'Mavi', 'Mor', 'Gri'],
+		otherColor: 'Başka bir renk …',
+		colorOf: (title) => `“${title}” etiketinin rengi`,
 		remove: 'Etiketi sil',
 		toRemove: 'Etiketi sil …',
 		removeTitle: 'Etiket silinsin mi?',

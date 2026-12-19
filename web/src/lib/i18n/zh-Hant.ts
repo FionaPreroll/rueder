@@ -784,6 +784,8 @@ const zhHant: Messages = {
 		rename: '重新命名',
 		color: '顏色',
 		colors: ['紅色', '橙色', '黃色', '綠色', '青色', '藍色', '紫色', '灰色'],
+		otherColor: '其他顏色…',
+		colorOf: (title) => `標籤「${title}」的顏色`,
 		remove: '刪除標籤',
 		toRemove: '刪除標籤⋯',
 		removeTitle: '要刪除標籤嗎？',

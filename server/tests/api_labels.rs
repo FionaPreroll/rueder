@@ -70,9 +70,10 @@ async fn labels_have_a_name_a_color_and_an_order(db: PgPool) {
     let (_, work) = add(&state, &cookie, "Work", "#000000").await;
     let (_, fun) = add(&state, &cookie, "Fun", "#ffffff").await;
     let (_, labels) = get(&state, "/api/labels", &cookie).await;
+    // Any color, kept in small letters, so that one color has one spelling.
     assert_eq!(
         labels[0],
-        json!({ "id": later, "title": "Later", "color": "#1a2B3c", "position": 1.0, "articles": 0 })
+        json!({ "id": later, "title": "Later", "color": "#1a2b3c", "position": 1.0, "articles": 0 })
     );
     assert_eq!(titles(&state, &cookie).await, ["Later", "Work", "Fun"]);
 
@@ -117,7 +118,7 @@ async fn labels_have_a_name_a_color_and_an_order(db: PgPool) {
             Method::PATCH,
             &path,
             &cookie,
-            json!({ "color": "#abcdef" })
+            json!({ "color": "#D0F806" })
         )
         .await,
         StatusCode::NO_CONTENT
@@ -125,7 +126,7 @@ async fn labels_have_a_name_a_color_and_an_order(db: PgPool) {
     let (_, labels) = get(&state, "/api/labels", &cookie).await;
     assert_eq!(
         (&labels[1]["title"], &labels[1]["color"]),
-        (&json!("Job"), &json!("#abcdef"))
+        (&json!("Job"), &json!("#d0f806"))
     );
     for bad in [
         json!({}),

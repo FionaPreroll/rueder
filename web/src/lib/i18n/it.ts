@@ -831,6 +831,8 @@ const it: Messages = {
 		rename: 'Rinomina',
 		color: 'Colore',
 		colors: ['Rosso', 'Arancione', 'Giallo', 'Verde', 'Turchese', 'Blu', 'Viola', 'Grigio'],
+		otherColor: 'Altro colore …',
+		colorOf: (title) => `Colore dell’etichetta “${title}”`,
 		remove: 'Elimina l’etichetta',
 		toRemove: 'Elimina l’etichetta …',
 		removeTitle: 'Eliminare l’etichetta?',

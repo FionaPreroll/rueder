@@ -840,6 +840,8 @@ const ru: Messages = {
 			'Фиолетовый',
 			'Серый'
 		],
+		otherColor: 'Другой цвет …',
+		colorOf: (title) => `Цвет метки «${title}»`,
 		remove: 'Удалить метку',
 		toRemove: 'Удалить метку…',
 		removeTitle: 'Удалить метку?',

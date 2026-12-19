@@ -6,7 +6,7 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { labelColors, labelPaint } from '#lib/model.ts';
+import { labelColors, labelShade } from '#lib/model.ts';
 import { accents } from '#lib/settings.svelte.ts';
 
 // From the root of web/, where Vitest runs; Vite would hand a CSS import over empty.
@@ -77,8 +77,22 @@ function colors(theme: 'light' | 'dark', accent: (typeof accents)[number]) {
 }
 
 const grounds = ['paper', 'panel', 'hover', 'chosen'];
-/** The variables that paint labels, by the classes the components use for them. */
-const labelPaints = labelColors.map((color) => labelPaint(color).replace('bg-', ''));
+
+/**
+ * Colors a label may have: those the page offers, the hard ones (white, black, pale
+ * yellow, the bright green of the old rueder, also in capitals) and a grid through
+ * all of them, in steps of 0x33 per part.
+ */
+const steps = ['00', '33', '66', '99', 'cc', 'ff'];
+const labelCases = [
+	...labelColors,
+	'#ffffff',
+	'#000000',
+	'#ffffcc',
+	'#d0f806',
+	'#D0F806',
+	...steps.flatMap((r) => steps.flatMap((g) => steps.map((b) => `#${r}${g}${b}`)))
+];
 
 describe.each(['light', 'dark'] as const)('the %s theme', (theme) => {
 	describe.each(accents)('with the accent %s', (accent) => {
@@ -113,10 +127,12 @@ describe.each(['light', 'dark'] as const)('the %s theme', (theme) => {
 			expect(at('link', 'paper'), 'the ring of the focus').toBeGreaterThanOrEqual(3);
 		});
 
-		it('shows the dot of a label in each of its colors (3:1)', () => {
-			for (const paint of labelPaints)
+		it('shows the dot of a label in any color (3:1)', () => {
+			for (const label of labelCases) {
+				const dot = hex(labelShade(label, theme));
 				for (const ground of grounds)
-					expect(at(paint, ground), `${paint} on ${ground}`).toBeGreaterThanOrEqual(3);
+					expect(contrast(dot, color(ground)), `${label} on ${ground}`).toBeGreaterThanOrEqual(3);
+			}
 		});
 	});
 });
@@ -143,9 +159,32 @@ it('uses only colors that layout.css names in the classes of the components', ()
 	expect(wrong).toEqual([]);
 });
 
-it('paints every color of a label with a shade of its own', () => {
-	expect(new Set(labelPaints).size).toBe(labelColors.length);
-	for (const paint of labelPaints) expect(light[paint], paint).toBeDefined();
+describe('the shade of a label', () => {
+	it('is the color that is stored where that stands out', () => {
+		expect(labelShade('#1a73e8', 'light')).toBe('#1a73e8');
+		expect(labelShade('#ffffcc', 'dark')).toBe('#ffffcc');
+		expect(labelShade('#000000', 'light')).toBe('#000000');
+	});
+
+	it('is the same for capitals and small letters', () => {
+		for (const theme of ['light', 'dark'] as const)
+			expect(labelShade('#D0F806', theme)).toBe(labelShade('#d0f806', theme));
+	});
+
+	it('keeps the hue: darker on light, lighter on dark', () => {
+		const [r, g, b] = hex(labelShade('#d0f806', 'light'));
+		expect(g).toBeGreaterThan(r);
+		expect(r).toBeGreaterThan(b);
+		expect(luminance([r, g, b])).toBeLessThan(luminance(hex('#d0f806')));
+		const dark = hex(labelShade('#000080', 'dark'));
+		expect(dark[2]).toBeGreaterThan(dark[0]);
+		expect(luminance(dark)).toBeGreaterThan(luminance(hex('#000080')));
+	});
+
+	it('is gray for what is no color', () => {
+		const [r, g, b] = hex(labelShade('red', 'light'));
+		expect(r === g && g === b).toBe(true);
+	});
 });
 
 // The variables are measured at full strength, so what dims a text or a picture

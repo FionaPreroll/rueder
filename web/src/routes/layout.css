@@ -29,8 +29,8 @@
    text-soft, border-line …) and no fixed grays, so the themes below only repaint
    the variables. What they must keep is tested in colors.test.ts: text 4.5:1 on
    paper, panel, hover and chosen, ink and soft 7:1 on paper and panel, the frames
-   of fields, the star, the accent as a line and the dots of labels 3:1
-   (docs/design_review.md). */
+   of fields, the star and the accent as a line 3:1, and so are the dots of labels,
+   whose shade `labelShade` in model.ts works out (docs/design_review.md). */
 @theme {
 	--font-sans:
 		'Roboto Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -61,15 +61,6 @@
 	--color-removed: #fbdcdc;
 	/* The words of a search, marked in a title. */
 	--color-mark: #fde68a;
-	/* The dots of labels, by the color a label was given (`labelPaint` in model.ts). */
-	--color-label-red: #d93025;
-	--color-label-orange: #d35400;
-	--color-label-yellow: #a37a00;
-	--color-label-green: #1e8e3e;
-	--color-label-cyan: #0891a5;
-	--color-label-blue: #1a73e8;
-	--color-label-purple: #9334e6;
-	--color-label-gray: #5f6368;
 }
 
 :root {
@@ -100,14 +91,6 @@
 	--color-added: #17402a;
 	--color-removed: #55232a;
 	--color-mark: #5c4813;
-	--color-label-red: #f28b82;
-	--color-label-orange: #fbab6e;
-	--color-label-yellow: #fdd663;
-	--color-label-green: #81c995;
-	--color-label-cyan: #78d9ec;
-	--color-label-blue: #8ab4f8;
-	--color-label-purple: #c58af9;
-	--color-label-gray: #9aa0a6;
 }
 
 /* Accent colors: the Subscribe button, the cursor in the list, what is switched on.
@@ -297,6 +280,11 @@
 
 	.menu-item {
 		@apply flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-start text-sm text-ink hover:bg-hover;
+	}
+
+	/* The button for a label's color of the reader's own: all hues in a circle. */
+	.any-color {
+		background: conic-gradient(#e53935, #fdd835, #43a047, #00acc1, #1e88e5, #8e24aa, #e53935);
 	}
 
 	/* A row that scrolls sideways says at each edge whether more of it follows: a

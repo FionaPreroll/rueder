@@ -834,6 +834,8 @@ const fr: Messages = {
 		rename: 'Renommer',
 		color: 'Couleur',
 		colors: ['Rouge', 'Orange', 'Jaune', 'Vert', 'Turquoise', 'Bleu', 'Violet', 'Gris'],
+		otherColor: 'Autre couleur …',
+		colorOf: (title) => `Couleur du libellé « ${title} »`,
 		remove: 'Supprimer le libellé',
 		toRemove: 'Supprimer le libellé …',
 		removeTitle: 'Supprimer le libellé ?',
