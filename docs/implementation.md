@@ -410,7 +410,7 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.63 Feinschliff.** Funde R8 bis R11, R13 und R15 des [dritten Reviews des Designs](design_review.md#drittes-review-abgleich-mit-docs).
 - [x] **5.64 Sauberes Ende auf `SIGTERM`.** Siehe [Betrieb](architecture.md#betrieb).
 - [x] **5.65 Ein Lauf je Aufgabe.** Eine Panic kostet eine Aufgabe, die regelmäßig läuft, nur den einen Lauf (`periodically` in `server/src/main.rs`).
-- [ ] **5.66 Gestreute Rückkehr nach einem Neustart.** Siehe [Live-Updates](architecture.md#live-updates) und [Frontend](architecture.md#frontend).
+- [x] **5.66 Gestreute Rückkehr nach einem Neustart.** Siehe [Live-Updates](architecture.md#live-updates) und [Frontend](architecture.md#frontend).
 - [x] **5.67 Regel für alte Seite und neuen Server.** Siehe [API](architecture.md#api).
 - [ ] **5.68 Auslieferung: komprimiert, mit `Cache-Control`, 404 unter `/_app/`.** Siehe [Betrieb](architecture.md#betrieb).
 - [ ] **5.69 Health ohne Zählung.** Siehe [Restrisiken](architecture.md#restrisiken).
@@ -598,6 +598,14 @@ Der [Soak-Test](architecture.md#soak-test) eine Stunde lang: `SOAK_SECONDS=3600 
 ### Ende auf SIGTERM vom 2026-12-18
 
 Der [Soak-Test](architecture.md#soak-test) mit 20 Sekunden Last (`cargo test --test soak -- --nocapture`, Debug-Build), 6 Konten, 24 Feeds, auf 4 virtuellen Kernen (Intel Xeon, 2,3 GHz) mit PostgreSQL 16: Mit einem offenen Strom der Live-Updates endete der Server 26 ms nach `SIGTERM` mit Code 0, der Strom ohne Fehler. Derselbe Test auf dem Stand davor scheiterte, weil der Server nach 5 Sekunden noch lief: Er wartete auf den offenen Strom.
+
+### Rückkehr nach einem Neustart vom 2026-12-19
+
+18 Tabs, jeder in einem eigenen Browser-Kontext mit eigenem Konto, in Chromium (Playwright) gegen einen Debug-Build auf 4 virtuellen Kernen (Intel Xeon, 2,1 GHz) mit PostgreSQL 16, seit 65 Sekunden offen. Der Server endet auf `SIGTERM`, ist 4,3 Sekunden weg und kommt mit einem Build anderer Version zurück; beobachtet werden 320 Sekunden (Skripte und Protokolle in den Projektdateien des Reviews, `browser/spread.cjs`).
+
+- Vorher kamen alle Ströme in derselben Zehntelsekunde zurück, Chromiums eigene Wartezeit, und jeder Tab holte im selben Augenblick die neue Version, 52 Anfragen und 916 KiB je Tab, 16,5 MB in 2,5 Sekunden.
+- Jetzt sind die Ströme nach 0,2 bis 3,4 Sekunden zurück, hinter einem Proxy, der derweil mit 502 antwortet, nach 0,1 bis 5,7 Sekunden. Die Tabs holen die neue Version über 13 bis 298 Sekunden verteilt, in keiner Sekunde mehr als zwei.
+- Wer sich in einem Tab abmeldet, sieht in einem zweiten nach 1,3 bis 4,3 Sekunden das Login (16 Runden).
 
 ### Fuzzing vom 2026-11-12
 
