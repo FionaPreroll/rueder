@@ -152,9 +152,12 @@ async fn the_server_holds_steady_under_load(db: PgPool) {
     for reader in &readers {
         reader.check_counts().await;
     }
-    for reader in &mut readers {
+    // One tab stays open, as when the server is stopped for an update.
+    let (staying, others) = readers.split_first_mut().unwrap();
+    for reader in others {
         reader.end().await;
     }
+    let open = staying.keep_open().await;
 
     let summary = stats.summary();
     println!("{summary}");
@@ -163,7 +166,7 @@ async fn the_server_holds_steady_under_load(db: PgPool) {
         let what: String = what.chars().take(90).collect();
         println!("{:>9.1} ms  {what}", time.as_secs_f64() * 1000.0);
     }
-    let log = server.stop().await;
+    let log = server.stop(open).await;
 
     let errors = stats.errors.lock().unwrap().clone();
     assert!(errors.is_empty(), "unexpected answers: {errors:#?}");
@@ -539,25 +542,31 @@ impl Server {
         }
     }
 
-    /// Stops the server as `docker stop` does and returns its log.
-    async fn stop(mut self) -> String {
+    /// Stops the server as `docker stop` does, with a stream of events
+    /// open, and returns its log. It has to end well before Docker would kill
+    /// it, without waiting for anything to be cut, and the stream has to end
+    /// as one that is over, so that the browser opens it again by itself.
+    async fn stop(mut self, mut open: reqwest::Response) -> String {
+        let started = Instant::now();
         let killed = Command::new("kill")
             .args(["-TERM", &self.pid().to_string()])
             .status()
             .unwrap();
         assert!(killed.success());
-        let mut waited = Duration::ZERO;
         let status = loop {
             if let Some(status) = self.child.try_wait().unwrap() {
                 break status;
             }
             assert!(
-                waited < Duration::from_secs(30),
-                "the server did not stop when told to"
+                started.elapsed() < rueder::serve::FINISH_TIME,
+                "the server did not stop in time"
             );
-            tokio::time::sleep(Duration::from_millis(100)).await;
-            waited += Duration::from_millis(100);
+            tokio::time::sleep(Duration::from_millis(10)).await;
         };
+        println!("stopped {:?} after SIGTERM", started.elapsed());
+        while let Some(chunk) = open.chunk().await.transpose() {
+            assert!(chunk.is_ok(), "the stream ended with {chunk:?}");
+        }
         let log = fs::read_to_string(&self.log).unwrap_or_default();
         assert!(status.success(), "the server ended with {status}: {log}");
         let _ = fs::remove_dir_all(&self.dir);
@@ -862,6 +871,28 @@ impl Reader {
                 tokio::time::sleep(Duration::from_secs(1)).await;
             }
         }));
+    }
+
+    /// The tab's stream, opened anew and greeted, which is not opened again
+    /// when it ends.
+    async fn keep_open(&mut self) -> reqwest::Response {
+        if let Some(events) = self.events.take() {
+            events.abort();
+        }
+        let mut open = self
+            .request(Method::GET, "/api/events")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(open.status(), StatusCode::OK);
+        // Read until the greeting: what comes before it, such as `retry`, may
+        // come in a piece of its own.
+        let mut read = String::new();
+        while !read.contains("hello") {
+            let chunk = open.chunk().await.unwrap().expect("a greeting");
+            read.push_str(&String::from_utf8_lossy(&chunk));
+        }
+        open
     }
 
     async fn logout(&mut self) {

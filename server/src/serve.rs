@@ -7,6 +7,13 @@
 //! until the server answers nobody. The limits for each address count only
 //! requests that were read, so they do not help here.
 //!
+//! When the server is told to stop, it takes no new connection from that
+//! moment on: the listener is closed, so a client is refused at once rather
+//! than left waiting. Requests under way get [`FINISH_TIME`] to finish; then
+//! [`serve`] returns, and what is still under way ends with the process, well
+//! before Docker, which waits ten seconds after `SIGTERM`, would kill it. Streams
+//! of events end of themselves when told to (`events::Events::stop`).
+//!
 //! It speaks HTTP/1.1, which is what a reverse proxy in front of it speaks;
 //! HTTP/2 without TLS would first have to be told apart from it, without a
 //! time limit for that.
@@ -32,13 +39,20 @@ use tower_http::timeout::TimeoutBody;
 /// pieces of its body.
 pub const HEAD_TIME: Duration = Duration::from_secs(30);
 
-/// Serves `router` on `listener` until `shutdown` is done, then lets the
-/// requests under way finish. `head_time` is [`HEAD_TIME`] but in tests. Each
-/// request knows its sender as `ConnectInfo<SocketAddr>`.
+/// How long requests under way may take to finish once the server is told
+/// to stop.
+pub const FINISH_TIME: Duration = Duration::from_secs(5);
+
+/// Serves `router` on `listener` until `shutdown` is done, then closes the
+/// listener and lets the requests under way finish for at most
+/// `finish_time`. `head_time` and `finish_time` are [`HEAD_TIME`] and
+/// [`FINISH_TIME`] but in tests. Each request knows its sender as
+/// `ConnectInfo<SocketAddr>`.
 pub async fn serve(
     listener: TcpListener,
     router: Router,
     head_time: Duration,
+    finish_time: Duration,
     shutdown: impl Future<Output = ()>,
 ) {
     let mut builder = Builder::new();
@@ -88,5 +102,11 @@ pub async fn serve(
             }
         });
     }
-    graceful.shutdown().await;
+    drop(listener);
+    if tokio::time::timeout(finish_time, graceful.shutdown())
+        .await
+        .is_err()
+    {
+        tracing::warn!("requests still under way after {finish_time:?} are not waited for");
+    }
 }
