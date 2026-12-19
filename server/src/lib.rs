@@ -89,7 +89,8 @@ use std::{path::Path, sync::Arc, time::Duration};
 
 use axum::{
     Json, Router,
-    extract::{DefaultBodyLimit, Path as UrlPath, State},
+    extract::{DefaultBodyLimit, Path as UrlPath, Request, State},
+    handler::HandlerWithoutStateExt,
     http::{HeaderName, StatusCode},
     middleware,
     response::{IntoResponse, Response},
@@ -105,6 +106,7 @@ use crate::{
     images::ImageProxy, legal::Legal, login::Limiter, monitor::Monitor, oidc::Oidc, rate::Rates,
     sessions::Session,
 };
+use tower::ServiceExt;
 use tower_http::{
     classify::SharedClassifier,
     services::{ServeDir, ServeFile},
@@ -204,8 +206,24 @@ const GREADER: &str = "/greader";
 /// ([`description`]): each is registered with `utoipa_axum::routes!` from the
 /// handler's `#[utoipa::path]`, so nothing is served that is not described.
 pub fn router(state: AppState, static_dir: &Path) -> Router {
-    // Unknown paths get index.html so client-side routes survive a reload.
-    let spa = ServeDir::new(static_dir).fallback(ServeFile::new(static_dir.join("index.html")));
+    // The build lays a `.br` and a `.gz` next to every page, script and style
+    // (`precompress` in web/vite.config.ts), which go to a browser that takes
+    // them; nothing is compressed while the server runs. Unknown paths get
+    // index.html so client-side routes survive a reload, except under
+    // `/_app/`: a script that is not there is missing, not a page.
+    let page = ServeFile::new(static_dir.join("index.html"))
+        .precompressed_br()
+        .precompressed_gzip();
+    let page_or_missing = move |request: Request| async move {
+        if request.uri().path().starts_with("/_app/") {
+            return StatusCode::NOT_FOUND.into_response();
+        }
+        page.oneshot(request).await.into_response()
+    };
+    let spa = ServeDir::new(static_dir)
+        .precompressed_br()
+        .precompressed_gzip()
+        .fallback(page_or_missing.into_service());
 
     let policies = Arc::new(Policies::for_frontend(static_dir));
     let (api_routes, _) = api_routes().split_for_parts();

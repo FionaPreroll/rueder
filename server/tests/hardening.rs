@@ -127,7 +127,7 @@ async fn every_answer_has_its_headers(db: PgPool) {
             ),
             "{path}"
         );
-        assert!(headers.get(header::CACHE_CONTROL).is_none(), "{path}");
+        assert_eq!(text(&headers, "cache-control"), "no-cache", "{path}");
     }
     let (status, headers, _) = get("/_app/app.js", None).await;
     assert_eq!(status, StatusCode::OK);
@@ -159,6 +159,122 @@ async fn every_answer_has_its_headers(db: PgPool) {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(text(&headers, "content-type"), "text/x-opml; charset=utf-8");
     assert_hardened(&headers, "an export");
+
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// A built frontend as the adapter lays it out: a `.br` and a `.gz` next to
+/// the page and its scripts, with contents that tell which one came.
+fn built_frontend(name: &str) -> std::path::PathBuf {
+    let dir = frontend(name);
+    let script = "_app/immutable/entry/start.abc123.js";
+    std::fs::create_dir_all(dir.join("_app/immutable/entry")).unwrap();
+    for (file, content) in [
+        ("index.html.br", "br page"),
+        ("index.html.gz", "gzip page"),
+        (script, "start()"),
+        (&format!("{script}.br"), "br start()"),
+        (&format!("{script}.gz"), "gzip start()"),
+        ("_app/version.json", "{\"version\":\"1\"}"),
+        ("service-worker.js", "worker()"),
+        ("manifest.webmanifest", "{}"),
+    ] {
+        std::fs::write(dir.join(file), content).unwrap();
+    }
+    dir
+}
+
+#[sqlx::test]
+async fn the_frontend_comes_compressed_when_the_browser_takes_it(db: PgPool) {
+    let dir = built_frontend("compressed");
+    let state = AppState::new(db);
+    let script = "/_app/immutable/entry/start.abc123.js";
+
+    for (path, encoding, body, kind) in [
+        ("/", "br", "br page", "text/html"),
+        ("/", "gzip", "gzip page", "text/html"),
+        ("/", "", PAGE, "text/html"),
+        // The page's own addresses, which answer index.html.
+        ("/feed/12", "br", "br page", "text/html"),
+        ("/feed/12", "gzip", "gzip page", "text/html"),
+        ("/feed/12", "", PAGE, "text/html"),
+        (script, "br", "br start()", "text/javascript"),
+        (script, "gzip", "gzip start()", "text/javascript"),
+        (script, "identity", "start()", "text/javascript"),
+    ] {
+        let what = format!("{path} with {encoding:?}");
+        let headers: Vec<_> = [("accept-encoding", encoding)]
+            .into_iter()
+            .filter(|_| !encoding.is_empty())
+            .collect();
+        let (status, headers, got) = send(&state, &dir, Method::GET, path, &headers, None).await;
+        assert_eq!((status, got.as_str()), (StatusCode::OK, body), "{what}");
+        assert_eq!(
+            headers
+                .get(header::CONTENT_ENCODING)
+                .map(|value| value.to_str().unwrap()),
+            Some(encoding).filter(|encoding| ["br", "gzip"].contains(encoding)),
+            "{what}"
+        );
+        assert_eq!(text(&headers, "vary"), "accept-encoding", "{what}");
+        assert!(text(&headers, "content-type").starts_with(kind), "{what}");
+        assert_hardened(&headers, &what);
+    }
+
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[sqlx::test]
+async fn a_browser_keeps_what_does_not_change_and_asks_about_the_rest(db: PgPool) {
+    let dir = built_frontend("cache");
+    let state = AppState::new(db);
+    let get = async |path: &str, headers: &[(&str, &str)]| {
+        send(&state, &dir, Method::GET, path, headers, None).await
+    };
+    let script = "/_app/immutable/entry/start.abc123.js";
+    let immutable = "public, max-age=31536000, immutable";
+
+    let (status, headers, _) = get(script, &[]).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(text(&headers, "cache-control"), immutable);
+    // Asked again anyway, it stays as kept.
+    let etag = text(&headers, "etag").to_owned();
+    let (status, headers, _) = get(script, &[("if-none-match", &etag)]).await;
+    assert_eq!(status, StatusCode::NOT_MODIFIED);
+    assert_eq!(text(&headers, "cache-control"), immutable);
+
+    // Whatever names no version: asked about each time.
+    for path in [
+        "/",
+        "/index.html",
+        "/feed/12",
+        "/settings/look",
+        "/service-worker.js",
+        "/manifest.webmanifest",
+        "/_app/version.json",
+    ] {
+        let (status, headers, _) = get(path, &[]).await;
+        assert_eq!(status, StatusCode::OK, "{path}");
+        assert_eq!(text(&headers, "cache-control"), "no-cache", "{path}");
+    }
+
+    // What is not there under /_app/ is missing, not the page, and the
+    // refusal is not kept: the file may come with the next version.
+    for path in [
+        "/_app/immutable/entry/start.old999.js",
+        "/_app/immutable/entry/",
+        "/_app/nope.js",
+        "/_app/",
+    ] {
+        let (status, headers, body) = get(path, &[("accept-encoding", "br")]).await;
+        assert_eq!(
+            (status, body.as_str()),
+            (StatusCode::NOT_FOUND, ""),
+            "{path}"
+        );
+        assert_eq!(text(&headers, "cache-control"), "no-cache", "{path}");
+        assert_hardened(&headers, path);
+    }
 
     std::fs::remove_dir_all(dir).unwrap();
 }
