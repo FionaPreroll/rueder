@@ -23,16 +23,6 @@ async fn get(db: PgPool, static_dir: &std::path::Path, path: &str) -> (StatusCod
 // #[sqlx::test] creates a fresh database per test and runs ./migrations on it.
 
 #[sqlx::test]
-async fn health_counts_feeds(db: PgPool) {
-    common::feed(&db, "one").await;
-    common::feed(&db, "two").await;
-    let (status, body) = get(db, "missing".as_ref(), "/api/health").await;
-    assert_eq!(status, StatusCode::OK);
-    let json: serde_json::Value = serde_json::from_str(&body).unwrap();
-    assert_eq!(json, serde_json::json!({ "status": "ok", "feeds": 2 }));
-}
-
-#[sqlx::test]
 async fn unknown_api_route_is_404(db: PgPool) {
     let (status, _) = get(db, "missing".as_ref(), "/api/nope").await;
     assert_eq!(status, StatusCode::NOT_FOUND);

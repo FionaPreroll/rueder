@@ -381,8 +381,6 @@ pub(crate) fn types(types: &mut typescript::Types) {
 struct Health {
     /// Always `ok`: the server answers and its database too.
     status: &'static str,
-    /// How many feeds the server knows.
-    feeds: i64,
 }
 
 /// Whether the server and its database answer, for a health check (also
@@ -394,13 +392,12 @@ struct Health {
     responses((status = OK, body = Health)),
 )]
 async fn health(State(state): State<AppState>) -> Result<Json<Health>, AppError> {
-    let feeds = sqlx::query_scalar!(r#"SELECT count(*) AS "n!" FROM feeds"#)
+    // Asks the database, but nothing about its data: nobody needs to know
+    // that, and it would cost more with every feed.
+    sqlx::query!("SELECT 1 AS alive")
         .fetch_one(&state.db)
         .await?;
-    Ok(Json(Health {
-        status: "ok",
-        feeds,
-    }))
+    Ok(Json(Health { status: "ok" }))
 }
 
 /// An image through the proxy, for logged-in readers only, unless the
