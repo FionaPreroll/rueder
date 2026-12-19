@@ -166,7 +166,7 @@
 							{@const current = label.color.toLowerCase()}
 							{@const offered = labelColors.some((color) => color === current)}
 							<div
-								class="grid grid-cols-[repeat(9,1.25rem)] gap-1.5 px-3 py-1.5 pointer-coarse:grid-cols-[repeat(5,2.75rem)]"
+								class="grid grid-cols-[repeat(5,1.25rem)] gap-1.5 px-3 py-1.5 pointer-coarse:grid-cols-[repeat(5,2.75rem)]"
 								role="group"
 								aria-label={m.labels.color}
 							>
