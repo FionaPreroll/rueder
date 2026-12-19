@@ -15,10 +15,6 @@ export type Health = {
 	 * Always `ok`: the server answers and its database too.
 	 */
 	status: string,
-	/**
-	 * How many feeds the server knows.
-	 */
-	feeds: number,
 };
 
 /**

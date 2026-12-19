@@ -7500,18 +7500,12 @@
         "type": "object",
         "description": "What `GET /api/health` answers.",
         "required": [
-          "status",
-          "feeds"
+          "status"
         ],
         "properties": {
           "status": {
             "type": "string",
             "description": "Always `ok`: the server answers and its database too."
-          },
-          "feeds": {
-            "type": "integer",
-            "format": "int64",
-            "description": "How many feeds the server knows."
           }
         }
       },

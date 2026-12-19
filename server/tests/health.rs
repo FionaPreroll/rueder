@@ -1,14 +1,22 @@
 //! `rueder health`, the health check of the container: it asks a running
 //! server and says whether it is well.
 
+mod common;
+
 use std::{net::SocketAddr, time::Duration};
 
+use axum::{
+    body::Body,
+    http::{Request, StatusCode},
+};
+use http_body_util::BodyExt;
 use rueder::{AppState, health, router};
 use sqlx::PgPool;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpListener,
 };
+use tower::ServiceExt;
 
 const WAIT: Duration = Duration::from_secs(5);
 
@@ -43,6 +51,17 @@ async fn a_running_server_is_well(db: PgPool) {
     tokio::spawn(async move { axum::serve(listener, app).await });
 
     health::check(address, WAIT).await.unwrap();
+}
+
+#[sqlx::test]
+async fn the_answer_says_ok_and_nothing_about_the_data(db: PgPool) {
+    common::feed(&db, "one").await;
+    let app = router(AppState::new(db), "missing".as_ref());
+    let request = Request::get("/api/health").body(Body::empty()).unwrap();
+    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let body = response.into_body().collect().await.unwrap().to_bytes();
+    assert_eq!(&body[..], br#"{"status":"ok"}"#);
 }
 
 #[sqlx::test]

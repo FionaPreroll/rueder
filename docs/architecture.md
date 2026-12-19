@@ -570,7 +570,7 @@ Was die Security-Reviews und die [Red-Team-Tests](red_team.md) fanden, ist behob
 - **Ein Konto ohne Passwort löschen** braucht nur den getippten Namen; eine gestohlene Sitzung kann es löschen, aber nichts behalten.
 - **Der Login über OpenID Connect** fragt keinen zweiten Faktor von rueder; Identitäten verknüpft nur, wer den Nachweis bringt, oder der Betreiber.
 - **Der Signier-Schlüssel der App** liegt in den Secrets von GitHub, nur für den Job `app-release` in einer Environment, die vor jedem Release Fionas Freigabe will (siehe [CI](implementation.md#ci)).
-- **Kleinigkeiten:** `GET /api/health` nennt ohne Sitzung die Zahl der Feeds. Ein Admin, dem das Recht genommen wird, behält seine Einladungen. Die offene Registrierung verrät vergebene Namen.
+- **Kleinigkeiten:** Ein Admin, dem das Recht genommen wird, behält seine Einladungen. Die offene Registrierung verrät vergebene Namen.
 
 ### Header, Herkunft und Limits
 
