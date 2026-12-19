@@ -338,7 +338,7 @@
 		list-style: decimal;
 		padding-inline-start: 1.4em;
 	}
-	.article-body :where(pre, code) {
+	.article-body :where(pre, code, samp, tt) {
 		font-family: var(--font-mono);
 		font-size: 0.9em;
 	}

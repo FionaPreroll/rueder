@@ -415,7 +415,7 @@ Ergebnis: Eine öffentliche Instanz lässt sich mit rueder betreiben, ohne dass 
 - [x] **5.68 Auslieferung: vorkomprimiert, mit `Cache-Control`, 404 unter `/_app/`.** Siehe [Betrieb](architecture.md#betrieb).
 - [x] **5.69 Health ohne Zählung.** `GET /api/health` fragt die Datenbank, aber nichts über ihre Daten. Siehe [Betrieb](architecture.md#betrieb).
 - [x] **5.70 Jede Farbe für Labels.** Jedes `#rrggbb`, die acht als schnelle Wahl, die Punkte je Thema bis 3:1 gebracht; siehe [Frontend](architecture.md#frontend).
-- [ ] **5.71 Erlaubte Tags und Stil des Artikeltexts in einem Test.** Siehe [Bereinigung](architecture.md#bereinigung) und [Frontend](architecture.md#frontend).
+- [x] **5.71 Erlaubte Tags und Stil des Artikeltexts in einem Test.** `web/src/routes/article-body.test.ts`; siehe [Bereinigung](architecture.md#bereinigung).
 - [x] **E13 Inaktive Konten (A18, E13).** Siehe [Aufbewahrung](architecture.md#aufbewahrung).
 
 ### RSSifier
