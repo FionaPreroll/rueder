@@ -1,7 +1,13 @@
 // Looking for a new version, and letting it in when the reader chooses.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { registerServiceWorker, update } from './updates.svelte.ts';
+import {
+	AFTER_BREAK_AT_MOST,
+	AFTER_BREAK_WITHIN,
+	connectionBack,
+	registerServiceWorker,
+	update
+} from './updates.svelte.ts';
 
 /** A service worker of the new version, installed and waiting. */
 class Worker extends EventTarget {
@@ -80,6 +86,43 @@ describe('registerServiceWorker', () => {
 		expect(registration.update).toHaveBeenCalledTimes(2);
 		stop();
 		await vi.advanceTimersByTimeAsync(60 * 60_000);
+		expect(registration.update).toHaveBeenCalledTimes(2);
+	});
+
+	it('looks at a moment drawn after the connection is back, and not soon after the last look', async () => {
+		vi.useFakeTimers();
+		// Before a worker is registered, there is nothing to look with.
+		connectionBack();
+		let now = 0;
+		const draws = [0.5, 0];
+		const { registration, container } = browser(true);
+		const stop = await registerServiceWorker(
+			container,
+			vi.fn(),
+			document,
+			() => now,
+			() => draws.shift() ?? 0
+		);
+		// Long after the last look: at the moment drawn, once for two breaks.
+		now = 10 * AFTER_BREAK_AT_MOST;
+		connectionBack();
+		connectionBack();
+		await vi.advanceTimersByTimeAsync(AFTER_BREAK_WITHIN / 2 - 1);
+		expect(registration.update).not.toHaveBeenCalled();
+		now += AFTER_BREAK_WITHIN / 2;
+		await vi.advanceTimersByTimeAsync(1);
+		expect(registration.update).toHaveBeenCalledTimes(1);
+		// Drawn at once, but right after a look: once that is far enough behind.
+		connectionBack();
+		await vi.advanceTimersByTimeAsync(AFTER_BREAK_AT_MOST - 1);
+		expect(registration.update).toHaveBeenCalledTimes(1);
+		await vi.advanceTimersByTimeAsync(1);
+		expect(registration.update).toHaveBeenCalledTimes(2);
+		// A break while a look waits, then stopped: nothing more.
+		connectionBack();
+		stop();
+		connectionBack();
+		await vi.advanceTimersByTimeAsync(AFTER_BREAK_WITHIN);
 		expect(registration.update).toHaveBeenCalledTimes(2);
 	});
 

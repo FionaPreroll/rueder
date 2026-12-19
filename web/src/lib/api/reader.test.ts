@@ -2,13 +2,23 @@
 // what it sends, and that a change shows at once and is taken back when the server
 // refuses it.
 
+import { readFileSync } from 'node:fs';
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TreeNode } from '#lib/model.ts';
 import { MAX_ACCOUNT_FILE, MAX_OPML, type Resumed } from '#lib/reader.ts';
 import { defaults, settings } from '#lib/settings.svelte.ts';
 import { TAB } from './client.ts';
-import { MAX_UNSENT, PAGE, ServerReader, UNREACHABLE_AFTER, toTree } from './reader.svelte.ts';
+import { AFTER_BREAK_AT_MOST, registerServiceWorker } from '#lib/updates.svelte.ts';
+import {
+	MAX_UNSENT,
+	PAGE,
+	RECONNECT_AFTER,
+	RECONNECT_SPREAD,
+	ServerReader,
+	UNREACHABLE_AFTER,
+	toTree
+} from './reader.svelte.ts';
 import { FakeServer } from './test/fake-server.ts';
 
 let server: FakeServer;
@@ -60,6 +70,9 @@ async function searched() {
 	await new Promise((resolve) => setTimeout(resolve, 350));
 	await settle();
 }
+
+/** Draws the middle every time, so that every wait is its step exactly. */
+const steady = () => 0.5;
 
 async function started() {
 	const reader = new ServerReader({ name: 'fiona', admin: true }, session);
@@ -1997,7 +2010,7 @@ describe('live updates', () => {
 	it('opens a connection the server ended anew after a while, and catches up', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		try {
-			const reader = new ServerReader({ name: 'fiona', admin: true }, session);
+			const reader = new ServerReader({ name: 'fiona', admin: true }, session, undefined, steady);
 			reader.start();
 			await vi.advanceTimersByTimeAsync(10);
 			expect(reader.connection).toEqual({ state: 'live' });
@@ -2022,7 +2035,7 @@ describe('live updates', () => {
 	it('counts what arrived while the connection was away, and leaves it out of the list', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		try {
-			const reader = new ServerReader({ name: 'fiona', admin: true }, session);
+			const reader = new ServerReader({ name: 'fiona', admin: true }, session, undefined, steady);
 			reader.start();
 			reader.show({ kind: 'feed', id: `feed-${lone}` });
 			await vi.advanceTimersByTimeAsync(10);
@@ -2041,7 +2054,7 @@ describe('live updates', () => {
 	it('waits longer each time the server ends it again, up to a minute', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		try {
-			const reader = new ServerReader({ name: 'fiona', admin: true }, session);
+			const reader = new ServerReader({ name: 'fiona', admin: true }, session, undefined, steady);
 			reader.start();
 			await vi.advanceTimersByTimeAsync(10);
 			server.silent = true;
@@ -2065,6 +2078,81 @@ describe('live updates', () => {
 			await vi.advanceTimersByTimeAsync(2_000);
 			expect(server.streams).toHaveLength(1);
 		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('is told by the server to come back soon enough that a second try is before it gives up', () => {
+		// The browser opens it again after the server's time: twice that is still before the notice.
+		const source = readFileSync('../server/src/events.rs', 'utf8');
+		const longest = /RETRY_LONGEST: Duration = Duration::from_secs\((\d+)\)/.exec(source);
+		expect(longest, 'RETRY_LONGEST in server/src/events.rs').not.toBeNull();
+		expect(2 * Number(longest?.[1]) * 1000).toBeLessThanOrEqual(UNREACHABLE_AFTER);
+	});
+
+	it('spreads each wait around its step, so that tabs do not all come back at once', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			// The least for the first break, nearly the most for the second.
+			const draws = [0, 0.99];
+			const reader = new ServerReader(
+				{ name: 'fiona', admin: true },
+				session,
+				undefined,
+				() => draws.shift() ?? 0.5
+			);
+			reader.start();
+			await vi.advanceTimersByTimeAsync(10);
+			server.silent = true;
+			const [first, second] = RECONNECT_AFTER;
+			const least = first * (1 - RECONNECT_SPREAD);
+			const most = second * (1 + RECONNECT_SPREAD * 0.98);
+			server.dropStreams();
+			await vi.advanceTimersByTimeAsync(least - 1);
+			expect(server.streams).toHaveLength(0);
+			await vi.advanceTimersByTimeAsync(1);
+			expect(server.streams).toHaveLength(1);
+			server.dropStreams();
+			await vi.advanceTimersByTimeAsync(most - 1);
+			expect(server.streams).toHaveLength(0);
+			await vi.advanceTimersByTimeAsync(1);
+			expect(server.streams).toHaveLength(1);
+			expect(draws).toEqual([]);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('looks for a new version once the connection is back after a break, not at the start', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		const update = vi.fn(async () => {});
+		const registration = Object.assign(new EventTarget(), { waiting: null, update });
+		const container = Object.assign(new EventTarget(), {
+			controller: null,
+			register: async () => registration
+		}) as unknown as ServiceWorkerContainer;
+		let now = 0;
+		// Drawn at once, so that the look follows the connection.
+		const stop = await registerServiceWorker(
+			container,
+			vi.fn(),
+			document,
+			() => now,
+			() => 0
+		);
+		try {
+			const reader = new ServerReader({ name: 'fiona', admin: true }, session, undefined, steady);
+			reader.start();
+			await vi.advanceTimersByTimeAsync(10);
+			expect(reader.connection).toEqual({ state: 'live' });
+			expect(update).not.toHaveBeenCalled();
+			now = AFTER_BREAK_AT_MOST;
+			server.dropStreams();
+			await vi.advanceTimersByTimeAsync(RECONNECT_AFTER[0] + 10);
+			expect(reader.connection).toEqual({ state: 'live' });
+			expect(update).toHaveBeenCalledOnce();
+		} finally {
+			stop();
 			vi.useRealTimers();
 		}
 	});
