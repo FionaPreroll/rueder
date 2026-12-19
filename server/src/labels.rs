@@ -42,6 +42,7 @@ pub fn routes() -> OpenApiRouter<AppState> {
 struct Label {
     id: i32,
     title: String,
+    /// As `#rrggbb`, any color.
     color: String,
     position: f64,
     /// How many articles carry it, read or not, as its list shows them: of feeds
@@ -49,11 +50,11 @@ struct Label {
     articles: i64,
 }
 
-/// A color as `#rrggbb`, which is all the interface makes.
-pub(crate) fn color(color: &str) -> Result<&str, AppError> {
+/// Any color as `#rrggbb`, kept in small letters so that one color has one spelling.
+pub(crate) fn color(color: &str) -> Result<String, AppError> {
     let digits = color.strip_prefix('#').unwrap_or_default();
     if digits.len() == 6 && digits.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        Ok(color)
+        Ok(color.to_ascii_lowercase())
     } else {
         Err(bad("a color looks like #1a2b3c"))
     }
@@ -120,7 +121,7 @@ pub(crate) struct Created {
     tag = "Labels",
     request_body = NewLabel,
     security(("session" = [])),
-    responses((status = CREATED, body = Created), crate::openapi::NeedsSession, (status = BAD_REQUEST, description = "No title, a title the account has already, a color that is not one of the list, or 100 labels already.")),
+    responses((status = CREATED, body = Created), crate::openapi::NeedsSession, (status = BAD_REQUEST, description = "No title, a title the account has already, a color that is not `#rrggbb`, or 100 labels already.")),
 )]
 pub(crate) async fn add(
     State(state): State<AppState>,
@@ -165,7 +166,7 @@ pub(crate) struct Change {
     params(("id" = i32, Path, description = "The label.")),
     request_body = Change,
     security(("session" = [])),
-    responses((status = NO_CONTENT, description = "Done."), crate::openapi::NeedsSession, (status = BAD_REQUEST, description = "A title the account has already, or a color that is not one of the list."), (status = NOT_FOUND, description = "No such label of the account.")),
+    responses((status = NO_CONTENT, description = "Done."), crate::openapi::NeedsSession, (status = BAD_REQUEST, description = "A title the account has already, or a color that is not `#rrggbb`."), (status = NOT_FOUND, description = "No such label of the account.")),
 )]
 pub(crate) async fn change(
     State(state): State<AppState>,

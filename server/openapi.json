@@ -1867,7 +1867,7 @@
             }
           },
           "400": {
-            "description": "No title, a title the account has already, a color that is not one of the list, or 100 labels already."
+            "description": "No title, a title the account has already, a color that is not `#rrggbb`, or 100 labels already."
           },
           "401": {
             "description": "No valid session: log in first."
@@ -1984,7 +1984,7 @@
             "description": "Done."
           },
           "400": {
-            "description": "A title the account has already, or a color that is not one of the list."
+            "description": "A title the account has already, or a color that is not `#rrggbb`."
           },
           "401": {
             "description": "No valid session: log in first."
@@ -7599,7 +7599,8 @@
             "type": "string"
           },
           "color": {
-            "type": "string"
+            "type": "string",
+            "description": "As `#rrggbb`, any color."
           },
           "position": {
             "type": "number",

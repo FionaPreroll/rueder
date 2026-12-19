@@ -337,13 +337,45 @@ describe('Sidebar', () => {
 		await userEvent.click(screen.getByRole('menuitemradio', { name: 'Purple' }));
 		expect(reader.labels.at(-1)?.color).toBe('#9334e6');
 
+		// Any other color, in a dialog with the browser's own field for one.
+		const actions = () =>
+			userEvent.click(screen.getByRole('button', { name: 'Actions for the label Cooking' }));
+		await actions();
+		await userEvent.click(screen.getByRole('menuitemradio', { name: 'Another color …' }));
+		let dialog = screen.getByRole('dialog', { name: 'Color of the label “Cooking”' });
+		const field = within(dialog).getByLabelText('Color');
+		expect(field).toHaveValue('#9334e6');
+		await fireEvent.input(field, { target: { value: '#d0f806' } });
+		await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+		expect(reader.labels.at(-1)?.color).toBe('#d0f806');
+		await actions();
+		expect(screen.getByRole('menuitemradio', { name: 'Another color …' })).toHaveAttribute(
+			'aria-checked',
+			'true'
+		);
+		await userEvent.keyboard('{Escape}');
+		// Painted in a shade per theme that stands out from the ground.
+		const dot = within(nav)
+			.getByRole('button', { name: /^Cooking/ })
+			.querySelector('span')!;
+		expect(dot.style.getPropertyValue('--label-light')).toBe('#738b02');
+		expect(dot.style.getPropertyValue('--label-dark')).toBe('#d0f806');
+		// A color in capitals is the one the page offers.
+		reader.changeLabel(reader.labels.at(-1)!.id, { color: '#9334E6' });
+		await actions();
+		expect(screen.getByRole('menuitemradio', { name: 'Purple' })).toHaveAttribute(
+			'aria-checked',
+			'true'
+		);
+		await userEvent.keyboard('{Escape}');
+
 		// Deleting asks first, as the label goes from all its articles.
 		const asked = async () => {
 			await userEvent.click(screen.getByRole('button', { name: 'Actions for the label Cooking' }));
 			await userEvent.click(screen.getByRole('menuitem', { name: 'Delete the label …' }));
 			return screen.getByRole('dialog', { name: 'Delete the label?' });
 		};
-		let dialog = await asked();
+		dialog = await asked();
 		expect(dialog).toHaveTextContent('Delete the label “Cooking”?');
 		await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
 		expect(reader.labels.at(-1)?.title).toBe('Cooking');

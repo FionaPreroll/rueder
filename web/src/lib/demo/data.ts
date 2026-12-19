@@ -801,7 +801,8 @@ const tree = (corpus: Corpus): TreeNode[] => [
 /** The reader's labels to start with, in each corpus; two articles of the daily news have them. */
 const startLabels = (corpus: Corpus): Label[] => [
 	{ id: 'label-later', title: corpus === 'de' ? 'Später lesen' : 'Read later', color: '#1a73e8' },
-	{ id: 'label-work', title: corpus === 'de' ? 'Arbeit' : 'Work', color: '#1e8e3e' }
+	// A color of the reader's own, not one the page offers, as the old rueder had them.
+	{ id: 'label-work', title: corpus === 'de' ? 'Arbeit' : 'Work', color: '#d0f806' }
 ];
 
 /** The reader's filter rules to start with, in each corpus. */

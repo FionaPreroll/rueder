@@ -811,6 +811,8 @@ const ja: Messages = {
 		rename: '名前を変更',
 		color: '色',
 		colors: ['赤', 'オレンジ', '黄', '緑', '青緑', '青', '紫', 'グレー'],
+		otherColor: 'ほかの色…',
+		colorOf: (title) => `ラベル「${title}」の色`,
 		remove: 'ラベルを削除',
 		toRemove: 'ラベルを削除…',
 		removeTitle: 'ラベルを削除しますか？',

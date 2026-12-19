@@ -856,6 +856,8 @@ const ar: Messages = {
 		rename: 'إعادة التسمية',
 		color: 'اللون',
 		colors: ['أحمر', 'برتقالي', 'أصفر', 'أخضر', 'تركوازي', 'أزرق', 'بنفسجي', 'رمادي'],
+		otherColor: 'لون آخر …',
+		colorOf: (title) => `لون التصنيف «${iso(title)}»`,
 		remove: 'حذف التصنيف',
 		toRemove: 'حذف التصنيف…',
 		removeTitle: 'حذف التصنيف؟',

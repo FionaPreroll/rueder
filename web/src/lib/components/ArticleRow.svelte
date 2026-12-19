@@ -11,10 +11,11 @@
 	import type { Reader } from '#lib/reader.ts';
 	import { formatFull, formatWhen } from '#lib/format.ts';
 	import { m } from '#lib/i18n/index.ts';
-	import { labelPaint, type Article } from '#lib/model.ts';
+	import type { Article } from '#lib/model.ts';
 	import { ruleText } from '#lib/rule-text.ts';
 	import { settings } from '#lib/settings.svelte.ts';
 	import Icon from './Icon.svelte';
+	import LabelDot from './LabelDot.svelte';
 	import Marked from './Marked.svelte';
 
 	let {
@@ -60,16 +61,13 @@
 
 {#snippet dots(order = false)}
 	{#each labels as label (label.id)}
-		<span
-			class={[
-				'size-2 shrink-0 self-center rounded-full',
-				labelPaint(label.color),
-				order && 'max-sm:order-3'
-			]}
+		<LabelDot
+			color={label.color}
+			class={['size-2 self-center', order && 'max-sm:order-3']}
 			title={label.title}
 			aria-label={m.labels.set(label.title)}
 			role="img"
-		></span>
+		/>
 	{/each}
 	{#if rule}
 		{@const said = m.list.hiddenBy(ruleText(rule))}
