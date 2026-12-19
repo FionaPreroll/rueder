@@ -33,7 +33,7 @@ Fachliche Entscheidungen trifft Fiona. Die [Detailfragen](plan.md#detailfragen) 
 | 2 Backend | Fertig |
 | 3 Frontend | Fertig |
 | 4 Umstieg | Der neue rueder läuft in der Produktion, mit neuen Konten und Feeds; der alte Code ist entfernt. Offen: 4.5 (Import in der Produktion), 4.6 (Lesestand und Labels aus dem Browser) |
-| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz), 5.64 bis 5.66 und 5.68 bis 5.71 (Befunde des Architektur-Reviews vom 2026-12-18) |
+| 5 Öffentliche Instanz | Offen: 5.11 (Betrieb der öffentlichen Instanz) |
 | RSSifier | Fertig: R1 (Programm, Tokens, JSON-LD und Microformats), R2 (Rezepte, Heuristik, `robots.txt`, gesperrte Hosts, Fuzzing), R3 (Einbindung in rueder), R4 (OPML und Umzug, Container und CI) |
 
 Was es gibt:
