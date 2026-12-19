@@ -817,6 +817,8 @@ const id: Messages = {
 		rename: 'Ganti nama',
 		color: 'Warna',
 		colors: ['Merah', 'Oranye', 'Kuning', 'Hijau', 'Hijau toska', 'Biru', 'Ungu', 'Abu-abu'],
+		otherColor: 'Warna lain …',
+		colorOf: (title) => `Warna label “${title}”`,
 		remove: 'Hapus label',
 		toRemove: 'Hapus label …',
 		removeTitle: 'Hapus label?',

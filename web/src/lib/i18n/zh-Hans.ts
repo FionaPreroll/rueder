@@ -781,6 +781,8 @@ const zhHans: Messages = {
 		rename: '重命名',
 		color: '颜色',
 		colors: ['红色', '橙色', '黄色', '绿色', '青色', '蓝色', '紫色', '灰色'],
+		otherColor: '其他颜色…',
+		colorOf: (title) => `标签“${title}”的颜色`,
 		remove: '删除标签',
 		toRemove: '删除标签…',
 		removeTitle: '删除标签？',

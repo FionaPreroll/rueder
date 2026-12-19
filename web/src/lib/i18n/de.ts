@@ -824,6 +824,8 @@ const de: Messages = {
 		rename: 'Umbenennen',
 		color: 'Farbe',
 		colors: ['Rot', 'Orange', 'Gelb', 'Grün', 'Türkis', 'Blau', 'Lila', 'Grau'],
+		otherColor: 'Andere Farbe …',
+		colorOf: (title) => `Farbe für das Label „${title}“`,
 		remove: 'Label löschen',
 		toRemove: 'Label löschen …',
 		removeTitle: 'Label löschen?',

@@ -833,6 +833,8 @@ const pl: Messages = {
 			'Fioletowy',
 			'Szary'
 		],
+		otherColor: 'Inny kolor …',
+		colorOf: (title) => `Kolor etykiety „${title}”`,
 		remove: 'Usuń etykietę',
 		toRemove: 'Usuń etykietę …',
 		removeTitle: 'Usunąć etykietę?',

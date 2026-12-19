@@ -799,6 +799,8 @@ const ko: Messages = {
 		rename: '이름 바꾸기',
 		color: '색',
 		colors: ['빨강', '주황', '노랑', '초록', '청록', '파랑', '보라', '회색'],
+		otherColor: '다른 색…',
+		colorOf: (title) => `‘${title}’ 라벨의 색`,
 		remove: '라벨 삭제',
 		toRemove: '라벨 삭제 …',
 		removeTitle: '라벨을 삭제할까요?',

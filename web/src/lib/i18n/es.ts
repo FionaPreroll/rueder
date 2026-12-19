@@ -826,6 +826,8 @@ const es: Messages = {
 		rename: 'Cambiar nombre',
 		color: 'Color',
 		colors: ['Rojo', 'Naranja', 'Amarillo', 'Verde', 'Turquesa', 'Azul', 'Morado', 'Gris'],
+		otherColor: 'Otro color …',
+		colorOf: (title) => `Color de la etiqueta “${title}”`,
 		remove: 'Eliminar la etiqueta',
 		toRemove: 'Eliminar la etiqueta …',
 		removeTitle: '¿Eliminar la etiqueta?',

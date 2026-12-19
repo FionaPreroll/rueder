@@ -113,11 +113,11 @@ export interface Article {
 export interface Label {
 	id: string;
 	title: string;
-	/** As `#rrggbb`, one of `labelColors`. */
+	/** As `#rrggbb`, any color. */
 	color: string;
 }
 
-/** The colors a label can have, as the server keeps them; it takes any `#rrggbb`. */
+/** The colors the page offers first for a label; the server takes any `#rrggbb`. */
 export const labelColors = [
 	'#d93025',
 	'#e8710a',
@@ -129,21 +129,45 @@ export const labelColors = [
 	'#5f6368'
 ] as const;
 
-/** The class that paints each of them, in a shade per theme that stands out from its ground. */
-const labelPaints = [
-	'bg-label-red',
-	'bg-label-orange',
-	'bg-label-yellow',
-	'bg-label-green',
-	'bg-label-cyan',
-	'bg-label-blue',
-	'bg-label-purple',
-	'bg-label-gray'
-];
+/**
+ * How light the dot of a label may be at most on the light theme, and at least on
+ * the dark one, as relative luminance after WCAG: within these it stands out 3:1
+ * from every ground of its theme, which colors.test.ts checks against layout.css.
+ */
+const LIGHTEST_ON_LIGHT = 0.22;
+const DARKEST_ON_DARK = 0.2;
 
-/** The class for a label's color; one the page did not make is painted gray. */
-export const labelPaint = (color: string) =>
-	labelPaints[labelColors.indexOf(color as (typeof labelColors)[number])] ?? 'bg-label-gray';
+const toLinear = (part: number) =>
+	part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+const fromLinear = (part: number) =>
+	part <= 0.0031308 ? part * 12.92 : 1.055 * part ** (1 / 2.4) - 0.055;
+
+/**
+ * The color a label's dot is painted in on a theme: the stored one where it stands
+ * out from the ground, else darkened (light theme) or lightened towards white (dark
+ * theme) just enough, in the same hue. Capitals and small letters are the same color,
+ * and what is no `#rrggbb` is gray.
+ */
+export function labelShade(color: string, theme: 'light' | 'dark') {
+	const parts = (
+		/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color)?.slice(1) ?? ['80', '80', '80']
+	).map((part) => toLinear(parseInt(part, 16) / 255));
+	const [r, g, b] = parts;
+	const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	const shade =
+		theme === 'light' && light > LIGHTEST_ON_LIGHT
+			? parts.map((part) => (part * LIGHTEST_ON_LIGHT) / light)
+			: theme === 'dark' && light < DARKEST_ON_DARK
+				? parts.map((part) => part + ((1 - part) * (DARKEST_ON_DARK - light)) / (1 - light))
+				: parts;
+	return `#${shade
+		.map((part) =>
+			Math.round(fromLinear(part) * 255)
+				.toString(16)
+				.padStart(2, '0')
+		)
+		.join('')}`;
+}
 
 /** The color a new label takes, the next in turn after those there are. */
 export const nextLabelColor = (labels: number) => labelColors[labels % labelColors.length];
